@@ -194,6 +194,66 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 
 ---
 
+## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
+
+**Goal:** decide per heuristic whether it improves MultiMaxAI vs MultiMaxAI.
+
+### C1. Driver: `ai.experiment=MMvsMM`
+
+4-player games; seat parity alternates per game so each config gets 2 seats
+and parity effects average out:
+
+- even games: `MMold-0, MMnew-1, MMold-2, MMnew-3`
+- odd games:  `MMnew-0, MMold-1, MMnew-2, MMold-3`
+
+`MMold` = current MultiMaxAI behavior; `MMnew` = with the trial heuristic
+enabled (config flag, e.g., `ai.mmvariant=old|new` or
+`MultiMaxAI.setNewHeuristics(true)` — implementation detail for later).
+
+### C2. One heuristic per trial
+
+Enable exactly one candidate heuristic per experiment (from the refined list:
+pre-score moves, binomial assumption probabilities, ExtConflictModule tables,
+etc.).  Sequence trials: keep-or-drop between experiments.
+
+### C3. Run & analyze
+
+- `-Dai.experiment=MMvsMM -Dai.games=40..60 -Dai.out=ai_games_MMvsMM_<n>.jsonl`
+  (5–5.5 min/game → 40 games ≈ 35–45 min; see C5 on precision).
+- `analyze/analyze_MMvsMM.py` — per-config win rates (config = its seats at
+  game top), per-seat win rates, average score deltas (vps+tr per seat).
+
+### C4. Decision rule
+
+Keep the heuristic if:
+- new-config win rate > old-config win rate by a clear margin (check the
+  script's CIs — e.g., diff ≥ 3–5pp at 95% CI), or
+- win rates are tied but average score delta consistently favors the new
+  config (score differences are more sensitive when both are saturated).
+Else: remove the heuristic, start the next trial.
+
+### C5. How many games per trial — effect of reducing N
+
+Per-seat win rates with p ≈ 0.5 per config, SE ≈ √(0.5/N_seats) for N seats:
+
+| N games (2 seats/config each) | SE of diff | Detects ~5pp differences? |
+|---|---|---|
+| 10  | 0.22 | no |
+| 30  | 0.13 | no (1σ ≈ 8pp) |
+| 50  | 0.10 | maybe (margin ≈ 20pp for significance) |
+| 100 | 0.07 | yes (4–5pp margins OK) |
+| 200 | 0.05 | yes, ~3pp margins |
+
+Reducing N: wider CIs → you can't reliably distinguish a real improvement from
+luck (risk of keeping a no-op heuristic that showed a positive swing, or of
+removing a real one).  With MM-vs-MM games the win rate is heavily saturated,
+so the average-score delta (recorded per seat as `total`) is the more sensitive
+signal — plan for ~60 games if you want to see small deltas, less if the
+heuristic is expected to be large.  Reasonable starting point: **~40–60 games
+per trial** (≈ 40–60 min each).
+
+Data per trial → `analyze/ai_games_MMvsMM_<n>.jsonl` (states if dumped).
+
 ## Part B — Weight-retraining investigation: results on Part A data
 
 - Pipeline works: `AIDriver -Dai.dumpStates=1` dumps 8,211 decision states to
