@@ -155,20 +155,44 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 - **ExtConflictModule:736** — dead code (no callers) — the TODO is moot;
   the mechanics ARE in `ExtConflictModule` if someone wants to reanimate it.
 
-## Clarifying questions for the user
+## Clarifications from the user (interpretations)
 
-1. **Pattern #11 ("75% of the time" for black/green leaders on a temple
-   edge → 2x2):** clarify — when do you NOT want it? (Opponent proximity?
-   Your own alternative options?).
-2. **Pattern #2 ("unless victory is assured"):** define "assured" — predicted
-   win rate > 80%? VP lead over 2nd place?
-3. **Pattern #4 ("moves that score + cause leader reposition"):** define
-   effect classes (scored tile / leader moved / conflict / VP change)?
-4. **Patterns #5/#6 ("> +3 advantage for your leader"):** what score
-   difference? (VP differential? support score differential from
-   ExtConflictModule's evalConflictPick?)
-5. **Pattern #14 (starting with 4 blue tiles):** always or 4+ of your first
-   moves? Anything special about D15,D16,E14,E16?
-6. **#17 vs "fill vacated leader spots after internal conflicts" — same idea,
-   two framings; keep once or use separately?**
-7. **#2 and #10 both "avoid conflicts early"** — same trial; combine?
+1. **#2 — "unless victory is assured" (re-read):**
+   *"If for this conflict, if the player's count of supporting tiles means the
+   player will win regardless of any support tiles played by the opponent,
+   then don't play any support. Otherwise, play at least as many support
+   tiles as would be necessary to make victory in this conflict 100% if
+   possible. If fewer support tiles are available, play as many as are
+   available."* — implement as: when unsure of winning (player can't force a
+   100%-win support count given opponent's possible support), play the
+   maximum support tiles available; when the count already guarantees the
+   win, play zero.
+2. **#5/#6 — "+3 advantage for your leader" (re-read):**
+   *"By +3 advantage, I mean that the total of support on the board and in
+   the hand is at least 3 greater than the support the opponent shows on the
+   board."* — measure: (my board support + my hand support of that sphere)
+   − opponent board support ≥ 3.
+3. **#11 — black/green leaders on temple edge → 2x2 pattern:**
+   *"Always apply it when more than 75% of the starting tiles remain in the
+   bag. There's no other condition that would say not to apply it."* — the
+   pattern applies whenever the bag is still > 75% at decision time (game
+   start-ish).
+4. **#4 — multi-effect moves:** *"Score placement + causing opponent leaders
+   to be removed from the board."* — effect classes to combine: (a) tile
+   placed + VP scored (adjacent to my leader or 2x2 for monument), (b) my
+   leaders repositioned/moved (and opponent leaders removed), (c) conflicts
+   started. Bonus via "touches ≥ 2 of these".
+5. **#14 — "starting with four farmer (blue) tiles":**
+   *"Always 4+ of initial blue tiles. The significance of the four spots is
+   that they are the only place on the board that allows building a blue
+   monument. Two starting temples are very close to these four spaces."* —
+   trigger: 4+ blue tiles in the initial hand; target spots: D15,D16,E14,E16
+   (only blue-monument-capable sites); adjust bias toward those spaces when
+   opening.
+6. **#17 vs #20: "Fill vacated leader spots after internal conflict" +
+   "#17 (old TODO) "Prefer filling vacated spots of leaders following an
+   internal conflict."** — user: "Two separate heuristics" — keep two
+   factors: (a) after an internal conflict, prefer moves placing leaders in
+   vacated spots; (b) general: avoid losing leaders' spots (old #18:
+   "Prefer filling vacated spots of leaders following an internal
+   conflict" — actually same thing... keep one).
