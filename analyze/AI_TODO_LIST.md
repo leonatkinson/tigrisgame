@@ -1,62 +1,69 @@
-# AI TODO List — from source comments (as of commit 8654aba)
+# AI TODO List — refined (MultiMaxAI + shared; Craig & MiniMax excluded)
 
-Possible improvement ideas lifted directly from comments in `src/com/tigrisgame/ai/`.
+Items below are improvements hinted at in `src/com/tigrisgame/ai/` comments.
+Craig/MiniMax items are excluded (opted out of).
 
-## Evaluation improvements (heuristics)
+## MultiMaxAI-specific
 
-- **Monument opportunity / "blocked monument" factor** — `MonumentEval.java:57-58`:
-  "assumes monuments are already built! to make this good, need to evaluate building
-  monuments." — the user's question.  Add e.g. a per-player score for *opportunities to
-  build* a monument next turn (opponent leader adjacent to a partially-built 2×2 block
-  around it), or a weight for your own blocking of such opportunities.
-- **Catastrophe-over-tile blocking** — `BetterMoveGenerator.java:244`: cat-over-tile moves
-  note "some amount of use that a catastrophe can do — blocking (i.e. prevent a monument
-  from being built, or build a wall)"; no static weight exists yet.  Connects to the above.
-- `MonumentEval.java:72` — "would be better to grab something like board.getMonumentSpaces
-  but that isn't implemented, so we do an extra 6 * O(spaces)" — the board lacks a monument-
-  site accessor; any blocked-monument heuristic needs one (or the LegalMoveGenerator
-  mechanics, which use `lastSpace`/`getUpperLeftSpace`).
+1. **Pre-score root moves before expanding** — `MultiMaxAI.java:1003`:
+   "TODO. pre-score the moves based on some algorithm — this is what you know
+   from the generation algorithm, BEFORE you copy the game, apply the move,
+   and statically evaulate the new position." — cheap move ordering for search.
 
-## Search improvements (MultiMaxAI / MiniMaxAI)
+2. **Binomial distribution for assumed support probabilities** —
+   `MultiMaxAI.java:1285`: "TODO: BINOMIAL DISTRIBUTION. (maybe whip out
+   SAMPLING PROBS)" — `assignProbability()` uses a uniform approximation for
+   assumed opponent support; a binomial model would be more accurate.
 
-- `MultiMaxAI.java:1003` — "pre-score the moves based on some algorithm, BEFORE you copy
-  the game, apply the move, and statically evaluate the new position" — move ordering for
-  search efficiency (may help any depth).
-- `MultiMaxAI.java:1285`, `MiniMaxAI.java:1409` — "TODO: BINOMIAL DISTRIBUTION. (maybe whip
-  out SAMPLING PROBS)" — `assignProbability()` uses a uniform approximation for assumed
-  opponent support; a binomial model would be more accurate.
-- `ExtConflictModule.java:736` — "TODO add other tables / and adjust probability upwards!!"
-  — missing conflict-probability tables in the external conflict module.
-- `CraigAI.java:495` — "TODO.. replace this with the more sophisticated prob measure." —
-  conflict assume-node probabilities in CraigAI are uniform.
-- `CraigAI.java:524` — "TODO: how 'bout a slightly more accurate method of calculating this."
-  — conflict support probability in CraigAI.
+3. **Conflict probability tables** — `ExtConflictModule.java:736`:
+   "TODO add other tables and adjust probability upwards!!" — missing tables in
+   the external-conflict probability model (`DrawProbTable` exists, more are wanted).
 
-## Move-generation
+## Shared (also used by Craig/MM — good for MM)
 
-- `BetterMoveGenerator.java:186` — "TODO: pick a random space, hopefully with a settable
-  random number seed." — some swap/move move generation picks from multiple spaces
-  deterministically; seeded randomization would be nicer.
-- `BetterMoveGenerator.java:208` — "TODO. fix hashcode and equals on Kingdom1 and Kingdom2"
-  — `KingdomPair.hashCode()` returns 0; with distinct hashes you get faster/more accurate
-  hash usage (perf bug in `BetterMoveGenerator`).
+4. **Random space choice with seed** — `BetterMoveGenerator.java:186`: "TODO:
+   pick a random space, hopefully with a settable random number seed" — swap/assume
+   space picking is not seeded; minor.
 
-## Fundamental / structural
+5. **Fix `KingdomPair.hashCode()`** — `BetterMoveGenerator.java:208`: hashCode
+   returns 0; with real hashes you get faster/correct hash behavior
+   (perf issue in the search structures).
 
-- `CraigAI` — `chooseMove()`: "in future, do true A-B search." — CraigAI currently uses
-  plain expectimax-style evaluation with a think-time budget, no minimax tree.
-- `LegalMoveGenerator.java:284` — "one way to improve (fix) this is to put the spheres loop
-  on the outside" — `getLeaderMoves()` perf optimization.
-- `CraigAI.java:855` — "TODO... remove from here and refactor to use from util package." —
-  `binomialCoefficient`/`factoral` live in CraigAI instead of a util package.
+6. **Leader-move generation optimization** — `LegalMoveGenerator.java:284`:
+   "one way to improve (fix) this is to put the spheres loop on the outside..." —
+   `getLeaderMoves()` perf; benefits MM's leader-move expansion.
 
-## Likely next steps if any are picked
+## Excluded (Craig/MiniMax — opted out)
 
-1. The monument-blocking factor (user's question) — doable in `LeaderEval`/`MonumentEval`
-   (static), or deeper via `actionDepth` on MultiMaxAI/MiniMaxAI (MiniMaxAI depth ≥ 2 sees
-   the opponent's next action).
-2. Binomial conflict probabilities in `assignProbability` (MultiMaxAI/MiniMaxAI) — clean
-   win-rate improvement if measured against Part A2 data.
-3. Move ordering pre-scoring (MultiMaxAI:1003) — cheap perf gain for deeper searches.
+- `CraigAI.java:495, 524, 855`; CraigAI's "in future, do true A-B search" note.
+- `MiniMaxAI.java:1409` (binomial distribution).
 
-Data for measuring these lives in `analyze/` (games + decision states).
+---
+
+## Notes on your two intuitions (vs. the code — neither is explicit today)
+
+1. **"Keeping all your leaders close to each other in one kingdom seems most
+   efficient."** — Nothing in the heuristics *explicitly* values leader clustering
+   or "one kingdom, many of my leaders". What exists:
+   - `LeaderEval` — per leader on board: `leaderScore` (having a leader down) +
+     `supportScore * adjacent red tiles` + `treasureScore * treasure-on-leader` +
+     `potentialScore * empty adjacent land`. So leaders near other pieces get
+     some credit — vaguely aligned, but it's about support/potential, not
+     co-location of multiple leaders.
+   - `VPEval` — rewards *VP efficiency* (lower-sphere concentration; its header
+     NOTES in `VPEval.java` describe the "efficiency" model — more of the
+     opposite of "concentrate my leaders").
+   - `MonumentEval` — values *built* monuments (2×2 blocks around the last tile).
+   A new factor in `LeaderEval` (e.g., "N of my leaders are in the same kingdom",
+   from `Board.getLeaderSpaces`) would be a direct implementation of this.
+
+2. **"A catastrophe cutting a kingdom to help internal/external conflicts."** —
+   ExtConflictModule models external-conflict probability tables (TODO #3 above),
+   but the specific "catastrophe as a kingdom-cutting tool for internal or
+   external conflicts" is not a static-eval concept today: the AIs score
+   *outcomes* of moves (tiles, leaders, VP, monuments, treasures). Cat-over-tile
+   moves exist (`BetterMoveGenerator.getCatOverTileMoves`) and the comment at
+   `BetterMoveGenerator.java:244` notes blocking use, but they are not scored.
+   A static factor could count "opponent leaders adjacent to a territory where a
+   catastrophe of color X would cut" — the mechanics are in `ExtConflictModule`
+   (external) and `Rules` (internal conflicts via leader meetings).
