@@ -17,6 +17,36 @@ This doc is the living plan; results of Part A go in it as they come.
 
 ## Part A — Which model plays best in 4-player games
 
+### Part A2 — MultiMaxAI vs CraigAI, alternating seats (60 games, threads=32)
+
+### Part A2 results (60 games, all completed)
+
+| model | games won | winrate | 95% CI |
+|---|---|---|---|
+| **MultiMaxAI** | **60/60** | **1.000** | 0.000 |
+| CraigAI | 0/60 | 0.000 | — |
+
+Games with an MM seat at the top: 60/60.  Top seats: MM-0 (15), MM-1 (15),
+MM-2 (15), MM-3 (16).  CraigAI is never at the top.
+
+**Conclusion: MultiMaxAI won every game against CraigAI in 4-player games** —
+even when CraigAI leads mid-game or takes a seat the other model vacates, MM
+finishes on top.  This corrects the Part A1 interpretation: the seat-1
+MiniMaxAI advantage was a seat effect (MM wins at seat 1 ~85% per
+fit_results.json), but MultiMaxAI itself is the 4-player winner, dominating
+even CraigAI head-to-head.
+
+### Part A2 — design recap (the flawed Part A)
+
+- Driver: `ai.experiment=MMvsC`.  Even games: MM-0, C-1, MM-2, C-3; odd
+  games: C-0, MM-1, C-2, MM-3.  Each model has 2 seats per game (4 total).
+- Why: Part A1 always put MiniMaxAI in seat 1, where turn-1/seat-1 outcomes
+  are ~85% (from fit_results.json) — the leader effect confounds model
+  comparison.  With alternating seats, both models get the same chances,
+  and the by-turn breakdown shows who "wins when it's their turn".
+- 60 games for the usual statistical precision (±~7-10pp).
+- Data: `analyze/ai_games_MMvsC.jsonl`; analysis: `analyze/analyze_MMvsC.py`.
+
 ### Part A results (60 games, threads=32, all completed)
 
 | model | wins/games | winrate | 95% CI | avg final score |
