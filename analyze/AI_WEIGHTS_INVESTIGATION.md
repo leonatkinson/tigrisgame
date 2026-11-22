@@ -196,6 +196,24 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 
 ## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
 
+
+**Trial sequence status: all trials completed.** Sequential trials, one
+heuristic per experiment, keep-or-drop between experiments.
+
+- **Trial 1 (binomial assumption probabilities)** — REMOVED: MMold
+  186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050.
+  Regression — the crude p-rate model mispredicts support assumptions badly.
+- **Trial 2 (leader clustering — "leaders in one kingdom are efficient")** —
+  REMOVED: inconclusive, diff +0.030 ±0.098.
+- **Trial 3 (pre-score root moves, MultiMaxAI:1003)** — REMOVED: inconclusive,
+  diff -0.005 ±0.098 (MM evaluates all root moves, so pre-scoring only
+  affects tie-breaks).
+
+Conclusion: no evidence that the new MM-relevant heuristics improve wins
+right now; MMvM games are ~150 ms/game (60 games ≈ ~10 s), so more trials
+are cheap.  Data: `ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
+`ai_games_T3_prescore.jsonl`.
+
 **Goal:** decide per heuristic whether it improves MultiMaxAI vs MultiMaxAI.
 
 ### C1. Driver: `ai.experiment=MMvsMM`
