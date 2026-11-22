@@ -207,6 +207,7 @@ heuristic per experiment, keep-or-drop between experiments.
 | T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | MMold 186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050 | REMOVED — regression |
 | T2 | Leader clustering ("leaders in one kingdom are efficient") | MMold 103/200 (0.515, ±0.069) vs MMnew 109/200 (0.545, ±0.069); diff +0.030 ±0.098 | REMOVED — inconclusive |
 | T3 | Pre-score root moves (MultiMaxAI:1003) | MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098 | REMOVED — inconclusive |
+| T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | even games (flag off) n=30: elapsed 69.6±28.3 ms, 178.4±17.6 moves, score 42.2±6.7; odd games (flag on) n=30: 73.0±13.5 ms, 181.6±15.6, score 42.5±5.8 | REMOVED — inconclusive (MM seats always top; no difference) |
 
 Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
