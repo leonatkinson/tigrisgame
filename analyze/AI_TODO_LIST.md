@@ -148,9 +148,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)
 
 - ~~BetterMoveGenerator:186 (random space selection)~~ **Tried (T4, T5): removed.** (See trial log — no observable difference.)
-- **BetterMoveGenerator:208** — fix `KingdomPair` hashCode (returns 0);
-  check the hashSet/hashMap callers first — may already be benign.
-- **LegalMoveGenerator:284** — leader-move generation optimization.
+- ~~BetterMoveGenerator:208~~ **Tried (T5): removed — diff +7.0 ms (≈1.7 SE), inconclusive.**
+- **LegalMoveGenerator:284** — leader-move generation optimization
+  (documented as perf micro-opt, unclear payoff; not attempted in T6).
 - **ExtConflictModule:736** — dead code (no callers) — the TODO is moot;
   the mechanics ARE in `ExtConflictModule` if someone wants to reanimate it.
 
