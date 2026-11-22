@@ -219,9 +219,11 @@ etc.).  Sequence trials: keep-or-drop between experiments.
 ### C3. Run & analyze
 
 - `-Dai.experiment=MMvsMM -Dai.games=40..60 -Dai.out=ai_games_MMvsMM_<n>.jsonl`
-  (5–5.5 min/game → 40 games ≈ 35–45 min; see C5 on precision).
-- `analyze/analyze_MMvsMM.py` — per-config win rates (config = its seats at
-  game top), per-seat win rates, average score deltas (vps+tr per seat).
+  (**est. ~10-30 min per 60-game trial** — MMvM baseline below: 3 games in
+  227/126/76 ms → ~150 ms/game; Part A2 was ~56 s/game because CraigAI takes
+  up to 5s/move; MM at default (1,10,80) is ~0.7 ms/move).
+- `analyze/analyze_MMvsMM.py` — per-config win rates, per-seat win rates,
+  average score deltas (vps+tr per seat).
 
 ### C4. Decision rule
 
@@ -274,7 +276,10 @@ Data per trial → `analyze/ai_games_MMvsMM_<n>.jsonl` (states if dumped).
 
 **Data in `analyze/`:** `ai_games_partA.jsonl` (60 games), `ai_states.jsonl`
 (8,211 decision states), `fit_results.json`, `fit_weights_output.txt`,
-`proposed_weights.json`.
+`proposed_weights.json`.  **Part C baseline** (`ai_games_MMvM_baseline.jsonl`,
+3 games): per-game elapsedMs = 227, 126, 76 ms (mean ~150 ms/game, ~200 moves
+per game) — MultiMaxAI at (1,10,80) with actionDepth=1 is very fast; the
+MM-vs-Craig games above are dominated by CraigAI's up-to-5s-per-move thinking.
 
 ---
 
@@ -340,10 +345,20 @@ validation on the game-lengths-weighted samples).
 // AIDriver.java — package com.tigrisgame.ai
 // Runs AI-only games and writes AI-only game records as JSONL.
 // Usage: AIDriver -games N -seed S -out records.jsonl
-//                [-ai CraigAI|MiniMaxAI|MultiMaxAI for each of 4 seats]
-//                [-craigai.thinkMillis 5000] [-threads 8]
-//                [-dumpStates]
+//                [-ai experiment]          (default "")
+//                [-ai.experiment=MMvsC | MMvsMM | MMvM | ""]
+//                [-threads 8]  [-dumpStates]
 ```
+
+Experiments:
+- default: seats CraigAI-0, MiniMaxAI-1, MultiMaxAI-2, CraigAI-3
+  (used for Part A, Part A2 MM-vs-Craig runs).
+- `MMvsC`: alternating MM/C (Part A2).
+- `MMvM`: all 4 seats MultiMaxAI (Part C speed baseline — see Part A2
+  data note: ~150 ms/game, 60 games ≈ ~10s).
+- `MMvsMM`: Part C A/B: even games `MMold-0,MMnew-1,MMold-2,MMnew-3`;
+  odd games `MMnew-0,MMold-1,MMnew-2,MMold-3`.  "MMnew" seats call
+  `MultiMaxAI.setNewHeuristics(true)`; "MMold" seats are the default.
 
 Behavior:
 1. Create `GameServerImpl`, `server.newGame(numPlayers)`.
