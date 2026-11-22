@@ -36,6 +36,15 @@ MiniMaxAI advantage was a seat effect (MM wins at seat 1 ~85% per
 fit_results.json), but MultiMaxAI itself is the 4-player winner, dominating
 even CraigAI head-to-head.
 
+### Part B on the latest data (A2)
+
+Re-ran `fit_weights.py` on the A2 states (`ai_states_MMvsC.jsonl`):
+R² = 0.014, coefficients ≈ 0 — same conclusion as on Part A1 data: the
+static heuristics are uninformative for outcome prediction; MM's dominance
+comes from search behavior.  `analyze/proposed_weights_A2.json`; by-turn
+winner rates ≈ 0.29-0.31 everywhere (the game-level winner is MM at every
+turn).
+
 ### Part A2 — design recap (the flawed Part A)
 
 - Driver: `ai.experiment=MMvsC`.  Even games: MM-0, C-1, MM-2, C-3; odd
