@@ -78,15 +78,27 @@ public class AIDriver
 
         String[] models = { "CraigAI", "MiniMaxAI", "MultiMaxAI", "CraigAI" };
         String exp = stringProp( "ai.experiment", "" );
-        boolean flip = ( exp.equals( "MMvsC" ) && g % 2 == 1 );
         String[] seats = new String[ 4 ];
         for ( int ii = 0; ii < 4; ii++ ) {
             String model;
             if ( exp.equals( "MMvsC" ) ) {
                 // alternating: even games MM-0,C-1,MM-2,C-3;
                 // odd games C-0,MM-1,C-2,MM-3
-                boolean isMM = ( ii % 2 == 0 ) ? !flip : flip;
+                boolean isMM = ( g % 2 == 0 ) ? ( ii % 2 == 0 ) : ( ii % 2 == 1 );
                 model = isMM ? "MultiMaxAI" : "CraigAI";
+            } else if ( exp.equals( "MMvsMM" ) ) {
+                // Part C A/B: even games MMold-0,MMnew-1,MMold-2,MMnew-3;
+                // odd games MMnew-0,MMold-1,MMnew-2,MMold-3.
+                // Each config gets 2 seats per game, seat parity
+                // averaged out.  "MMnew" = MultiMaxAI with the trial
+                // heuristic enabled (setNewHeuristics(true)).
+                boolean newSeat = ( g % 2 == 0 ) ? ( ii % 2 == 1 )
+                                                : ( ii % 2 == 0 );
+                model = newSeat ? "MMnew" : "MMold";
+            } else if ( exp.equals( "MMvM" ) ) {
+                // all-MM baseline: 4 MultiMaxAI seats (the Part C A/B
+                // mode uses MMvsMM; this is the pure speed baseline).
+                model = "MultiMaxAI";
             } else {
                 model = models[ ii ];
             }
@@ -195,6 +207,8 @@ public class AIDriver
         }
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
+        if ( name.equals( "MMnew" ) )
+            ai.setNewHeuristics( true );  // Part C trial heuristic (TODO)
         return ai;
     }
 

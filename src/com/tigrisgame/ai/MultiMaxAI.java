@@ -128,6 +128,20 @@ public class MultiMaxAI
       this.keepProb = keepProb;
    }
 
+   /** enable trial heuristics for Part C A/B testing (AIDriver
+    * -Dai.experiment=MMvsMM, seat "MMnew").  Implementation of each
+    * heuristic goes here:
+    *   1) binomial distribution for assumed support probabilities
+    *      (MultiMaxAI.java:1285)
+    *   2) conflict-probability tables (ExtConflictModule.java:736)
+    * Default: false = current behavior. */
+   public void setNewHeuristics( boolean on )
+   {
+      newHeuristics = on;
+   }
+
+   boolean newHeuristics = false;
+
    public synchronized void gameStart( TigrisGame g )
    {
       // if we get a gameStart, 
