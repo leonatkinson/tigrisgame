@@ -77,10 +77,21 @@ public class AIDriver
         server.newGame( opts );
 
         String[] models = { "CraigAI", "MiniMaxAI", "MultiMaxAI", "CraigAI" };
+        String exp = stringProp( "ai.experiment", "" );
+        boolean flip = ( exp.equals( "MMvsC" ) && g % 2 == 1 );
         String[] seats = new String[ 4 ];
         for ( int ii = 0; ii < 4; ii++ ) {
-            seats[ ii ] = models[ ii ] + "-" + ii;
-            GameObserver ai = makeAI( models[ ii ], server );
+            String model;
+            if ( exp.equals( "MMvsC" ) ) {
+                // alternating: even games MM-0,C-1,MM-2,C-3;
+                // odd games C-0,MM-1,C-2,MM-3
+                boolean isMM = ( ii % 2 == 0 ) ? !flip : flip;
+                model = isMM ? "MultiMaxAI" : "CraigAI";
+            } else {
+                model = models[ ii ];
+            }
+            seats[ ii ] = model + "-" + ii;
+            GameObserver ai = makeAI( model, server );
             server.assignPlayer( ai, ii );
         }
         server.startGame();
