@@ -200,6 +200,22 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 **Trial sequence status: all trials completed.** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
+### Part C trial log
+
+| # | Heuristic | Result (new vs old) | Verdict |
+|---|-----------|---------------------|---------|
+| T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | MMold 186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050 | REMOVED — regression |
+| T2 | Leader clustering ("leaders in one kingdom are efficient") | MMold 103/200 (0.515, ±0.069) vs MMnew 109/200 (0.545, ±0.069); diff +0.030 ±0.098 | REMOVED — inconclusive |
+| T3 | Pre-score root moves (MultiMaxAI:1003) | MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098 | REMOVED — inconclusive |
+
+Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
+`ai_games_T3_prescore.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
+candidate pool for further trials is in `analyze/AI_TODO_LIST.md`
+("Part C completed — trial summary" lists all trials; "User intuition
+heuristic candidates" has the new list with ~20 user intuitions — ask
+questions on the ones marked below).
+
+
 - **Trial 1 (binomial assumption probabilities)** — REMOVED: MMold
   186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050.
   Regression — the crude p-rate model mispredicts support assumptions badly.
