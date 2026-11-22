@@ -71,109 +71,104 @@ Craig/MiniMax items are excluded (opted out of).
 ## Part C completed — trial summary
 
 | # | Heuristic | Result (new vs old) | Verdict |
-|---|---|---|---|
+|---|---|-----------|---------|
 | T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | 14/200 (7.0%, ±3.5pp) vs 186/200 (93.0%, ±3.5pp); diff -0.86 ±0.05 | **REMOVE** (regression) |
 | T2 | Leader clustering ("leaders in one kingdom are efficient") | diff +0.03 ±0.10 (inconclusive) | **REMOVE** (inconclusive) |
 | T3 | Pre-score root moves (MultiMaxAI:1003) | diff -0.005 ±0.10 (inconclusive) | **REMOVE** (inconclusive) |
 
-All three removed (clean stock behavior; data in `analyze/ai_games_T{1,2,3}_*.jsonl`,
-analysis in `analyze_MMvsMM.py`).
+All three removed (stock behavior restored; data in `analyze/ai_games_T{1,2,3}_*.jsonl`, analysis via `analyze_MMvsMM.py`).
 
 ## User intuition heuristic candidates (untested, tentative)
 
-Grouped by mechanism.  All off by default (`newHeuristics`-gated where a
-flag is added).  Data via MMvsMM trials when someone picks one.
+Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s) when someone picks one.
 
-### Hand-shape / spend-oriented
+### Hand-shape / spend
 1. **Prefer a hand with a majority of tiles in one color.** — `HandEval`:
-   bonus ∝ max-color count in hand (hand is a "spend" asset; VPEval already
-   rewards VP efficiency — this rewards the *resource*).
-2. **Unless victory is assured, spend max tiles in conflicts.** — don't
-   save tiles for the end; go all-in on conflicts when losing (commit
-   resource to conflict resolution).
-3. **Prefer plays that score tiles for your lowest-count color.** —
-   `VPEval` rewards VP-efficiency post-hoc; this biases *placements* toward
-   the lowest sphere's leader — stronger "drain the weak sphere" policy.
-4. **Prefer moves with multiple effects** (score + leader reposition etc.) —
-   hard: needs move-effect analysis; skip initially or score via "move
-   touches >=2 features" in the evaluators.
+   bonus ∝ max-color count in hand (a "spend-first" asset; VPEval already
+   rewards VP-efficiency post-hoc — this biases the *resource* instead).
+2. **Unless victory is assured, spend max tiles in conflicts.** — commit
+   tiles to conflict resolution when behind (per "assured": predicted win
+   rate > 80%?).
+3. **Prefer plays that score tiles for your lowest-count color.** — bias
+   placements toward the lowest sphere's leader (drain the weak sphere);
+   overlaps VPEval's post-hoc goal, different lever.
+4. **Prefer moves with multiple effects** (scored tile + leader reposition
+   etc.) — needs effect analysis; skip initially or score via "touches ≥ 2
+   features" in the evaluators.
 
-### Conflict / war preferences
+### Conflict preferences
 5. **Prefer attacks with your leader when you have ≥ +3 advantage.** —
-   internal-conflict generation bias when ahead.
-6. **Never initiate a conflict unless you have a +3 advantage.** —
-   conflict initiation penalty vs advantage; related to 5 — pick ONE.
-7. **Early game, with 3 temple (red) tiles in hand, prefer starting an
-   internal conflict with a green leader.** — HandEval: "3 red tiles +
-   green leader → start internal conflict".
-8. **Early game, with 3 black or 3 green tiles in hand, prefer placing
-   tiles near an opposing leader of the same color** (to trigger external
-   conflict). — reversed bait idea; needs "same-color leader in hand".
+   internal-conflict generation bias when ahead (user's "we have an
+   advantage" — define: what +3? VP diff? support diff? ask).
+6. **Never initiate a conflict unless you have a +3 advantage** (user's
+   "we have at least a +3 advantage"; clarifying overlap with 5: same trial,
+   keep one — likely merge 5+6 into one trade-off rule).
+7. **Early game (>75% tiles left in bag), 3 temple (red) tiles in hand →
+   start internal conflict with a green leader.** — HandEval-ish bias.
+8. **Early game, 3 black or 3 green tiles in hand → place tiles near an
+   opposing leader of the same color** (to trigger external conflict).
 9. **Prefer using catastrophe if an opponent adds >2 temples next to a
-   leader** — the user's own intuition; the ExtConflictModule TODO
-   (#3 above) is the mechanics area.
-10. **Avoid external conflicts early game.** — downside of 2/8 above.
+   leader** — the "monument-blocking" intuition; mechanics in
+   ExtConflictModule (dead code — note).
+10. **Avoid external conflicts early game.** — downside of 7/8.
 
-### Monroe/development opening patterns (user's patterns — no single
-consistent rule yet, they say decide)
+### Opening patterns (user's "distinct patterns")
 11. **Black + green leaders on neighboring edge (right angles) of a temple,
-    turn 2: add the temple between them → 2x2 unit.** — pattern:
-    open up temple sites when you have the two leaders.
+    turn 2: add the temple between them → 2x2 unit.** — open temple sites
+    when you control both leaders.  User said "don't make this a rule; maybe
+    do this 75% of the time" — clarify (see questions below).
 12. **Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
-    temples B2, B16, H2, I15.** — opening-spot bias (statistically: do any of
-    these spaces correlate with win rate? testable via states data!) — note:
-    the user said "don't make this a rule; maybe do this 75% of the time"
-    for #11.
-13. **Prefer placing your merchant (green) leader close to two treasures.**
-    — leader-position bias near treasures (`LeaderEval` treasureSupport
-    exists; extend for "2+ treasures").
-14. **If starting with 4 blue tiles, prefer building a blue monument at
-    D15,D16,E14,E16.** — specific pattern, low frequency, hard to test.
-15. **Avoid creating single-file lines of three tiles.** — connectivity
-    pattern: penalty for 3-in-a-row in the same color/direction.
-16. **Avoid creating open places allowing opponent leaders to be placed
-    touching ≥ 2 temples at end of your turn.** — defensive: count board
-    spaces where opponent leader could complete temple contact; penalty.
+    temples B2, B16, H2, I15.** — opening-spot bias; note the stats
+    possibility: do these correlate with win rate? (decidable via states).
+13. **Prefer merchant (green) leader close to two treasures.** — extend
+    `LeaderEval.treasureSupport`.
+14. **Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16.**
+    — specific, low-frequency, ask what "starting with 4 blue" means.
+
+### Connectivity / defense / pacing
+15. **Avoid creating single-file lines of three tiles** — 3-in-a-row
+    connectivity penalty in the color's connectivity directions.
+16. **Avoid creating open places on the board allowing opponent leaders to
+    be placed touching ≥ 2 temples at the end of your turn** — defensive.
 17. **Prefer filling vacated spots of leaders following an internal
-    conflict.** — opportunism after conflict resolution.
-
-### Tempo / tempo + spacing
-18. **Prefer keeping at least one leader off the board early (>75% tiles
-    left).** —development-pacing: don't lose leaders early.
-19. **Prefer placing temple tiles and leaders next to river spaces.** —
-    terrain-adjacency bias (board.getAdjacentSpaces with isWater()).
-20. **Prefer filling vacated spots of leaders following an internal
-    conflict.** (dup — see 17; skip).
-21. **Never trade tiles until late game (<75%).** — swap-move pacing:
-    BetterMoveGenerator:186 unseeded random space — related; easy trial.
-22. **In late game (<75%), prefer playing catastrophes.** — HandEval:
-    scale catastrophe use late game.
-23. **Prefer placing your merchant leader close to two treasures** (dup 13).
-24. **Never build a monument unless you have three other tiles of the
-    same color as the four tiles being converted to a monument.** —
-    monument precondition: 3 of the 2x2-block's tiles are your color.
-
-### Clarifying questions for the user (low priority — ask after finishing the files)
-- **#11:** user said "maybe do this 75% of the time" — clarify: always prefer,
-  but skip when ? (e.g.,opponent has a better option?). Or is it noise?
-- **#2:** "Unless victory is assured" — who's "your" winner? The score lead?
-  (define "assured" as predicted win rate > 80%?)
-- **#4:** "more than one effect" — clarify: define effect classes (scored
-  tile, leader moved, conflict triggered, VP change...).
-- **#5/#6:** "≥ +3 advantage for your leader" — advantage measured how?
-  (conflict support advantage score delta? VP differential?)
-- **#14:** "If starting with four farmer (blue) tiles" — always, or 4+ of
-  your starting 5-8? Prefer D15,D16,E14,E16 — anything special about it?
-- **#18/#17 overlap** — same idea, two framings; keep one.
-- **#10/#2 overlap** — both "avoid conflicts early" — same trial; combine.
+    conflict.** — opportunism after conflict resolution (dup of #20 in old
+    text — keeping once).
+18. **Prefer placing temple tiles and leaders next to river spaces.** —
+    terrain adjacency (`Space.isWater()`).
+19. **Prefer keeping ≥ 1 leader off the board early game (>75% tiles left).**
+    — development pacing.
+20. **Never trade tiles until late game (<75%).** — swap pacing; related
+    to BetterMoveGenerator:186.
+21. **In late game (<75% left), prefer playing catastrophes.** —
+    HandEval scaling.
+22. **Never build a monument unless you have 3 other tiles of the same
+    color as the four tiles converted to a monument.** — monument
+    precondition (3 of the 2x2-block's tiles are yours).
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)
 
-- MultiMaxAI:1003 (pre-score root moves) — TRIED (T3), removed.
-- BetterMoveGenerator:186 — pick a random space (unseeded), sigh — UI
-  plcher for swap-move generation, pick `spaces.elementAt(0)` — trivial
-  side effect, trial (200 games ≈ 20s).
-- BetterMoveGenerator:208 — fix `KingdomPair` hashCode (returns 0);
-  hashSet/hashMap usage — check callers first.
-- LegalMoveGenerator:284 — leader-move generation optimization.
-- ExtConflictModule:736 — DEAD CODE (no callers); the TODO is moot — note it.
+- **BetterMoveGenerator:186** — pick a random space with a settable seed
+  (currently picks `spaces.elementAt(0)`); trivial side effect, quick trial.
+- **BetterMoveGenerator:208** — fix `KingdomPair` hashCode (returns 0);
+  check the hashSet/hashMap callers first — may already be benign.
+- **LegalMoveGenerator:284** — leader-move generation optimization.
+- **ExtConflictModule:736** — dead code (no callers) — the TODO is moot;
+  the mechanics ARE in `ExtConflictModule` if someone wants to reanimate it.
+
+## Clarifying questions for the user
+
+1. **Pattern #11 ("75% of the time" for black/green leaders on a temple
+   edge → 2x2):** clarify — when do you NOT want it? (Opponent proximity?
+   Your own alternative options?).
+2. **Pattern #2 ("unless victory is assured"):** define "assured" — predicted
+   win rate > 80%? VP lead over 2nd place?
+3. **Pattern #4 ("moves that score + cause leader reposition"):** define
+   effect classes (scored tile / leader moved / conflict / VP change)?
+4. **Patterns #5/#6 ("> +3 advantage for your leader"):** what score
+   difference? (VP differential? support score differential from
+   ExtConflictModule's evalConflictPick?)
+5. **Pattern #14 (starting with 4 blue tiles):** always or 4+ of your first
+   moves? Anything special about D15,D16,E14,E16?
+6. **#17 vs "fill vacated leader spots after internal conflicts" — same idea,
+   two framings; keep once or use separately?**
+7. **#2 and #10 both "avoid conflicts early"** — same trial; combine?
