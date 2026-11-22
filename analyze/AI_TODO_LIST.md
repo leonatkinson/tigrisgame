@@ -147,8 +147,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)
 
-- ~~BetterMoveGenerator:186 (random space selection in `getPairwiseConflictMoves`)~~
-  **Tried (T4): removed — no observable difference.** (See trial log.)
+- ~~BetterMoveGenerator:186 (random space selection)~~ **Tried (T4, T5): removed.** (See trial log — no observable difference.)
 - **BetterMoveGenerator:208** — fix `KingdomPair` hashCode (returns 0);
   check the hashSet/hashMap callers first — may already be benign.
 - **LegalMoveGenerator:284** — leader-move generation optimization.
