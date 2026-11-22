@@ -207,8 +207,6 @@ public class AIDriver
         }
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
-        if ( name.equals( "MMnew" ) )
-            ai.setNewHeuristics( true );  // Part C trial heuristic (TODO)
         return ai;
     }
 
