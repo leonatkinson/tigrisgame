@@ -38,7 +38,7 @@ score_n = collections.Counter()
 for g in games:
     st = g["standings"]
     mx = max(s["total"] for s in st)
-    tops = [s for s in st if s["total"] == mx]
+    tops = [s["seat"] for s in st if s["total"] == mx]
     for s in st:
         c = config_of(s["seat"])
         seat_games[s["seat"]] += 1
