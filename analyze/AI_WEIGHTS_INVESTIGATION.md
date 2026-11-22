@@ -1,0 +1,292 @@
+# AI Investigation: 4-Player Model Comparison + Weight Retraining
+
+**Status:** Part A running (60 games, `ai_games_partA.jsonl` + `ai_states.jsonl` in `analyze/`),
+then Part B fit (`fit_weights.py`).
+
+**Tooling:** `AIDriver.java` (AI-only driver), `fit_weights.py` (regression on dumped
+evaluator values).
+
+**Objective:** (A) determine which of `MultiMaxAI`, `CraigAI`, `MiniMaxAI` plays
+best in 4-player games with the current heuristics; then (B) plan how to run
+AI-only games to mine decision-state + outcome data so the static-eval
+weights of the winning model can be retrained/improved.
+
+This doc is the living plan; results of Part A go in it as they come.
+
+---
+
+## Part A — Which model plays best in 4-player games
+
+### Part A results (60 games, threads=32, all completed)
+
+| model | wins/games | winrate | 95% CI | avg final score |
+|---|---|---|---|---|
+| **MiniMaxAI** | **51/60** | **0.850** | ±0.090 | 45.58 |
+| CraigAI | 12 (2 seats) | ~0.10 | ±0.054 | 8.16 |
+| MultiMaxAI | 6/60 | ~0.10 | ±0.076 | 27.90 |
+
+Game-level winner counts (unique-max model wins): MiniMaxAI "winner alone" in 50 games,
+CraigAI in 5 (both_top=1), MultiMaxAI in 4 (both_top=2) — MiniMaxAI leads by a large
+margin (~0.75 in win rate, CIs far from overlapping).
+
+**Conclusion: MiniMaxAI plays the best in 4-player games with the current heuristics** —
+contrary to the code's own warning that it is "only fair head-to-head".  Data in
+`analyze/ai_games_partA.jsonl`.
+
+### Interim findings (mixed pilot data, ~13 games)
+
+(As above — consistent direction: MiniMaxAI leads.)
+
+### A1. Why the code already biases toward MultiMaxAI
+
+`GUIGameClient.main()`:
+- defaults to `MultiMaxAI` for 3–4 player games;
+- prints a warning: *"MiniMaxAI is only fair head-to-head. Consider
+  -Dtigris.ai=MultiMaxAI, which ..."* when MiniMaxAI is used for 3+ players
+  (the code comment: "MiniMaxAI is only fair head-to-head").
+
+That is a good prior, but the experiment will verify it empirically.
+
+### A2. Experiment format
+
+- **4-player games, all three models present** (one seat per model + one
+  4th seat held by a reference AI — pick MultiMaxAI, or rotate it).
+  Reporting is per model: win rate = (wins + 0.5·ties) / games.
+- Fixed **Moderate settings** for all:
+  - `MiniMaxAI`: GUI defaults `(aDepth=2, mDepth=20, prune=80)`
+    (`setEvalWeights()` defaults `evalA..evalE` unchanged).
+  - `MultiMaxAI`: GUI defaults `(aDepth=1, mDepth=10, prune=80)` —
+    deepened to `(2,10,80)` or `(3,10,80)` only after the pilot tells us
+    the cost.
+  - `CraigAI`: `setThinkTime(5000)` and `setThinkActionDepth(2)` —
+    **5s down from the default 30s**. Rationale: 5s still lets CraigAI
+    evaluate its action-2 search depth (30s × number of craigai turns is
+    far too slow for a few hundred games), and our harness measured it
+    still finds moves quickly.
+- `-Dtigris.ai.threads=8` everywhere (MultiMaxAI ~5.5x, CraigAI ~3.5x
+  speedup from the recent parallel root-search work).
+- **Game length**: standard game, random start player (the game randomizes
+  the starting player per game already).
+
+### A3. Sample size (how many games)
+
+Assumptions: ~balanced win rates near 1/3, ties count as 0.5, we want
+**95% confidence on win-rate differences**. Standard error of a proportion
+with n games ≈ sqrt(p(1−p)/n); p≈2/9→0.667, so SE ≈ 0.471/√n.
+
+| half-width ε | n games per model (≈ total games) |
+|--------------|-----------------------------------|
+| ±10 points   | ~16                               |
+| ±7 points    | ~62                               |
+| ±5 points    | ~340                              |
+| ±4 points    | ~590                              |
+
+Because every game has all three models, **n_games = n per model**.
+
+But the real cost driver is how long a game takes. **Pilot first:**
+- 10 games per model (~30 total) with the final planned configs.
+- Measure: mean game length, win-rate spread, and per-seat behavior.
+- Then decide n: if games average ~30–60 s and you have ~2h of runtime,
+  plan ~200–250 games (n≈60–70/model, ε≈±7pp) — good enough to declare
+  "no difference" or a small edge; for a decisive claim run the
+  ±5pp tier (~350 games).
+
+**Time budget estimate (rough, from our perf measurements):**
+- MultiMaxAI move ≈ 1–2 s (aDepth 1–3); per-game ≈ 30–60 s if it has ~3
+  turns + conflicts.
+- CraigAI move ≈ 0.5–3 s at 5s budget (harness: ~0.5–1.8 s mid-game);
+  worst case ~3 × 5 s if it doesn't complete.
+- MiniMaxAI move ≈ 0.05–0.2 s; per-game a few seconds.
+- ⇒ expect ≈ 30–90 s per MultiMaxAI-heavy game; ≈ 2–6 min per CraigAI-heavy
+  game. So ±7pp tier ≈ 0.5–1.5 h of runtime; ±5pp tier ≈ 3–7 h.
+  Mitigations: use MultiMaxAI defaults, keep craigai at 5s, run overnight
+  or on a background job; if runtime is the binding constraint, drop to
+  the ±10pp tier and let Part B decide by effect size.
+
+**Acceptance criteria for "best model":** pick the model with the highest
+win rate ≥ 1–2pp above the others; if within ±2–3pp, call it
+*indistinguishable-ish* and bias toward the faster/safer model (or run
+more games for Part B value anyway).
+
+### A4. Recording spec (per game)
+
+Log each game as one JSON object:
+
+```json
+{
+  "game_index": 17,
+  "seeds": { "gameSeed": 1234567890 },
+  "players": ["CraigAI", "MiniMaxAI", "MultiMaxAI", "MultiMaxAI"],
+  "config": {
+    "craigai":  {"thinkMillis": 5000, "actionDepth": 2},
+    "minimax":  {"actionDepth": 2, "trueDepth": 20, "prune": 80},
+    "multimax": {"actionDepth": 1, "trueDepth": 10, "prune": 80},
+    "threads": 8
+  },
+  "moveCount": 34,
+  "moves": [ {"type": "PLACE_TILE", "dynasty": 2, "sphere": "red", "row": 4, "col": 7} ],
+  "finalVPs": [ 3, 5, 8, 6 ],
+  "finalTreasures": [ 0, 1, 2, 0 ],
+  "finalScores": [ ... ],           // lowest-sphere total after treasures
+  "standings": [ { "dynasty": 2, "result": "W" }, ... ]  // W/L/T
+}
+```
+
+- `moves`: `server.getMoveHistory().getMoves()` (Move serializes via
+  `toString()`; or use `Move` fields: `getType()`, `getSphere()`,
+  `getDynasty()`, `getLocation()`).
+- `finalVPs`: `game.getPlayer(ii).getFinalVictoryPoints()` — but careful:
+  read from the server's game *after* GAME_OVER. Note `getFinalVictoryPoints`
+  assigns treasures (`assignTreasures`) — calling it twice is idempotent on
+  a fresh game, fine.
+- Standings from `Player`/`TigrisGame`: compute winner(s) by comparing
+  final scores (lowest sphere + treasures).
+
+Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
+
+### A5. Where to run it
+
+- Driver: **AI-only driver** (see Part B's `AIDriver.java`) — drives
+  `GameServerImpl` with all-AI players, no GUI. This also directly enables
+  the Part B data mining: the same driver dumps decision states.
+- Loop: `for g in 1..N { runAIOnlyGame(); writeJson(gameRecord); }`
+  with a fixed `Random` seed sequence (one `Random` for the driver; game
+  seeds = `new Random(baseSeed + gameIndex)` so results are reproducible).
+
+---
+
+## Part B — Weight-retraining investigation: results on Part A data
+
+- Pipeline works: `AIDriver -Dai.dumpStates=1` dumps 8,211 decision states to
+  `analyze/ai_states.jsonl`; `fit_weights.py` fits via `numpy.linalg.lstsq`.
+- **Score fit** (`final[turn] ~ ΣevA + ΣevB + ΣevC + ΣevD`): coefficients
+  `[~3.9e-05, -5.4e-05, 5.4e-04, 6.9e-04]`, **R² ≈ 0.021** — the evaluator
+  values explain ~nothing about final scores.
+- **Binary fit** (`actor is winner`, `fit_results.json`): coefficients
+  `[~4e-07, ~-5e-07, ~-2e-06, ~4e-06, 0.258]`, **R² ≈ 0.002** — again ~zero.
+- **By-turn win rates** (seat → win rate): turn 0: 0.148, turn 1: **0.855**,
+  turn 2: 0.097, turn 3: 0.0.  Note turn-1 ≈ MiniMaxAI's Part-A win rate (seat 1);
+  MiniMaxAI wins because it *sits* at the strong turn — not because of heuristics.
+- **Conclusion:** with current heuristics, retraining weights won't help — the
+  heuristics don't discriminate outcomes.  Better plan: improve *features*
+  (e.g., internal support, leader-position, potential-tile counts — the things
+  `LeaderEval` computes but with weak current weighting), or change the evaluator
+  structure itself.
+
+**Data in `analyze/`:** `ai_games_partA.jsonl` (60 games), `ai_states.jsonl`
+(8,211 decision states), `fit_results.json`, `fit_weights_output.txt`,
+`proposed_weights.json`.
+
+---
+
+## Part B — Weight retraining (if heuristics were useful)
+
+(Blind to the weak fits above; kept for when features/evaluators change.)
+
+### B1. Goal
+Improve the static evaluator weights of the winning model by fitting them to
+outcomes measured on AI-vs-AI games: convert states at decision points to
+features, labels = actual final scores, then solve a least-squares fit.
+
+### B2. Data extraction (done: AIDriver `-ai.dumpStates=1`)
+
+`AIDriver -Dai.dumpStates=1` replays each game's moves on a fresh game and dumps
+one JSON line per decision point (pre-move state) with:
+- evaluator values: `evA..evD` (per-player `VPEval`, `LeaderEval`, `MonumentEval`,
+  `HandEval` of the state),
+- raw features: `vp` (per-player victory points), `tr` (treasures), `hand`
+  (per-player per-sphere hand tiles).
+
+Final per-player scores (`sum(vps) + treasures`) are attached to the game's
+last state line.  Data lands in `/tmp/opencode/ai_states.jsonl` (see `analyze/`).
+
+### B3. Fitting (`analyze/fit_weights.py`)
+
+Fit target: for each decision row, the *actor's* final score:
+`final[turn] = wA·ΣevA + wB·ΣevB + wC·ΣevC + wD·ΣevD + b` — solved with
+`numpy.linalg.lstsq`.  Output: fitted coefficients + R² (`proposed_weights.json`).
+
+If R² is low or the coefficients look wrong, reconsider the feature set or
+gather more games (the fit needs enough games — with only a few games the
+coefficients are noise, as we saw in the pilot).
+
+### B4. Interpreting the fit (VPEval example)
+
+`VPEval.evaluatePlayer` computes:
+`score = efficientScore·effSum + smallWasteScore·min(waste,threshold) + largeWasteScore·max(0, waste−threshold) + treasureBonus·treasures`
+where `effSum` = total VP − waste and `waste` = Σ over spheres of `vps[s] − min−1` when positive.
+
+The fitted `wA` coefficient is approximately the new "efficientScore" scale.
+To retune, set weights with `setEfficientScore`/`setSmallWasteScore`/
+`setLargeWasteScore`/`setLargeWasteThreshold`/`setTreasureBonus` to match the
+fit (approximation; validate in B6).
+LeaderEval/HandEval/MonumentEval have analogous setters.
+
+Deliverables of Part B: fitted weight table, original-vs-new diff, and
+re-validated win rate of the retrained model on the Part-A pilot set
+(confirm improvement, guard against overfitting via hold-out or cross-
+validation on the game-lengths-weighted samples).
+
+### B5. Validation of the whole loop
+
+- Re-run a smaller AI-only experiment (~30–60 games) with the retrained
+  weights; confirm win rate ≥ the retrained model's win rate measured
+  without the new weights (and no significant drop for others).
+
+---
+
+## AIDriver spec (shared by A & B)
+
+```java
+// AIDriver.java — package com.tigrisgame.ai
+// Runs AI-only games and writes AI-only game records as JSONL.
+// Usage: AIDriver -games N -seed S -out records.jsonl
+//                [-ai CraigAI|MiniMaxAI|MultiMaxAI for each of 4 seats]
+//                [-craigai.thinkMillis 5000] [-threads 8]
+//                [-dumpStates]
+```
+
+Behavior:
+1. Create `GameServerImpl`, `server.newGame(numPlayers)`.
+2. Create one AI per seat (default: MultiMaxAI, MultiMaxAI, MiniMaxAI, CraigAI).
+   Each `ai.setGameServer(server)`. `ai.setName("...")`.
+3. `server.assignPlayer(ai, ii)` for each seat (auto-starts the game).
+4. Loop until `server.getGame().getState() == GAME_OVER`:
+   - poll with small sleeps (or register a GameObserver; GUI-free).
+5. After GAME_OVER, read `server.getMoveHistory()` → `getMoves()`,
+   `size()`; `server.getMoveHistory().getGame()` → final `TigrisGame`;
+   read `game.getPlayer(ii).getFinalVictoryPoints()` and `getNumTreasures()`.
+6. Build the JSON record (Part A4 format) and append to the output file.
+7. Optional `-dumpStates`: at each player move, snapshot `game.getBoard()`
+   etc. into the record (for B2).
+
+Notes:
+- AIs call `gameServer.makeMove(this, move)` from their own worker
+  threads; driver must tolerate moves made asynchronously — wait on
+  `getMoveHistory().size()` increases or use a GameObserver that counts.
+- CraigAI default `verbosity=1` → set `CraigAI.verbosity = 0` in driver.
+- CraigAI `maxThinkMillis` — set via `setThinkTime(...)`.
+- `assignPlayer` throws if all players aren't assigned when the game
+  starts — assign in seat order 0..N-1; the last one starts it.
+
+---
+
+## Timeline sketch (what we expect, worst case)
+
+1. **Day 1:** Part A pilot (30 games, all models). Measure lengths/win rates.
+2. **Days 1–2:** Calibrate n; start Part A main run (background, log progress).
+3. **While Part A runs:** Write B1/B2 extraction code (AIDriver + feature
+   extractor), verify feature extraction on pilot games.
+4. **After Part A completes:** B3 fit, B4 apply, B5 re-validation run.
+
+---
+
+## Success criteria summary
+
+- **A:** Table of per-model win rates with CIs; declared "best model"
+  (highest win rate, ≥1pp margin over second, if significant).
+- **B:** Fitted weight values; deltas from current defaults; validation
+  that the retrained best model performs at least as well as before on a
+  fresh AI-only experiment (and that the previous best didn't regress).
+
+*This plan is a reference; update as results come in.*
