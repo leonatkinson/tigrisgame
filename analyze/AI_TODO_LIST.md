@@ -127,8 +127,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     (T15): kept — MMold 81/200 (0.405) vs MMnew 124/200 (0.620); diff
     +0.215 ±0.096 — significant; heuristic retained in source
     (LeaderEval.merchantBonus, +500).**
-14. **Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16.**
-    — specific, low-frequency, ask what "starting with 4 blue" means.
+14. ~~Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16~~
+    **Tried (T20): removed — inconclusive (-0.060 ±0.098).** (Interpreted
+    "4+ blue tiles in the initial hand" as `getNumTiles(Sphere.BLUE) >= 4`.)
 
 ### Connectivity / defense / pacing
 15. **Avoid creating single-file lines of three tiles** — 3-in-a-row
