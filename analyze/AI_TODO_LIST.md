@@ -136,8 +136,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     kept — significant improvement (diff +0.145 ±0.097; heuristic
     retained in source: MultiMaxAI root-loop, -500).** — 3-in-a-row
     connectivity penalty in the color's connectivity directions.
-16. **Avoid creating open places on the board allowing opponent leaders to
-    be placed touching ≥ 2 temples at the end of your turn** — defensive.
+16. ~~Avoid creating open places on the board allowing opponent leaders
+    to be placed touching ≥ 2 temples at the end of your turn~~ **Tried
+    (T22): removed — inconclusive (+0.045 ±0.098).** — defensive.
 17. **Prefer filling vacated spots of leaders following an internal
     conflict.** — opportunism after conflict resolution (dup of #20 in old
     text — keeping once).
