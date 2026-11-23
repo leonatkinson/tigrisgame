@@ -151,7 +151,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 19. ~~Prefer keeping ≥ 1 leader off the board early game (>75% tiles
     left)~~ **Tried (T27): removed — inconclusive (-0.015 ±0.098).**
     — development pacing.
-20. **Never trade tiles until late game (<75%).** — swap pacing; related
+20. ~~Never trade tiles until late game (<75%)~~ **Tried (T28):
+    removed — inconclusive (+0.015 ±0.098).** — swap pacing; related
     to BetterMoveGenerator:186.
 21. **In late game (<75% left), prefer playing catastrophes.** —
     HandEval scaling.
