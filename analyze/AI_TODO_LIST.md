@@ -132,7 +132,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     "4+ blue tiles in the initial hand" as `getNumTiles(Sphere.BLUE) >= 4`.)
 
 ### Connectivity / defense / pacing
-15. **Avoid creating single-file lines of three tiles** — 3-in-a-row
+15. ~~Avoid creating single-file lines of three tiles~~ **Tried (T21):
+    kept — significant improvement (diff +0.145 ±0.097; heuristic
+    retained in source: MultiMaxAI root-loop, -500).** — 3-in-a-row
     connectivity penalty in the color's connectivity directions.
 16. **Avoid creating open places on the board allowing opponent leaders to
     be placed touching ≥ 2 temples at the end of your turn** — defensive.

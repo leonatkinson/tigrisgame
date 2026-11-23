@@ -162,6 +162,30 @@ public class MultiMaxAI
       evalB.merchantBonus = ( on ) ? 500 : 0;   // T15 (KEPT)
    }
 
+   static boolean t21Creates3InARow( MM_Info info, Move m )
+   {
+      if ( m == null || ! m.isPlaceTile() || m.getLocation() == null
+	   || m.getSphere() == null )
+	  return false;
+      Location loc = m.getLocation();
+      Board board = info.mmGame.game.getBoard();
+      Sphere sphere = m.getSphere();
+      Space [] adj = board.getAdjacentSpaces( loc );
+      for ( int aa=0; aa<adj.length; aa++ )
+	{
+	    if ( adj[aa] == null || ! adj[aa].hasTile()
+		 || ! adj[aa].getTile().equals( sphere ) )
+		continue;
+	    Space [] adj2 = board.getAdjacentSpaces( adj[aa] );
+	    for ( int bb=0; bb<adj2.length; bb++ )
+		if ( adj2[bb] != null && ! adj2[bb].isLocationEqual( loc )
+		     && adj2[bb].hasTile()
+		     && adj2[bb].getTile().equals( sphere ) )
+		    return true;
+	}
+      return false;
+   }
+
 public void setGameServer( GameServer gameServer ) 
    { 
       this.gameServer = gameServer; 
@@ -618,6 +642,14 @@ private int threadCount = 1;
 		     && moveArray[ii].move.getSphere().equals( Sphere.RED )
 		     && t19Early( info )
 		     && t19NearOppLeader( info, moveArray[ii].move ) )
+		    result.score[ lead ] -= siteBonus;
+
+		// T21: avoid creating single-file lines of three tiles
+		// (intuition #15): penalty when a move places a tile
+		// that completes a 3-in-a-row line of its color.
+		if ( newHeuristics && result != null && result.score != null
+		     && moveArray[ii].move != null
+		     && t21Creates3InARow( info, moveArray[ii].move ) )
 		    result.score[ lead ] -= siteBonus;
 
 		if ( result.score[lead] > bestResult.score[lead] ) {
