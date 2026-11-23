@@ -116,7 +116,14 @@ public class MultiMaxAI
       evalC.monumentScore = 2580;
    }
    
-   public void setGameServer( GameServer gameServer ) 
+      /** enable Trial 15 heuristic (LeaderEval merchant-near-two-treasures
+    * bonus, -Dai.experiment=MMvsMM, seat "MMnew"). */
+   public void setNewHeuristics( boolean on )
+   {
+      evalB.merchantBonus = ( on ) ? 500 : 0;
+   }
+
+public void setGameServer( GameServer gameServer ) 
    { 
       this.gameServer = gameServer; 
    }

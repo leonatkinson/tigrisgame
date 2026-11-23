@@ -120,8 +120,10 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 12. ~~Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
     temples B2, B16, H2, I15~~ **Tried (T14): removed — inconclusive
     (+0.040 ±0.098).**
-13. **Prefer merchant (green) leader close to two treasures.** — extend
-    `LeaderEval.treasureSupport`.
+13. ~~Prefer merchant (green) leader close to two treasures~~ **Tried
+    (T15): kept — MMold 81/200 (0.405) vs MMnew 124/200 (0.620); diff
+    +0.215 ±0.096 — significant; heuristic retained in source
+    (LeaderEval.merchantBonus, +500).**
 14. **Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16.**
     — specific, low-frequency, ask what "starting with 4 blue" means.
 
