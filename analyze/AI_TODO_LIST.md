@@ -85,24 +85,24 @@ All three removed (stock behavior restored; data in `analyze/ai_games_T{1,2,3}_*
 Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s) when someone picks one.
 
 ### Hand-shape / spend
-1. **Prefer a hand with a majority of tiles in one color.** — `HandEval`:
+1. ~~Prefer a hand with a majority of tiles in one color~~ **Tried (T7): removed — regression (see trial log).** — `HandEval`:
    bonus ∝ max-color count in hand (a "spend-first" asset; VPEval already
    rewards VP-efficiency post-hoc — this biases the *resource* instead).
 2. ~~Unless victory is assured, spend max tiles in conflicts~~ **Tried (T8): removed — regression (-0.315 ±0.093).** — commit
    tiles to conflict resolution when behind (per "assured": predicted win
    rate > 80%?).
-3. **Prefer plays that score tiles for your lowest-count color.** — bias
+3. ~~Prefer plays that score tiles for your lowest-count color~~ **Tried (T9): removed — regression (see trial log).** — bias
    placements toward the lowest sphere's leader (drain the weak sphere);
    overlaps VPEval's post-hoc goal, different lever.
-4. **Prefer moves with multiple effects** (scored tile + leader reposition
+4. ~~Prefer moves with multiple effects~~ **Tried (T10): removed — inconclusive (see trial log).** — (scored tile + leader reposition
    etc.) — needs effect analysis; skip initially or score via "touches ≥ 2
    features" in the evaluators.
 
 ### Conflict preferences
-5. **Prefer attacks with your leader when you have ≥ +3 advantage.** —
+5. ~~Prefer attacks with your leader when you have ≥ +3 advantage~~ **Tried (T11): removed — inconclusive (see trial log).** —
    internal-conflict generation bias when ahead (user's "we have an
    advantage" — define: what +3? VP diff? support diff? ask).
-6. **Never initiate a conflict unless you have a +3 advantage** (user's
+6. ~~Never initiate a conflict unless you have a +3 advantage~~ **Tried (T12): removed — inconclusive (see trial log).** — (user's
    "we have at least a +3 advantage"; clarifying overlap with 5: same trial,
    keep one — likely merge 5+6 into one trade-off rule).
 7. ~~Early game (>75% tiles left in bag), 3 temple (red) tiles in hand →
