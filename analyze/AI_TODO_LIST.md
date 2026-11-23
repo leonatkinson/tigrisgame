@@ -139,9 +139,10 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 16. ~~Avoid creating open places on the board allowing opponent leaders
     to be placed touching ≥ 2 temples at the end of your turn~~ **Tried
     (T22): removed — inconclusive (+0.045 ±0.098).** — defensive.
-17. **Prefer filling vacated spots of leaders following an internal
-    conflict.** — opportunism after conflict resolution (dup of #20 in old
-    text — keeping once).
+17. ~~Prefer filling vacated spots of leaders following an internal
+    conflict~~ **Tried (T23): removed — inconclusive (+0.030 ±0.098).**
+    — opportunism after conflict resolution (dup of #20 in old text —
+    keeping once).
 18. **Prefer placing temple tiles and leaders next to river spaces.** —
     terrain adjacency (`Space.isWater()`).
 19. **Prefer keeping ≥ 1 leader off the board early game (>75% tiles left).**
