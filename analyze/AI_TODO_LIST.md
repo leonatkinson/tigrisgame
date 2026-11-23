@@ -145,8 +145,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     conflict~~ **Tried (T23): removed — inconclusive (+0.030 ±0.098).**
     — opportunism after conflict resolution (dup of #20 in old text —
     keeping once).
-18. **Prefer placing temple tiles and leaders next to river spaces.** —
-    terrain adjacency (`Space.isWater()`).
+18. ~~Prefer placing temple tiles and leaders next to river spaces~~
+    **Tried (T26): removed — inconclusive (-0.025 ±0.098).** — terrain
+    adjacency (`Space.isWater()`).
 19. **Prefer keeping ≥ 1 leader off the board early game (>75% tiles left).**
     — development pacing.
 20. **Never trade tiles until late game (<75%).** — swap pacing; related
