@@ -154,7 +154,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 20. ~~Never trade tiles until late game (<75%)~~ **Tried (T28):
     removed — inconclusive (+0.015 ±0.098).** — swap pacing; related
     to BetterMoveGenerator:186.
-21. **In late game (<75% left), prefer playing catastrophes.** —
+21. ~~In late game (<75% left), prefer playing catastrophes~~
+    **Tried (T29): removed — inconclusive (-0.090 ±0.098).** —
     HandEval scaling.
 22. **Never build a monument unless you have 3 other tiles of the same
     color as the four tiles converted to a monument.** — monument
