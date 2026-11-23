@@ -197,7 +197,7 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 ## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
 
 
-**Trial sequence status: all trials completed (T1–T18).** Sequential trials, one
+**Trial sequence status: all trials completed (T1–T19).** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
 ### Part C trial log
@@ -214,10 +214,11 @@ heuristic per experiment, keep-or-drop between experiments.
 | T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | diff +0.050 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | diff +0.025 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T18 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | diff +0.055 ±0.098 — inconclusive | REMOVED — inconclusive |
+| T19 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068)) | diff +0.110 ±0.097 — significant (CI excludes 0) | KEEP (heuristic retained) |
 
 Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`, `ai_games_T13_temple.jsonl`,
-`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`, `ai_games_T18_catblock.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
+`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`, `ai_games_T18_catblock.jsonl`, `ai_games_T19_earlyext.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
 candidate pool for further trials is in `analyze/AI_TODO_LIST.md`
 ("Part C completed — trial summary" lists all trials; "User intuition
 heuristic candidates" has the new list with ~20 user intuitions — ask

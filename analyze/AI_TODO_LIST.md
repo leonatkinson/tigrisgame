@@ -110,7 +110,10 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
    opposing leader of the same color~~ **Tried (T17): removed —
    inconclusive (+0.025 ±0.098).**
 9. ~~Prefer using catastrophe if an opponent adds >2 temples next to a leader~~ **Tried (T18): removed — inconclusive (+0.055 ±0.098).**
-10. **Avoid external conflicts early game.** — downside of 7/8.
+10. ~~Avoid external conflicts early game~~ **Tried (T19): kept —
+    MMold 95/200 (0.475) vs MMnew 117/200 (0.585); diff +0.110
+    ±0.097 — significant (CI excludes 0); heuristic retained in
+    source (MultiMaxAI root-loop, -500) — downside of 7/8.**
 
 ### Opening patterns (user's "distinct patterns")
 11. ~~Black + green leaders on neighboring edge (right angles) of a temple,

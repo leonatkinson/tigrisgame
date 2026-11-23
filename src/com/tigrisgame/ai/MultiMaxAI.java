@@ -116,11 +116,50 @@ public class MultiMaxAI
       evalC.monumentScore = 2580;
    }
    
-      /** enable Trial 15 heuristic (LeaderEval merchant-near-two-treasures
-    * bonus, -Dai.experiment=MMvsMM, seat "MMnew"). */
+      /** Trial 19: avoid external conflicts early game (intuition #10).
+    * When the bag still holds >= 75% of the total tiles and the move
+    * is a red tile placement adjacent to an opponent leader (which
+    * triggers an external conflict), the move gets a penalty.
+    * Enabled per A/B config; siteBonus is the magnitude. */
+   boolean newHeuristics = false;
+   int siteBonus = 500;
+
+   static boolean t19Early( MM_Info info )
+   {
+      int total = info.mmGame.game.getTotalTiles().getNumTiles();
+      int bag = info.mmGame.game.getTileBag().getNumTiles();
+      return total > 0 && bag * 4 >= total * 3;
+   }
+
+   static boolean t19NearOppLeader( MM_Info info, Move m )
+   {
+      if ( m == null || ! m.isPlaceTile() || m.getLocation() == null
+	   || m.getSphere() == null )
+	  return false;
+      int dyn = info.mmGame.game.getMoveDynasty();
+      Space [] adj = info.mmGame.game.getBoard()
+	  .getAdjacentSpaces( m.getLocation() );
+      Sphere [] spheres = Sphere.getSpheres();
+      for ( int d=0; d<info.mmGame.game.getNumPlayers(); d++ )
+	{
+	    if ( d == dyn )
+		continue;
+	    Space [] leaders = info.mmGame.game.getBoard()
+		.getLeaderSpaces( d, spheres );
+	    for ( int k=0; k<leaders.length; k++ )
+		if ( leaders[k] != null )
+		    for ( int aa=0; aa<adj.length; aa++ )
+			if ( adj[aa] != null && adj[aa].isLocationEqual( leaders[k] ) )
+			    return true;
+	}
+      return false;
+   }
+
    public void setNewHeuristics( boolean on )
    {
-      evalB.merchantBonus = ( on ) ? 500 : 0;
+      newHeuristics = on;
+      siteBonus = ( on ) ? 500 : 0;
+      evalB.merchantBonus = ( on ) ? 500 : 0;   // T15 (KEPT)
    }
 
 public void setGameServer( GameServer gameServer ) 
@@ -567,6 +606,19 @@ private int threadCount = 1;
 
 		if ( info.trueDepth == 0 )
 		    debugTopExamined ++;
+
+		// T19: avoid external conflicts early game (intuition #10):
+		// when the bag still holds >= 75% of the total tiles,
+		// penalize red tile placements adjacent to opponent
+		// leaders (they trigger external conflicts).
+		if ( newHeuristics && result != null && result.score != null
+		     && moveArray[ii].move != null
+		     && moveArray[ii].move.isPlaceTile()
+		     && moveArray[ii].move.getSphere() != null
+		     && moveArray[ii].move.getSphere().equals( Sphere.RED )
+		     && t19Early( info )
+		     && t19NearOppLeader( info, moveArray[ii].move ) )
+		    result.score[ lead ] -= siteBonus;
 
 		if ( result.score[lead] > bestResult.score[lead] ) {
 		   bestResult.score = result.score;
