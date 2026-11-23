@@ -200,6 +200,12 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 **Trial sequence status: all trials completed (T1–T31).** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
+**T15/T19/T21 now permanent + default-on for MultiMaxAI** (MultiMaxAI
+`newHeuristics = true`; `LeaderEval.merchantBonus = 500`). A/B infra kept:
+`setNewHeuristics(false)` for the "MMold" seat, `setNewHeuristics(true)` for
+"MMnew"; other MultiMaxAI uses are default-on. Smoke test: 3 MMvsMM games
+with defaults, clean play.
+
 ### Part C trial log
 
 | # | Heuristic | Result (new vs old) | Verdict |

@@ -208,7 +208,9 @@ public class AIDriver
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
         if ( name.equals( "MMnew" ) )
-            ai.setNewHeuristics( true );  // T15: merchant near two treasures
+            ai.setNewHeuristics( true );  // T15/T19/T21: kept heuristics (default-on)
+        else if ( name.equals( "MMold" ) )
+            ai.setNewHeuristics( false );  // A/B: without the kept heuristics
         return ai;
     }
 

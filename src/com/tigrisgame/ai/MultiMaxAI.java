@@ -81,6 +81,7 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
+      evalB.merchantBonus = 500;   // T15: permanent + default-on
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -121,7 +122,7 @@ public class MultiMaxAI
     * is a red tile placement adjacent to an opponent leader (which
     * triggers an external conflict), the move gets a penalty.
     * Enabled per A/B config; siteBonus is the magnitude. */
-   boolean newHeuristics = false;
+   boolean newHeuristics = true;
    int siteBonus = 500;
 
    static boolean t19Early( MM_Info info )
@@ -159,7 +160,7 @@ public class MultiMaxAI
    {
       newHeuristics = on;
       siteBonus = ( on ) ? 500 : 0;
-      evalB.merchantBonus = ( on ) ? 500 : 0;   // T15 (KEPT)
+      evalB.merchantBonus = ( on ) ? 500 : 0;   // T15 (KEPT, default-on)
    }
 
    static boolean t21Creates3InARow( MM_Info info, Move m )
