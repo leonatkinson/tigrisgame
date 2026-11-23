@@ -42,8 +42,9 @@ Craig/MiniMax items are excluded (opted out of).
 
 ## Notes on your two intuitions (vs. the code — neither is explicit today)
 
-1. **"Keeping all your leaders close to each other in one kingdom seems most
-   efficient."** — Nothing in the heuristics *explicitly* values leader clustering
+1. ~~Keeping all your leaders close to each other in one kingdom seems
+   most efficient~~ **Tried (T24): removed — inconclusive (diff
+   -0.005 ±0.098).** — Nothing in the heuristics *explicitly* values leader clustering
    or "one kingdom, many of my leaders". What exists:
    - `LeaderEval` — per leader on board: `leaderScore` (having a leader down) +
      `supportScore * adjacent red tiles` + `treasureScore * treasure-on-leader` +
