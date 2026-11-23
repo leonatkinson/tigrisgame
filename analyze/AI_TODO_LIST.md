@@ -58,7 +58,8 @@ Craig/MiniMax items are excluded (opted out of).
    A new factor in `LeaderEval` (e.g., "N of my leaders are in the same kingdom",
    from `Board.getLeaderSpaces`) would be a direct implementation of this.
 
-2. **"A catastrophe cutting a kingdom to help internal/external conflicts."** —
+2. ~~"A catastrophe cutting a kingdom to help internal/external
+   conflicts"~~ **Tried (T25): removed — inconclusive (+0.040 ±0.098).** —
    ExtConflictModule models external-conflict probability tables (TODO #3 above),
    but the specific "catastrophe as a kingdom-cutting tool for internal or
    external conflicts" is not a static-eval concept today: the AIs score
