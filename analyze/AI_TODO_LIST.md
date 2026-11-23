@@ -148,7 +148,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 18. ~~Prefer placing temple tiles and leaders next to river spaces~~
     **Tried (T26): removed — inconclusive (-0.025 ±0.098).** — terrain
     adjacency (`Space.isWater()`).
-19. **Prefer keeping ≥ 1 leader off the board early game (>75% tiles left).**
+19. ~~Prefer keeping ≥ 1 leader off the board early game (>75% tiles
+    left)~~ **Tried (T27): removed — inconclusive (-0.015 ±0.098).**
     — development pacing.
 20. **Never trade tiles until late game (<75%).** — swap pacing; related
     to BetterMoveGenerator:186.
