@@ -161,6 +161,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     same color as the four tiles converted to a monument~~ **Tried
     (T30): removed — inconclusive (+0.000 ±0.098).** — monument
     precondition (3 of the 2x2-block's tiles are yours).
+23. ~~Prefer building monuments as quickly as possible~~ **Tried
+    (T31): removed — inconclusive (+0.010 ±0.098).** — BUILD_MONUMENT
+    moves get a bonus when the heuristic is enabled.
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)
 
