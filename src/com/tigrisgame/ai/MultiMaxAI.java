@@ -121,6 +121,9 @@ public class MultiMaxAI
       this.gameServer = gameServer; 
    }
 
+   /** enable Trial 12 heuristic (HandEval conflict-advantage penalty, 
+    * -Dai.experiment=MMvsMM, seat "MMnew"). */
+
    /** enable Trial 11 heuristic (HandEval attack bonus, 
     * -Dai.experiment=MMvsMM, seat "MMnew"). */
 
