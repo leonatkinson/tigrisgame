@@ -197,7 +197,7 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 ## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
 
 
-**Trial sequence status: all trials completed (T1–T15).** Sequential trials, one
+**Trial sequence status: all trials completed (T1–T17).** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
 ### Part C trial log
@@ -211,10 +211,12 @@ heuristic per experiment, keep-or-drop between experiments.
 | T13 | MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | diff −0.050 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T14 | MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069)) | diff +0.040 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T15 | LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067)) | diff +0.215 ±0.096 — significant (excludes 0) | KEEP (heuristic retained) |
+| T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | diff +0.050 ±0.098 — inconclusive | REMOVED — inconclusive |
+| T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | diff +0.025 ±0.098 — inconclusive | REMOVED — inconclusive |
 
 Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`, `ai_games_T13_temple.jsonl`,
-`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
+`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
 candidate pool for further trials is in `analyze/AI_TODO_LIST.md`
 ("Part C completed — trial summary" lists all trials; "User intuition
 heuristic candidates" has the new list with ~20 user intuitions — ask
