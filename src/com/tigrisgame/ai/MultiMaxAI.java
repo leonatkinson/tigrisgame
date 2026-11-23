@@ -121,9 +121,8 @@ public class MultiMaxAI
       this.gameServer = gameServer; 
    }
 
-
-
-
+   /** enable Trial 11 heuristic (HandEval attack bonus, 
+    * -Dai.experiment=MMvsMM, seat "MMnew"). */
 
    /** set the probability threshold below which assumed opponent
        support tiles are pruned from chance-node consideration. */
