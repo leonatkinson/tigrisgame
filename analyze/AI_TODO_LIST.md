@@ -109,9 +109,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 8. ~~Early game, 3 black or 3 green tiles in hand → place tiles near an
    opposing leader of the same color~~ **Tried (T17): removed —
    inconclusive (+0.025 ±0.098).**
-9. **Prefer using catastrophe if an opponent adds >2 temples next to a
-   leader** — the "monument-blocking" intuition; mechanics in
-   ExtConflictModule (dead code — note).
+9. ~~Prefer using catastrophe if an opponent adds >2 temples next to a leader~~ **Tried (T18): removed — inconclusive (+0.055 ±0.098).**
 10. **Avoid external conflicts early game.** — downside of 7/8.
 
 ### Opening patterns (user's "distinct patterns")
