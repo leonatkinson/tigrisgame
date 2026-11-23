@@ -113,13 +113,13 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 10. **Avoid external conflicts early game.** — downside of 7/8.
 
 ### Opening patterns (user's "distinct patterns")
-11. **Black + green leaders on neighboring edge (right angles) of a temple,
-    turn 2: add the temple between them → 2x2 unit.** — open temple sites
-    when you control both leaders.  User said "don't make this a rule; maybe
-    do this 75% of the time" — clarify (see questions below).
-12. **Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
-    temples B2, B16, H2, I15.** — opening-spot bias; note the stats
-    possibility: do these correlate with win rate? (decidable via states).
+11. ~~Black + green leaders on neighboring edge (right angles) of a temple,
+    turn 2: add the temple between them → 2x2 unit~~ **Tried (T13): removed —
+    inconclusive (diff −0.050 ±0.098).** (Approximated by a bonus on temple-
+    site placements at game start; the 2x2 formation itself not attempted.)
+12. ~~Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
+    temples B2, B16, H2, I15~~ **Tried (T14): removed — inconclusive
+    (+0.040 ±0.098).**
 13. **Prefer merchant (green) leader close to two treasures.** — extend
     `LeaderEval.treasureSupport`.
 14. **Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16.**
