@@ -123,6 +123,7 @@ public class MultiMaxAI
 
 
 
+
    /** set the probability threshold below which assumed opponent
        support tiles are pruned from chance-node consideration. */
    public void setKeepProb( double keepProb )
