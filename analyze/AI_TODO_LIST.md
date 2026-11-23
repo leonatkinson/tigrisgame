@@ -157,8 +157,9 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 21. ~~In late game (<75% left), prefer playing catastrophes~~
     **Tried (T29): removed — inconclusive (-0.090 ±0.098).** —
     HandEval scaling.
-22. **Never build a monument unless you have 3 other tiles of the same
-    color as the four tiles converted to a monument.** — monument
+22. ~~Never build a monument unless you have 3 other tiles of the
+    same color as the four tiles converted to a monument~~ **Tried
+    (T30): removed — inconclusive (+0.000 ±0.098).** — monument
     precondition (3 of the 2x2-block's tiles are yours).
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)

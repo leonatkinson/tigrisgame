@@ -197,7 +197,7 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 ## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
 
 
-**Trial sequence status: all trials completed (T1–T29).** Sequential trials, one
+**Trial sequence status: all trials completed (T1–T30).** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
 ### Part C trial log
@@ -225,10 +225,11 @@ heuristic per experiment, keep-or-drop between experiments.
 | T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | diff -0.015 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T28 | MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069)) | diff +0.015 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T29 | MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069)) | diff -0.090 ±0.098 — inconclusive | REMOVED — inconclusive |
+| T30 | MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069)) | diff +0.000 ±0.098 — inconclusive | REMOVED — inconclusive |
 
 Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`, `ai_games_T13_temple.jsonl`,
-`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`, `ai_games_T18_catblock.jsonl`, `ai_games_T19_earlyext.jsonl`, `ai_games_T20_bluespots.jsonl`, `ai_games_T21_3inrow.jsonl`, `ai_games_T22_openplaces.jsonl`, `ai_games_T23_leadervacated.jsonl`, `ai_games_T24_leadercluster.jsonl`, `ai_games_T25_catconflict.jsonl`, `ai_games_T26_river.jsonl`, `ai_games_T27_leaderoffboard.jsonl`, `ai_games_T28_notradeearly.jsonl`, `ai_games_T29_latecats.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
+`ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`, `ai_games_T18_catblock.jsonl`, `ai_games_T19_earlyext.jsonl`, `ai_games_T20_bluespots.jsonl`, `ai_games_T21_3inrow.jsonl`, `ai_games_T22_openplaces.jsonl`, `ai_games_T23_leadervacated.jsonl`, `ai_games_T24_leadercluster.jsonl`, `ai_games_T25_catconflict.jsonl`, `ai_games_T26_river.jsonl`, `ai_games_T27_leaderoffboard.jsonl`, `ai_games_T28_notradeearly.jsonl`, `ai_games_T29_latecats.jsonl`, `ai_games_T30_monumentprecond.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
 candidate pool for further trials is in `analyze/AI_TODO_LIST.md`
 ("Part C completed — trial summary" lists all trials; "User intuition
 heuristic candidates" has the new list with ~20 user intuitions — ask
