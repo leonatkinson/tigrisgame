@@ -197,7 +197,7 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 ## Part C — Sequential MultiMaxAI heuristic A/B trials (MultiMaxAI only)
 
 
-**Trial sequence status: all trials completed (T1–T5).** Sequential trials, one
+**Trial sequence status: all trials completed (T1–T6).** Sequential trials, one
 heuristic per experiment, keep-or-drop between experiments.
 
 ### Part C trial log

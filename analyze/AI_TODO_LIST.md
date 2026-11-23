@@ -149,8 +149,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 
 - ~~BetterMoveGenerator:186 (random space selection)~~ **Tried (T4, T5): removed.** (See trial log — no observable difference.)
 - ~~BetterMoveGenerator:208~~ **Tried (T5): removed — diff +7.0 ms (≈1.7 SE), inconclusive.**
-- **LegalMoveGenerator:284** — leader-move generation optimization
-  (documented as perf micro-opt, unclear payoff; not attempted in T6).
+- ~~LegalMoveGenerator:284~~ **Tried (T6): removed — no evidence (diff +0.5 ms, SE ~4.1).**
 - **ExtConflictModule:736** — dead code (no callers) — the TODO is moot;
   the mechanics ARE in `ExtConflictModule` if someone wants to reanimate it.
 
