@@ -81,7 +81,7 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
-      evalB.merchantBonus = 500;   // T15: permanent + default-on
+      evalB.merchantBonus = 500;   // T15: default behavior for MultiMaxAI (part of MMold)
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -122,7 +122,7 @@ public class MultiMaxAI
     * is a red tile placement adjacent to an opponent leader (which
     * triggers an external conflict), the move gets a penalty.
     * Enabled per A/B config; siteBonus is the magnitude. */
-   boolean newHeuristics = true;
+   boolean newHeuristics = false;
    int siteBonus = 500;
 
    static boolean t19Early( MM_Info info )
@@ -159,8 +159,6 @@ public class MultiMaxAI
    public void setNewHeuristics( boolean on )
    {
       newHeuristics = on;
-      siteBonus = ( on ) ? 500 : 0;
-      evalB.merchantBonus = ( on ) ? 500 : 0;   // T15 (KEPT, default-on)
    }
 
    static boolean t21Creates3InARow( MM_Info info, Move m )
@@ -636,7 +634,7 @@ private int threadCount = 1;
 		// when the bag still holds >= 75% of the total tiles,
 		// penalize red tile placements adjacent to opponent
 		// leaders (they trigger external conflicts).
-		if ( newHeuristics && result != null && result.score != null
+		if ( result != null && result.score != null
 		     && moveArray[ii].move != null
 		     && moveArray[ii].move.isPlaceTile()
 		     && moveArray[ii].move.getSphere() != null
@@ -648,7 +646,7 @@ private int threadCount = 1;
 		// T21: avoid creating single-file lines of three tiles
 		// (intuition #15): penalty when a move places a tile
 		// that completes a 3-in-a-row line of its color.
-		if ( newHeuristics && result != null && result.score != null
+		if ( result != null && result.score != null
 		     && moveArray[ii].move != null
 		     && t21Creates3InARow( info, moveArray[ii].move ) )
 		    result.score[ lead ] -= siteBonus;

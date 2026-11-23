@@ -208,9 +208,9 @@ public class AIDriver
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
         if ( name.equals( "MMnew" ) )
-            ai.setNewHeuristics( true );  // T15/T19/T21: kept heuristics (default-on)
+            ai.setNewHeuristics( true );  // new trial candidate (T15/T19/T21 are default)
         else if ( name.equals( "MMold" ) )
-            ai.setNewHeuristics( false );  // A/B: without the kept heuristics
+            ai.setNewHeuristics( false );  // A/B: updated old (T15/T19/T21 default behavior)
         return ai;
     }
 
