@@ -161,6 +161,13 @@ public class MultiMaxAI
       newHeuristics = on;
    }
 
+   public void setSearchParams( int aDepth, int mDepth, int prune )
+   {
+      this.maxActionDepth = aDepth;
+      this.maxTrueDepth = mDepth;
+      this.maxPruneSize = prune;
+   }
+
    static boolean t21Creates3InARow( MM_Info info, Move m )
    {
       if ( m == null || ! m.isPlaceTile() || m.getLocation() == null
