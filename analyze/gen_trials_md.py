@@ -16,6 +16,50 @@ sys.path.insert(0, "analyze")
 import analyze_MMvsMM as A
 
 plan = open("analyze/AI_WEIGHTS_INVESTIGATION.md").read()
+todo = open("analyze/AI_TODO_LIST.md").read()
+
+# --- exact user intuition texts (struck items in AI_TODO_LIST.md) ---
+STRUCK = re.findall(r"~~([^~]+)~~", todo)
+
+def reread(n):
+    m = re.search(rf"\*\*#{n}[^\n]*\n(?:.*\n)*?\s*\*\"([^*]+)\"\*", todo)
+    return m.group(1).strip() if m else ""
+
+CLAR = {
+    "T11": reread("5/#6"),
+    "T12": reread("5/#6"),
+    "T13": reread("11 —"),
+    "T20": reread("14 —"),
+}
+
+INTUITION = {
+    "T2": 0,   # Leader clustering (original T2 trial, intuition #1)
+    "T7": 2,   # "Prefer a hand with a majority of tiles in one color."
+    "T8": 3,   # "Unless victory is assured, spend max tiles in conflicts."
+    "T9": 4,   # "Prefer plays that score tiles for your lowest-count color."
+    "T10": 5,  # "Prefer moves with multiple effects."
+    "T11": 6,  # "+3 attacks (with user clarification)."
+    "T12": 7,  # "Never initiate a conflict unless you have a +3 advantage."
+    "T13": 12, # Black/green leaders on temple edge -> 2x2 pattern.
+    "T14": 13, # "Prefer first-move leader placement at C6, J6, K11, G9; avoid corner temples B2, B16, H2, I15."
+    "T15": 14, # "Prefer merchant (green) leader close to two treasures."
+    "T16": 8,  # Early game (>75% tiles left in bag), 3 temple (red) tiles in hand -> internal conflict with green leader.
+    "T17": 9,  # Early game, 3 black or 3 green tiles in hand -> place tiles near opposing leader of the same color.
+    "T18": 10, # "Prefer using catastrophe if an opponent adds >2 temples next to a leader."
+    "T19": 11, # "Avoid external conflicts early game."
+    "T20": 15, # "Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16."
+    "T21": 16, # "Avoid creating single-file lines of three tiles."
+    "T22": 17, # "Avoid creating open places allowing opponent leaders touching >= 2 temples."
+    "T23": 18, # "Prefer filling vacated spots of leaders following an internal conflict."
+    "T24": 0,  # "Keeping all your leaders close to each other in one kingdom seems most efficient."
+    "T25": 1,  # '"A catastrophe cutting a kingdom to help internal/external conflicts."'
+    "T26": 19, # "Prefer placing temple tiles and leaders next to river spaces."
+    "T27": 20, # "Prefer keeping >= 1 leader off the board early game (>75% tiles left)."
+    "T28": 21, # "Never trade tiles until late game (<75%)."
+    "T29": 22, # "In late game (<75% left), prefer playing catastrophes."
+    "T30": 23, # "Never build a monument unless you have 3 other tiles of the same color as the four tiles converted to a monument."
+    "T31": 24, # "Prefer building monuments as quickly as possible."
+}
 
 # --- trial log table ---
 table = []
@@ -39,7 +83,8 @@ ALIAS = {
     "T2":       "analyze/ai_games_T2_cluster.jsonl",
     "T2-retry": "analyze/ai_games_T2retry_leadercluster.jsonl",
     "T3":       "analyze/ai_games_T3_prescore.jsonl",
-    "T5":       "analyze/ai_games_T5_hash.jsonl",
+    "T4":       "analyze/ai_games_T4_randommove.jsonl",
+    "T5":       "analyze/ai_games_T4_randommove.jsonl",
     "T6":       "analyze/ai_games_T6_leaderopt.jsonl",
     "T7":       "analyze/ai_games_T7_handcolor.jsonl",
     "T8":       "analyze/ai_games_T8_spend.jsonl",
@@ -121,10 +166,17 @@ out.append("")
 out.append("## Trial sections")
 out.append("")
 for tid, heuristic, result, verdict, f, wins_s, diff_s, vnew, data_s in rows:
+    it = STRUCK[INTUITION[tid]] if tid in INTUITION else ""
     out.append(f"## {tid} — {heuristic}")
     out.append("")
     out.append(f"What we were testing: {heuristic}")
     out.append("")
+    if it:
+        out.append(f"User intuition (exact text, AI_TODO_LIST.md): {it}")
+        cl = CLAR.get(tid, "")
+        if cl:
+            out.append(f"User clarification when questioned: {cl}")
+        out.append("")
     out.append(f"Data: {data_s}")
     out.append("")
     out.append(f"Original log row: `{result}` | `{verdict}`")
