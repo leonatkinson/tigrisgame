@@ -81,7 +81,6 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
-      evalB.merchantBonus = 500;   // T15: default behavior for MultiMaxAI (part of MMold)
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -117,44 +116,9 @@ public class MultiMaxAI
       evalC.monumentScore = 2580;
    }
    
-      /** Trial 19: avoid external conflicts early game (intuition #10).
-    * When the bag still holds >= 75% of the total tiles and the move
-    * is a red tile placement adjacent to an opponent leader (which
-    * triggers an external conflict), the move gets a penalty.
-    * Enabled per A/B config; siteBonus is the magnitude. */
+
+   /** Trial-flag for new A/B trial candidates; default off. */
    boolean newHeuristics = false;
-   int siteBonus = 500;
-
-   static boolean t19Early( MM_Info info )
-   {
-      int total = info.mmGame.game.getTotalTiles().getNumTiles();
-      int bag = info.mmGame.game.getTileBag().getNumTiles();
-      return total > 0 && bag * 4 >= total * 3;
-   }
-
-   static boolean t19NearOppLeader( MM_Info info, Move m )
-   {
-      if ( m == null || ! m.isPlaceTile() || m.getLocation() == null
-	   || m.getSphere() == null )
-	  return false;
-      int dyn = info.mmGame.game.getMoveDynasty();
-      Space [] adj = info.mmGame.game.getBoard()
-	  .getAdjacentSpaces( m.getLocation() );
-      Sphere [] spheres = Sphere.getSpheres();
-      for ( int d=0; d<info.mmGame.game.getNumPlayers(); d++ )
-	{
-	    if ( d == dyn )
-		continue;
-	    Space [] leaders = info.mmGame.game.getBoard()
-		.getLeaderSpaces( d, spheres );
-	    for ( int k=0; k<leaders.length; k++ )
-		if ( leaders[k] != null )
-		    for ( int aa=0; aa<adj.length; aa++ )
-			if ( adj[aa] != null && adj[aa].isLocationEqual( leaders[k] ) )
-			    return true;
-	}
-      return false;
-   }
 
    public void setNewHeuristics( boolean on )
    {
@@ -166,30 +130,6 @@ public class MultiMaxAI
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
-   }
-
-   static boolean t21Creates3InARow( MM_Info info, Move m )
-   {
-      if ( m == null || ! m.isPlaceTile() || m.getLocation() == null
-	   || m.getSphere() == null )
-	  return false;
-      Location loc = m.getLocation();
-      Board board = info.mmGame.game.getBoard();
-      Sphere sphere = m.getSphere();
-      Space [] adj = board.getAdjacentSpaces( loc );
-      for ( int aa=0; aa<adj.length; aa++ )
-	{
-	    if ( adj[aa] == null || ! adj[aa].hasTile()
-		 || ! adj[aa].getTile().equals( sphere ) )
-		continue;
-	    Space [] adj2 = board.getAdjacentSpaces( adj[aa] );
-	    for ( int bb=0; bb<adj2.length; bb++ )
-		if ( adj2[bb] != null && ! adj2[bb].isLocationEqual( loc )
-		     && adj2[bb].hasTile()
-		     && adj2[bb].getTile().equals( sphere ) )
-		    return true;
-	}
-      return false;
    }
 
 public void setGameServer( GameServer gameServer ) 
@@ -637,26 +577,7 @@ private int threadCount = 1;
 		if ( info.trueDepth == 0 )
 		    debugTopExamined ++;
 
-		// T19: avoid external conflicts early game (intuition #10):
-		// when the bag still holds >= 75% of the total tiles,
-		// penalize red tile placements adjacent to opponent
-		// leaders (they trigger external conflicts).
-		if ( result != null && result.score != null
-		     && moveArray[ii].move != null
-		     && moveArray[ii].move.isPlaceTile()
-		     && moveArray[ii].move.getSphere() != null
-		     && moveArray[ii].move.getSphere().equals( Sphere.RED )
-		     && t19Early( info )
-		     && t19NearOppLeader( info, moveArray[ii].move ) )
-		    result.score[ lead ] -= siteBonus;
 
-		// T21: avoid creating single-file lines of three tiles
-		// (intuition #15): penalty when a move places a tile
-		// that completes a 3-in-a-row line of its color.
-		if ( result != null && result.score != null
-		     && moveArray[ii].move != null
-		     && t21Creates3InARow( info, moveArray[ii].move ) )
-		    result.score[ lead ] -= siteBonus;
 
 		if ( result.score[lead] > bestResult.score[lead] ) {
 		   bestResult.score = result.score;

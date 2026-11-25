@@ -77,12 +77,6 @@ public class LeaderEval implements GameEvaluator
     }
 
     // public method exposed for testing.
-    /** Trial 15: prefer merchant (green) leader close to two
-     * treasures -- bonus when a green leader on the board has >=
-     * merchantThreshold adjacent treasure spaces.  0 disables. */
-    public int merchantBonus = 0;
-    public int merchantThreshold = 2;
-
     // this should always evaluate (assuming waste < 100)
     // higher for a player who is actually winning.
     public int evaluatePlayer( Board board, Player player )
@@ -125,17 +119,6 @@ public class LeaderEval implements GameEvaluator
 				       " support? " + support +
 				       " treasure? " + treasureSupport +
 				       " potential? " + potentialSupport );
-
-		// T15: prefer merchant (green) leader close to two treasures.
-		if ( merchantBonus != 0 && spheres[ss].equals( Sphere.GREEN ) )
-		{
-		    int merchantSupport = 0;
-		    for ( int ii=0; ii<adjSpaces.length; ii++ )
-			if ( adjSpaces[ii].isLand() && adjSpaces[ii].hasTreasure() )
-			    merchantSupport ++;
-		    if ( merchantSupport >= merchantThreshold )
-			score += merchantBonus;
-		}
 
 		score += leaderScore;
 		score += supportScore * support;
