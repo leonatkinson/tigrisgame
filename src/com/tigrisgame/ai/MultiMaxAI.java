@@ -51,9 +51,13 @@ public class MultiMaxAI
     * not to overwrite lastNodeCount with the root-only count. */
    boolean rootSearchUsed = false;
 
-   /** lazy thread pool for parallel root search. daemon threads so
-    * they don't prevent JVM exit. */
-   private java.util.concurrent.ExecutorService rootPool = null;
+   /** static thread pool for parallel root search: one per JVM,
+    * shared by all MultiMaxAI instances; daemon threads so they
+    * don't prevent JVM exit.  (Per-instance pools accumulated
+    * since they were never shut down and AIDriver creates new
+    * MultiMaxAI instances per game per seat.) */
+   private static java.util.concurrent.ExecutorService rootPool;
+   private static final Object rootPoolLock = new Object();
 
    GameServer gameServer;   
    int maxActionDepth;  // the limiting factor.
@@ -123,6 +127,7 @@ public class MultiMaxAI
    public void setNewHeuristics( boolean on )
    {
       newHeuristics = on;
+      evalB.leaderKingdomBonus = ( on ) ? 500 : 0;   // T2
    }
 
    public void setSearchParams( int aDepth, int mDepth, int prune )
@@ -261,14 +266,16 @@ private int threadCount = 1;
    /** lazy fixed thread pool for parallel root search. daemon threads. */
    private java.util.concurrent.ExecutorService getRootPool()
    {
-      if ( rootPool == null ) {
-	 int n = getNumThreads();
-	 rootPool = java.util.concurrent.Executors
-	     .newFixedThreadPool( n,
-		 r -> { Thread t = new Thread( r, "MultiMaxAI-root-" + n );
-		 t.setDaemon( true ); return t; } );
+      synchronized ( rootPoolLock ) {
+	 if ( rootPool == null || rootPool.isShutdown() ) {
+	    int n = getNumThreads();
+	    rootPool = java.util.concurrent.Executors
+		.newFixedThreadPool( n,
+		    r -> { Thread t = new Thread( r, "MultiMaxAI-root-" + n );
+		           t.setDaemon( true ); return t; } );
+	 }
+	 return rootPool;
       }
-      return rootPool;
    }
 
    public void run()

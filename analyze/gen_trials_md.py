@@ -80,7 +80,7 @@ def fmt_cells(cells):
 
 # --- data files (explicit mapping: trial -> data file) ---
 ALIAS = {
-    "T2":       "analyze/ai_games_T2_cluster.jsonl",
+    "T2":       "analyze/ai_games_T2_kingdoms.jsonl",
     "T2-retry": "analyze/ai_games_T2retry_leadercluster.jsonl",
     "T3":       "analyze/ai_games_T3_prescore.jsonl",
     "T4":       "analyze/ai_games_T4_randommove.jsonl",

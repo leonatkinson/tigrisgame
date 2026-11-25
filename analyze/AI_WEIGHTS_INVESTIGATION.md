@@ -212,7 +212,7 @@ test: 3 MMvsMM games with defaults, clean play.
 | # | Heuristic | Result (new vs old) | Verdict |
 |---|-----------|---------------------|---------|
 | T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | MMold 186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050 | REMOVED — regression |
-| T2 | Leader clustering ("leaders in one kingdom are efficient") | MMold 103/200 (0.515, ±0.069) vs MMnew 109/200 (0.545, ±0.069); diff +0.030 ±0.098 | REMOVED — inconclusive |
+| T2 | Leader clustering ("leaders in one kingdom are efficient") — T2 retest: LeaderEval.leaderKingdomBonus (+500 * maxCluster, cluster = number of player's on-board leaders sharing one Kingdom via board.getKingdomNum; distinct from T24's adjacency-based clusters); actionDepth=1, games=4000, multiplier 500 | MMold 1872/4000 (0.468, ±0.015), MMnew 2134/4000 (0.533, ±0.015) | diff +0.065 ±0.022 — significant (CI excludes 0) | KEEP (heuristic retained) |
 | T3 | Pre-score root moves (MultiMaxAI:1003) | MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098 | REMOVED — inconclusive |
 | T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | even games (flag off) n=30: elapsed 69.6±28.3 ms, 178.4±17.6 moves, score 42.2±6.7; odd games (flag on) n=30: 73.0±13.5 ms, 181.6±15.6, score 42.5±5.8 | REMOVED — inconclusive (MM seats always top; no difference) |
 | T2-retry (actionDepth=3, trueDepth=20, prune=80; MMold = updated old, T15/T19/T21 on) | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | diff −0.800 ±0.263 — REMOVED (old wins by margin; n=10, deep search) |

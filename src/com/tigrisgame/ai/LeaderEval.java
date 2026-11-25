@@ -77,6 +77,12 @@ public class LeaderEval implements GameEvaluator
     }
 
     // public method exposed for testing.
+    /** T2: leaders concentrated in one kingdom -- bonus =
+     * leaderKingdomBonus * maxCluster, where maxCluster is the largest
+     * number of the player's on-board leaders sharing one kingdom
+     * (intuition #1).  0 disables. */
+    public int leaderKingdomBonus = 0;
+
     // this should always evaluate (assuming waste < 100)
     // higher for a player who is actually winning.
     public int evaluatePlayer( Board board, Player player )
@@ -129,6 +135,29 @@ public class LeaderEval implements GameEvaluator
 		System.out.println(spheres[ss] + " no leader");
 
 
+	}
+
+	// T2: leaders in the same kingdom are efficient (intuition #1).
+	if ( leaderKingdomBonus != 0 )
+	{
+	    int best = 0;
+	    for ( int k=0; k<leaderSpaces.length; k++ )
+	    {
+		if ( leaderSpaces[k] == null )
+		    continue;
+		int cnt = 0;
+		for ( int k2=0; k2<leaderSpaces.length; k2++ )
+		{
+		    if ( leaderSpaces[k2] == null )
+			continue;
+		    if ( board.getKingdomNum( leaderSpaces[k2] )
+			 == board.getKingdomNum( leaderSpaces[k] ) )
+			cnt ++;
+		}
+		if ( cnt > best )
+		    best = cnt;
+	    }
+	    score += leaderKingdomBonus * best;
 	}
 
 	return score;
