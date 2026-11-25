@@ -207,6 +207,9 @@ public class AIDriver
         }
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
+        ai.setSearchParams( intProp( "ai.actionDepth", 1 ),
+                             intProp( "ai.trueDepth", 10 ),
+                             intProp( "ai.prune", 80 ) );
         if ( name.equals( "MMnew" ) )
             ai.setNewHeuristics( true );  // new trial candidate (T15/T19/T21 are default)
         else if ( name.equals( "MMold" ) )

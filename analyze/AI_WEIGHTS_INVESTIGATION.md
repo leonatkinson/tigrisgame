@@ -215,6 +215,7 @@ test: 3 MMvsMM games with defaults, clean play.
 | T2 | Leader clustering ("leaders in one kingdom are efficient") | MMold 103/200 (0.515, ±0.069) vs MMnew 109/200 (0.545, ±0.069); diff +0.030 ±0.098 | REMOVED — inconclusive |
 | T3 | Pre-score root moves (MultiMaxAI:1003) | MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098 | REMOVED — inconclusive |
 | T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | even games (flag off) n=30: elapsed 69.6±28.3 ms, 178.4±17.6 moves, score 42.2±6.7; odd games (flag on) n=30: 73.0±13.5 ms, 181.6±15.6, score 42.5±5.8 | REMOVED — inconclusive (MM seats always top; no difference) |
+| T2-retry (actionDepth=3, trueDepth=20, prune=80; MMold = updated old, T15/T19/T21 on) | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | diff −0.800 ±0.263 — REMOVED (old wins by margin; n=10, deep search) |
 | T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | 60 games dumped (seats: plain MultiMaxAI-0..3); no A/B win data in dump | REMOVED — no A/B data (perf trial) |
 | T6 | Leader-move generation optimization (LegalMoveGenerator.java:284) | 60 games dumped (seats: plain MultiMaxAI-0..3); no A/B win data in dump | REMOVED — no A/B data (perf trial) |
 | T7 | Prefer a hand with a majority of tiles in one color (HandEval) | MMold 126/200 (0.630, ±0.067) vs MMnew 81/200 (0.405, ±0.068) | diff −0.225 ±0.095 — regression | REMOVED — regression |
@@ -243,7 +244,7 @@ test: 3 MMvsMM games with defaults, clean play.
 | T30 | MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069)) | diff +0.000 ±0.098 — inconclusive | REMOVED — inconclusive |
 | T31 | MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | diff +0.010 ±0.098 — inconclusive | REMOVED — inconclusive |
 
-Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
+Data per trial: `analyze/ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`, `ai_games_T2retry_leadercluster.jsonl`,
 `ai_games_T3_prescore.jsonl`, `ai_games_T5_hash.jsonl`, `ai_games_T6_leaderopt.jsonl`, `ai_games_T7_handcolor.jsonl`, `ai_games_T8_spend.jsonl`, `ai_games_T9_lowest.jsonl`, `ai_games_T10_multi.jsonl`, `ai_games_T11_attack.jsonl`, `ai_games_T12_confadv.jsonl`, `ai_games_T13_temple.jsonl`,
 `ai_games_T14_openspots.jsonl`, `ai_games_T15_merchant.jsonl`, `ai_games_T16_earlyred.jsonl`, `ai_games_T17_earlyplacement.jsonl`, `ai_games_T18_catblock.jsonl`, `ai_games_T19_earlyext.jsonl`, `ai_games_T20_bluespots.jsonl`, `ai_games_T21_3inrow.jsonl`, `ai_games_T22_openplaces.jsonl`, `ai_games_T23_leadervacated.jsonl`, `ai_games_T24_leadercluster.jsonl`, `ai_games_T25_catconflict.jsonl`, `ai_games_T26_river.jsonl`, `ai_games_T27_leaderoffboard.jsonl`, `ai_games_T28_notradeearly.jsonl`, `ai_games_T29_latecats.jsonl`, `ai_games_T30_monumentprecond.jsonl`, `ai_games_T31_monuments.jsonl`; analysis: `analyze/analyze_MMvsMM.py`.  The
 candidate pool for further trials is in `analyze/AI_TODO_LIST.md`
