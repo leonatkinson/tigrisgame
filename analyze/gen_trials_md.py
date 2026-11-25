@@ -84,7 +84,7 @@ ALIAS = {
     "T2-retry": "analyze/ai_games_T2retry_leadercluster.jsonl",
     "T3":       "analyze/ai_games_T3_prescore.jsonl",
     "T4":       "analyze/ai_games_T4_randommove.jsonl",
-    "T5":       "analyze/ai_games_T4_randommove.jsonl",
+    "T5":       "analyze/ai_games_T5_hash.jsonl",
     "T6":       "analyze/ai_games_T6_leaderopt.jsonl",
     "T7":       "analyze/ai_games_T7_handcolor.jsonl",
     "T8":       "analyze/ai_games_T8_spend.jsonl",

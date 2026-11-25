@@ -11,7 +11,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T3 | Pre-score root moves (MultiMaxAI:1003) | `analyze/ai_games_T3_prescore.jsonl` | MMold 100/200, MMnew 101/200 | +0.005 (approx 95%CI ±0.098) | INCONCLUSIVE (|diff| < CI margin) |
 | T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | `analyze/ai_games_T4_randommove.jsonl` | MMold n/a, MMnew n/a | n/a (missing config) | INCONCLUSIVE (missing config) |
 | T2-retry | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | `analyze/ai_games_T2retry_leadercluster.jsonl` | MMold 5/10, MMnew 5/10 | +0.000 (approx 95%CI ±0.438) | INCONCLUSIVE (|diff| < CI margin) |
-| T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | `analyze/ai_games_T4_randommove.jsonl` | MMold n/a, MMnew n/a | n/a (missing config) | INCONCLUSIVE (missing config) |
+| T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | `analyze/ai_games_T5_hash.jsonl` | MMold n/a, MMnew n/a | n/a (missing config) | INCONCLUSIVE (missing config) |
 | T6 | Leader-move generation optimization (LegalMoveGenerator.java:284) | `analyze/ai_games_T6_leaderopt.jsonl` | MMold n/a, MMnew n/a | n/a (missing config) | INCONCLUSIVE (missing config) |
 | T7 | Prefer a hand with a majority of tiles in one color (HandEval) | `analyze/ai_games_T7_handcolor.jsonl` | MMold 126/200, MMnew 74/200 | -0.260 (approx 95%CI ±0.095) | REMOVE the new heuristic (old wins by margin) |
 | T8 | Spend max tiles in conflicts (HandEval) | `analyze/ai_games_T8_spend.jsonl` | MMold 138/200, MMnew 62/200 | -0.380 (approx 95%CI ±0.091) | REMOVE the new heuristic (old wins by margin) |
@@ -108,7 +108,7 @@ Revised verdict: INCONCLUSIVE (|diff| < CI margin)
 
 What we were testing: Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208)
 
-Data: `analyze/ai_games_T4_randommove.jsonl`
+Data: `analyze/ai_games_T5_hash.jsonl`
 
 Original log row: `60 games dumped (seats: plain MultiMaxAI-0..3); no A/B win data in dump` | `REMOVED — no A/B data (perf trial)`
 
