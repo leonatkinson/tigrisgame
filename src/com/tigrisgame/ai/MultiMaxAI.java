@@ -128,6 +128,20 @@ public class MultiMaxAI
    /** T2: magnitude of the kingdom-clustering bonus (MMnew). */
    public int t2Bonus = 250;
 
+   /** T1 trial: probability a hidden tile counts as support. */
+   public double t1PRate = 0.5;
+
+   /** Binomial PMF: C(n,k) p^k (1-p)^(n-k). */
+   static double binomialPmf( int n, int k, double p )
+   {
+      if ( k < 0 || k > n )
+	  return 0.0;
+      double coef = 1.0;
+      for ( int i=1; i<=k; i++ )
+	  coef = coef * ( n - k + i ) / i;
+      return coef * Math.pow( p, k ) * Math.pow( 1.0 - p, n - k );
+   }
+
    public void setNewHeuristics( boolean on )
    {
       newHeuristics = on;   // trial flag; T2 is permanent/default-on
@@ -1307,11 +1321,17 @@ private int threadCount = 1;
 	    }
 
 	    for ( int ii=0; ii<=max; ii++ ) {
-		// uniform distribution.
-		double prob = 1.0 / (max+1);
+		// uniform distribution; T1 trial (MMnew only):
+		// binomial distribution for assumed-support
+		// probabilities, C(max,ii) p^ii (1-p)^(max-ii).
+		double prob;
+		if ( newHeuristics )
+		    prob = binomialPmf( max, ii, t1PRate );
+		else
+		    prob = 1.0 / (max+1);
 
-		// TODO: BINOMIAL DISTRIBUTION. 
-		// (maybe whip out SAMPLING PROBS)
+		// (stock TODO replaced for T1 trial: BINOMIAL DISTRIBUTION
+		// instead of uniform; stock restores when newHeuristics off)
 
 		// DEBUG.
 // 		System.out.println( "ii = " + ii +
