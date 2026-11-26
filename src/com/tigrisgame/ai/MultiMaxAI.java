@@ -143,6 +143,48 @@ public class MultiMaxAI
       return coef * Math.pow( p, k ) * Math.pow( 1.0 - p, n - k );
    }
 
+   /** T1 dynamic p: adjust p per support color to match game
+    * state (count tiles seen; p = remaining supportSphere tiles /
+    * remaining unknown tiles; fallback to t1PRate). */
+   public boolean t1DynamicP = true;
+
+   /** T1 dynamic p: probability a hidden tile is supportSphere-colored
+    * given tiles seen.  Known = my hand + tiles on board; unknown =
+    * opponent hidden + bag; p = remaining supportSphere / remaining
+    * total unknown, clamped to [0,1]. */
+   double t1DynamicP( TigrisGame game, Sphere supportSphere )
+   {
+      Sphere [] spheres = Sphere.getSpheres();
+      int total = 0, known = 0, supTotal = 0, supKnown = 0;
+      Kingdom [] kings = game.getBoard().getKingdoms();
+      Player me = game.getPlayer( game.getMoveDynasty() );
+      for ( int ss=0; ss<spheres.length; ss++ )
+      {
+	  Sphere sp = spheres[ss];
+	  int tot = t1InitialTotal( sp );          // initial count per color
+	  int knownCount = me.getNumTiles( sp );   // my known hand
+	  for ( int k=0; k<kings.length; k++ )
+	      knownCount += kings[k].getNumTiles( sp ); // on board
+	  total += tot; known += knownCount;
+	  if ( sp.equals( supportSphere ) ) { supTotal = tot; supKnown = knownCount; }
+      }
+      int unknown = Math.max( total - known, 1 );
+      int supUnknown = Math.max( supTotal - supKnown, 0 );
+      double p = (double) supUnknown / (double) unknown;
+      if ( p < 0.0 ) p = 0.0;
+      if ( p > 1.0 ) p = 1.0;
+      return p;
+   }
+
+   static int t1InitialTotal( Sphere sp )
+   {
+      if ( sp.isBlack() ) return Rules.TOTAL_BLACK;
+      if ( sp.isRed() )   return Rules.TOTAL_RED;
+      if ( sp.isBlue() )  return Rules.TOTAL_BLUE;
+      if ( sp.isGreen() ) return Rules.TOTAL_GREEN;
+      return 0;
+   }
+
    public void setNewHeuristics( boolean on )
    {
       newHeuristics = on;   // trial flag; T2 is permanent/default-on
@@ -1327,7 +1369,16 @@ private int threadCount = 1;
 		// probabilities, C(max,ii) p^ii (1-p)^(max-ii).
 		double prob;
 		if ( newHeuristics )
-		    prob = binomialPmf( max, ii, t1PRate );
+		{
+		    double p = t1PRate;
+		    if ( t1DynamicP )
+		    {
+			Conflict conflict = game.getConflict();
+			if ( conflict != null )
+			    p = t1DynamicP( game, conflict.getSupportSphere() );
+		    }
+		    prob = binomialPmf( max, ii, p );
+		}
 		else
 		    prob = 1.0 / (max+1);
 
