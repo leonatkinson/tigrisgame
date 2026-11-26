@@ -207,6 +207,7 @@ public class AIDriver
         }
         MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
         ai.setGameServer( server );
+        ai.t2Bonus = intProp( "ai.t2Bonus", 500 );
         ai.setSearchParams( intProp( "ai.actionDepth", 1 ),
                              intProp( "ai.trueDepth", 10 ),
                              intProp( "ai.prune", 80 ) );

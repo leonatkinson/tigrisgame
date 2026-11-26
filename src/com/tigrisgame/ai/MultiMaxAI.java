@@ -124,10 +124,14 @@ public class MultiMaxAI
    /** Trial-flag for new A/B trial candidates; default off. */
    boolean newHeuristics = false;
 
+   /** T2: magnitude of the kingdom-clustering bonus (MMnew);
+    * set by AIDriver via -Dai.t2Bonus (default 500). */
+   public int t2Bonus = 500;
+
    public void setNewHeuristics( boolean on )
    {
       newHeuristics = on;
-      evalB.leaderKingdomBonus = ( on ) ? 500 : 0;   // T2
+      evalB.leaderKingdomBonus = ( on ) ? t2Bonus : 0;   // T2
    }
 
    public void setSearchParams( int aDepth, int mDepth, int prune )
