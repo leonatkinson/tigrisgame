@@ -85,6 +85,7 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
+      evalB.leaderKingdomBonus = t2Bonus;   // T2: permanent + default-on (part of MMold)
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -129,8 +130,7 @@ public class MultiMaxAI
 
    public void setNewHeuristics( boolean on )
    {
-      newHeuristics = on;
-      evalB.leaderKingdomBonus = ( on ) ? t2Bonus : 0;   // T2
+      newHeuristics = on;   // trial flag; T2 is permanent/default-on
    }
 
    public void setSearchParams( int aDepth, int mDepth, int prune )

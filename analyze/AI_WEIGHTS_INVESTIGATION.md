@@ -198,6 +198,8 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 
 
 **Trial sequence status: all trials completed (T1–T31).** Sequential trials, one
+
+**T2 is now permanent + default-on for MultiMaxAI** (`evalB.leaderKingdomBonus = t2Bonus` in the constructor; `setNewHeuristics` only toggles the trial flag) — T2 is part of MMold; future trial candidates use `setNewHeuristics(true)`.
 heuristic per experiment, keep-or-drop between experiments.
 
 **T15/T19/T21 now default behavior for MultiMaxAI, considered part of MMold**
