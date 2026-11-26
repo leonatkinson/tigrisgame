@@ -214,6 +214,7 @@ test: 3 MMvsMM games with defaults, clean play.
 | # | Heuristic | Result (new vs old) | Verdict |
 |---|-----------|---------------------|---------|
 | T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | MMold 186/200 (0.930, ±0.035) vs MMnew 14/200 (0.070, ±0.035); diff -0.860 ±0.050 | REMOVED — regression |
+| T1-retry (n=1000, actionDepth=2, MMvsMM-only, T2 baseline) | Binomial distribution for assumed support probabilities (MultiMaxAI, `binomialPmf(max, ii, p)` p=0.5; replaces stock uniform 1/(max+1); MMnew only) | MMold 511/1000 (0.511, ±0.031), MMnew 492/1000 (0.492, ±0.031) | diff -0.019 ±0.044 — inconclusive | INCONCLUSIVE |
 | T2 | Leader clustering ("leaders in one kingdom are efficient") — T2 retest: LeaderEval.leaderKingdomBonus (+500 * maxCluster, cluster = number of player's on-board leaders sharing one Kingdom via board.getKingdomNum; distinct from T24's adjacency-based clusters); actionDepth=1, games=4000, multiplier 500 | MMold 1872/4000 (0.468, ±0.015), MMnew 2134/4000 (0.533, ±0.015) | diff +0.065 ±0.022 — significant (CI excludes 0) | KEEP (heuristic retained) |
 | T2a2d1000 (bonus=250 default, actionDepth=2, n=1000) | LeaderEval.leaderKingdomBonus (+250; MMold 469/1000 (0.469, ±0.031), MMnew 539/1000 (0.539, ±0.031)) | diff +0.070 ±0.044 — significant (CI excludes 0) | KEEP (heuristic retained) |
 | T2a2d100 (bonus=250 default, actionDepth=2, n=100) | LeaderEval.leaderKingdomBonus (+250; MMold 44/100 (0.440, ±0.097), MMnew 57/100 (0.570, ±0.097)) | diff +0.130 ±0.137 — inconclusive | INCONCLUSIVE |
@@ -281,7 +282,7 @@ questions on the ones marked below).
 
 Conclusion: no evidence that the new MM-relevant heuristics improve wins
 right now; MMvM games are ~150 ms/game (60 games ≈ ~10 s), so more trials
-are cheap.  Data: `ai_games_T1_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
+are cheap.  Data: `ai_games_T1_binomial.jsonl`, `ai_games_T1retry_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`.
 
 **Goal:** decide per heuristic whether it improves MultiMaxAI vs MultiMaxAI.
