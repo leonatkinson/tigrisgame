@@ -128,8 +128,9 @@ public class MultiMaxAI
    /** T2: magnitude of the kingdom-clustering bonus (MMnew). */
    public int t2Bonus = 250;
 
-   /** T1 trial: probability a hidden tile counts as support. */
-   public double t1PRate = 0.5;
+   /** T1 trial: probability a hidden tile counts as support
+    * (one support color per conflict; bag has 4 colors; default 0.25). */
+   public double t1PRate = 0.25;
 
    /** Binomial PMF: C(n,k) p^k (1-p)^(n-k). */
    static double binomialPmf( int n, int k, double p )
