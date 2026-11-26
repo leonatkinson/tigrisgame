@@ -180,7 +180,7 @@ public class MultiMaxAI
 
    public void setNewHeuristics( boolean on )
    {
-      newHeuristics = on;   // trial flag; T2 is permanent/default-on
+      newHeuristics = on;   // trial flag for candidates; T1/T2/T3 permanent
    }
 
    public void setSearchParams( int aDepth, int mDepth, int prune )
@@ -1078,14 +1078,47 @@ private int threadCount = 1;
 	    printMoves( info, scoredMoves );
 	}
 
-	// TODO. pre-score the moves based on some algorithm
-	// this is what you know from the generation algorithm, 
-	// BEFORE you copy the game, apply the move, 
-	// and statically evaulate the new position.
-
-	// by randomizing, we get a healthy mix of 
-	// leader moves, tiles moves, etc.
- 	scoredMoves = (MM_Move []) ArrayUtils.randomize( scoredMoves );
+	// T3: pre-score candidate moves with the static evaluator,
+	// order best-for-the-mover-first, then trim; part of MMold.
+	// (Pre-scoring can only change which moves survive trimming,
+	// plus tie-breaks.)
+	boolean t3PreScore = scoredMoves != null &&
+	    scoredMoves.length > maxPruneSize;
+	if ( t3PreScore )
+	{
+	    int lead = game.getMoveDynasty();
+	    int numPlayers = game.getNumPlayers();
+	    for ( int ii=0; ii<scoredMoves.length; ii++ )
+	    {
+		Move candidate = scoredMoves[ii].move;
+		if ( candidate == null )
+		{
+		    scoredMoves[ii].score = new int[ numPlayers ];
+		    scoredMoves[ii].score[ lead ] = Integer.MIN_VALUE + 1;
+		    continue;
+		}
+		TigrisGame successor;
+		try
+		{
+		    successor = (TigrisGame) game.clone();
+		    successor.makeMove( candidate );
+		}
+		catch ( IllegalMoveException ime )
+		{
+		    scoredMoves[ii].score = new int[ numPlayers ];
+		    scoredMoves[ii].score[ lead ] = Integer.MIN_VALUE + 1;
+		    continue;
+		}
+		scoredMoves[ii].score = evaluateGame( new MM_Game( successor ) );
+	    }
+	    ArrayUtils.sortDescending( scoredMoves, new LeadScoreSorter( lead ) );
+	}
+	else
+	{
+	    // by randomizing, we get a healthy mix of
+	    // leader moves, tiles moves, etc.
+	    scoredMoves = (MM_Move []) ArrayUtils.randomize( scoredMoves );
+	}
 
 	// to limit the branch factor we return at most "maxPruneSize" moves.
 	scoredMoves = (MM_Move []) ArrayUtils.trimToSize( scoredMoves,
@@ -1357,13 +1390,10 @@ private int threadCount = 1;
 	    }
 
 	    for ( int ii=0; ii<=max; ii++ ) {
-		// uniform distribution; T1 trial (MMnew only):
-		// binomial distribution for assumed-support
-		// probabilities, C(max,ii) p^ii (1-p)^(max-ii).
-		double prob;
 		// T1: binomial assumed-support probabilities with
 		// dynamic p (count tiles seen; adjust p per support
 		// color); default behavior, part of MMold.
+		double prob;
 		Conflict conflict = game.getConflict();
 		if ( conflict != null )
 		{
@@ -1373,8 +1403,7 @@ private int threadCount = 1;
 		else
 		    prob = 1.0 / (max+1);
 
-		// (stock TODO replaced for T1 trial: BINOMIAL DISTRIBUTION
-		// instead of uniform; stock restores when newHeuristics off)
+
 
 		// DEBUG.
 // 		System.out.println( "ii = " + ii +
@@ -1560,6 +1589,29 @@ class MM_Move
     public String toString() { return move + " score= " + score +
 				   " assumed= " + assumedTiles + 
 				   " prob= " + probability; }
+}
+
+// orders MM_Moves by their score for a given player (lead), best first.
+// used to order candidate moves before trimming to maxPruneSize.
+static class LeadScoreSorter implements ArrayUtils.Sorter
+{
+    int lead;
+    LeadScoreSorter( int lead ) { this.lead = lead; }
+    public boolean lteq( Object obj1, Object obj2 )
+    {
+	MM_Move m1 = (MM_Move) obj1;
+	MM_Move m2 = (MM_Move) obj2;
+	int s1 = scoreFor( m1, lead );
+	int s2 = scoreFor( m2, lead );
+	return s1 <= s2;
+    }
+
+    static int scoreFor( MM_Move m, int lead )
+    {
+	if ( m.score == null || m.score.length <= lead )
+	    return Integer.MIN_VALUE + 1;
+	return m.score[ lead ];
+    }
 }
 
 class MM_Game

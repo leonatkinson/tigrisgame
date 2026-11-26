@@ -8,7 +8,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 |---|---|---|---|---|---|
 | T1 | Binomial assumed-support probabilities (MultiMaxAI:1285) | (none found) | n/a | n/a | (no data file) |
 | T2 | Leader clustering ("leaders in one kingdom are efficient") — T2 retest: LeaderEval.leaderKingdomBonus (+500 * maxCluster, cluster = number of player's on-board leaders sharing one Kingdom via board.getKingdomNum; distinct from T24's adjacency-based clusters); actionDepth=1, games=4000, multiplier 500 | `analyze/ai_games_T2_kingdoms.jsonl` | MMold 1872/4000, MMnew 2134/4000 | +0.065 (approx 95%CI ±0.022) | KEEP the new heuristic (new config wins by margin) |
-| T3 | Pre-score root moves (MultiMaxAI:1003) | (none found) | n/a | n/a | (no data file) |
+| T3 | Pre-score root moves (MultiMaxAI:1003; static ordering before trimming; standard n=1000 actionDepth=2 corrected game-ranking scoring) | `analyze/ai_games_T3_prescore.jsonl` | MMold 365/1000, MMnew 639/1000 | +0.274 ±0.042 | KEEP the new heuristic (new config wins by margin) |
 | T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | (none found) | n/a | n/a | (no data file) |
 | T2-retry | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | (none found) | n/a | n/a | (no data file) |
 | T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | (none found) | n/a | n/a | (no data file) |
@@ -70,15 +70,15 @@ Revised verdict: KEEP the new heuristic (new config wins by margin)
 
 ## T3 — Pre-score root moves (MultiMaxAI:1003)
 
-What we were testing: Pre-score root moves (MultiMaxAI:1003)
+What we were testing: Pre-score root moves (MultiMaxAI:1003; static ordering before trimming; standard n=1000 actionDepth=2 corrected game-ranking scoring)
 
-Data: (none found)
+Data: `analyze/ai_games_T3_prescore.jsonl`
 
-Original log row: `MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098` | `REMOVED — inconclusive`
+Original log row: `diff +0.274 ±0.042 — significant (CI excludes 0)` | `KEEP permanent + default-on (part of MMold)`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 365/1000, MMnew 639/1000; winrate diff +0.274 (approx 95%CI ±0.042)
 
-Revised verdict: (no data file)
+Revised verdict: KEEP the new heuristic (new config wins by margin)
 
 ## T4 — Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186)
 

@@ -242,7 +242,7 @@ test: 3 MMvsMM games with defaults, clean play.
 | T2a2d1000 (bonus=250 default, actionDepth=2, n=1000) | LeaderEval.leaderKingdomBonus (+250; MMold 469/1000 (0.469, ±0.031), MMnew 539/1000 (0.539, ±0.031)) | diff +0.070 ±0.044 — significant (CI excludes 0) | KEEP (heuristic retained) |
 | T2a2d100 (bonus=250 default, actionDepth=2, n=100) | LeaderEval.leaderKingdomBonus (+250; MMold 44/100 (0.440, ±0.097), MMnew 57/100 (0.570, ±0.097)) | diff +0.130 ±0.137 — inconclusive | INCONCLUSIVE |
 | T2a2d1000 (bonus=250 default, actionDepth=2, n=1000) | LeaderEval.leaderKingdomBonus (+250; MMold 469/1000 (0.469, ±0.031), MMnew 539/1000 (0.539, ±0.031)) | diff +0.070 ±0.044 — significant (CI excludes 0) | KEEP (heuristic retained) |
-| T3 | Pre-score root moves (MultiMaxAI:1003) | MMold 104/200 (0.520, ±0.069) vs MMnew 103/200 (0.515, ±0.069); diff -0.005 ±0.098 | REMOVED — inconclusive |
+| T3 | Pre-score root moves (MultiMaxAI:1003; static ordering before trimming; standard n=1000 actionDepth=2 corrected game-ranking scoring) | MMold 365/1000 (0.365, ±0.030), MMnew 639/1000 (0.639, ±0.030) | diff +0.274 ±0.042 — significant (CI excludes 0) | KEEP permanent + default-on (part of MMold) |
 | T4 | Random space selection in `getPairwiseConflictMoves` (BetterMoveGenerator:186) | even games (flag off) n=30: elapsed 69.6±28.3 ms, 178.4±17.6 moves, score 42.2±6.7; odd games (flag on) n=30: 73.0±13.5 ms, 181.6±15.6, score 42.5±5.8 | REMOVED — inconclusive (MM seats always top; no difference) |
 | T2-retry (actionDepth=3, trueDepth=20, prune=80; MMold = updated old, T15/T19/T21 on) | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | diff −0.800 ±0.263 — REMOVED (old wins by margin; n=10, deep search) |
 | T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | 60 games dumped (seats: plain MultiMaxAI-0..3); no A/B win data in dump | REMOVED — no A/B data (perf trial) |
@@ -287,13 +287,14 @@ questions on the ones marked below).
   Regression — the crude p-rate model mispredicts support assumptions badly.
 - **Trial 2 (leader clustering — "leaders in one kingdom are efficient")** —
   REMOVED: inconclusive, diff +0.030 ±0.098.
-- **Trial 3 (pre-score root moves, MultiMaxAI:1003)** — REMOVED: inconclusive,
-  diff -0.005 ±0.098 (MM evaluates all root moves, so pre-scoring only
-  affects tie-breaks).
+- **Trial 3 (pre-score root moves, MultiMaxAI:1003)** — KEEP on current
+  retest: standard n=1000, actionDepth=2, MMold 365/1000 vs MMnew 639/1000;
+  diff +0.274 ±0.042; pre-scoring can change which moves survive trimming,
+  plus tie-breaks. (Earlier n=200 result was inconclusive under old scoring.)
 
-Conclusion: no evidence that the new MM-relevant heuristics improve wins
-right now; MMvM games are ~150 ms/game (60 games ≈ ~10 s), so more trials
-are cheap.  Data: `ai_games_T1_binomial.jsonl`, `ai_games_T1retry_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
+Conclusion: current corrected-scoring retest keeps T3; earlier Part C
+entries predate that retest. Data: `ai_games_T1_binomial.jsonl`,
+`ai_games_T1retry_binomial.jsonl`, `ai_games_T2_cluster.jsonl`,
 `ai_games_T3_prescore.jsonl`.
 
 **Goal:** decide per heuristic whether it improves MultiMaxAI vs MultiMaxAI.
