@@ -529,4 +529,7 @@ family was created specifically to supersede it.
     together in one kingdom.
   * The opponent's background thinking is cleaned up after each move,
     making long games smoother and more reliable.
+  * The opponent checks possible moves more carefully before choosing,
+    making it stronger.  This adds thinking time; in testing, total
+    game time increased about 138% (a performance penalty).
 
