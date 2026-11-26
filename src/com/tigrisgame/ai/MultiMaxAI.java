@@ -128,10 +128,6 @@ public class MultiMaxAI
    /** T2: magnitude of the kingdom-clustering bonus (MMnew). */
    public int t2Bonus = 250;
 
-   /** T1 trial: probability a hidden tile counts as support
-    * (one support color per conflict; bag has 4 colors; default 0.25). */
-   public double t1PRate = 0.25;
-
    /** Binomial PMF: C(n,k) p^k (1-p)^(n-k). */
    static double binomialPmf( int n, int k, double p )
    {
@@ -143,10 +139,7 @@ public class MultiMaxAI
       return coef * Math.pow( p, k ) * Math.pow( 1.0 - p, n - k );
    }
 
-   /** T1 dynamic p: adjust p per support color to match game
-    * state (count tiles seen; p = remaining supportSphere tiles /
-    * remaining unknown tiles; fallback to t1PRate). */
-   public boolean t1DynamicP = true;
+
 
    /** T1 dynamic p: probability a hidden tile is supportSphere-colored
     * given tiles seen.  Known = my hand + tiles on board; unknown =
@@ -1368,15 +1361,13 @@ private int threadCount = 1;
 		// binomial distribution for assumed-support
 		// probabilities, C(max,ii) p^ii (1-p)^(max-ii).
 		double prob;
-		if ( newHeuristics )
+		// T1: binomial assumed-support probabilities with
+		// dynamic p (count tiles seen; adjust p per support
+		// color); default behavior, part of MMold.
+		Conflict conflict = game.getConflict();
+		if ( conflict != null )
 		{
-		    double p = t1PRate;
-		    if ( t1DynamicP )
-		    {
-			Conflict conflict = game.getConflict();
-			if ( conflict != null )
-			    p = t1DynamicP( game, conflict.getSupportSphere() );
-		    }
+		    double p = t1DynamicP( game, conflict.getSupportSphere() );
 		    prob = binomialPmf( max, ii, p );
 		}
 		else

@@ -199,6 +199,11 @@ Write JSONL (one line per game) — trivial to stream, easy to filter/diff.
 
 **Trial sequence status: all trials completed (T1–T31).** Sequential trials, one
 
+**T1 dynamic-p (binomial assumed-support probabilities with dynamic per-color p,
+counting tiles seen) is now permanent + default-on for MultiMaxAI** — part of MMold;
+`p` params removed (no `t1PRate`/`t1DynamicP`); dynamic `p` = remaining supportSphere /
+remaining unknown (initial `Rules.TOTAL_*` + my known hand + board); `Conflict.getSupportSphere()`.
+
 **T2 is now permanent + default-on for MultiMaxAI** (`evalB.leaderKingdomBonus = t2Bonus` in the constructor; `setNewHeuristics` only toggles the trial flag) — T2 is part of MMold; future trial candidates use `setNewHeuristics(true)`.
 heuristic per experiment, keep-or-drop between experiments.
 
