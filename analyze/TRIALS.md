@@ -13,7 +13,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T2-retry | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (intuition #1); MMold 9/10 (0.900, ±0.186), MMnew 1/10 (0.100, ±0.186) | (none found) | n/a | n/a | (no data file) |
 | T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | (none found) | n/a | n/a | (no data file) |
 | T6 | Leader-move generation optimization (LegalMoveGenerator.java:284) | (none found) | n/a | n/a | (no data file) |
-| T7 | Prefer a hand with a majority of tiles in one color (HandEval) | (none found) | n/a | n/a | (no data file) |
+| T7 | Prefer a hand with 5+ known tiles in one color + lower-count-first ordering (refined combined T7; MMnew trial only) | `analyze/ai_games_T7_handcolor.jsonl` | MMold 495/1000, MMnew 509/1000 | +0.014 ±0.044 | REMOVED — inconclusive (|diff| < CI margin) |
 | T8 | Spend max tiles in conflicts (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T9 | Prefer plays that score tiles for your lowest-count color (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
@@ -128,19 +128,19 @@ Revised result: wins n/a; winrate diff n/a
 
 Revised verdict: (no data file)
 
-## T7 — Prefer a hand with a majority of tiles in one color (HandEval)
+## T7 — Prefer a hand with 5+ known tiles in one color + lower-count-first ordering (refined combined T7; MMnew trial only)
 
-What we were testing: Prefer a hand with a majority of tiles in one color (HandEval)
+What we were testing: Prefer a hand with 5+ known tiles in one color + lower-count-first ordering (HandEval +500 when known hand has 5+ in one color, any color; known hand only; ordering-only on equal score: currently 1-2 before 3-5+; no move made illegal)
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer a hand with a majority of tiles in one color
 
-Data: (none found)
+Data: `analyze/ai_games_T7_handcolor.jsonl`
 
-Original log row: `diff −0.225 ±0.095 — regression` | `REMOVED — regression`
+Original log row: `diff +0.014 ±0.044 — inconclusive` | `REMOVED — inconclusive (|diff| < CI margin)`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 495/1000, MMnew 509/1000; winrate diff +0.014 (approx 95%CI ±0.044); avg_score MMold 6.14, MMnew 6.21
 
-Revised verdict: (no data file)
+Revised verdict: INCONCLUSIVE (|diff| < CI margin); trial code removed
 
 ## T8 — Spend max tiles in conflicts (HandEval)
 
