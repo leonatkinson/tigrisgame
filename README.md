@@ -532,4 +532,7 @@ family was created specifically to supersede it.
   * The opponent checks possible moves more carefully before choosing,
     making it stronger.  This adds thinking time; in testing, total
     game time increased about 138% (a performance penalty).
+  * When attacking, the opponent uses all legal supporting tiles
+    available, even when not needed to win, which can help renew its
+    hand.
 
