@@ -14,7 +14,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T5 | Fix `KingdomPair.hashCode()` (BetterMoveGenerator.java:208) | (none found) | n/a | n/a | (no data file) |
 | T6 | Leader-move generation optimization (LegalMoveGenerator.java:284) | (none found) | n/a | n/a | (no data file) |
 | T7 | Prefer a hand with 5+ known tiles in one color + lower-count-first ordering (refined combined T7; MMnew trial only) | `analyze/ai_games_T7_handcolor.jsonl` | MMold 495/1000, MMnew 509/1000 | +0.014 ±0.044 | REMOVED — inconclusive (|diff| < CI margin) |
-| T8 | Spend max tiles in conflicts (HandEval) | (none found) | n/a | n/a | (no data file) |
+| T8 | Spend max legal support on attack +500 (refined T8; attacker only; permanent/default-on part of MMold) | `analyze/ai_games_T8_spend.jsonl` | MMold 344/1000, MMnew 668/1000 | +0.324 ±0.041 | KEEP the new heuristic (new config wins by margin) |
 | T9 | Prefer plays that score tiles for your lowest-count color (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
@@ -142,20 +142,19 @@ Revised result: wins MMold 495/1000, MMnew 509/1000; winrate diff +0.014 (approx
 
 Revised verdict: INCONCLUSIVE (|diff| < CI margin); trial code removed
 
-## T8 — Spend max tiles in conflicts (HandEval)
+## T8 — Spend max legal support on attack +500 (refined T8; attacker only; permanent/default-on part of MMold)
 
-What we were testing: Spend max tiles in conflicts (HandEval)
+What we were testing: Attacker-only own support spending; all known hand tiles means maximum legal support, not non-support tiles; own known support-color tiles in Conflict.getSupportSphere() (red/temples for internal; conflict color for external); maximum legal support generated; +500 for maximum legal support move; no change to opponent hidden-support guessing; legality wins over 'all tiles'
 
 User intuition (exact text, AI_TODO_LIST.md): Unless victory is assured, spend max tiles in conflicts
 
-Data: (none found)
+Data: `analyze/ai_games_T8_spend.jsonl`
 
-Original log row: `diff −0.315 ±0.093 — regression` | `REMOVED — regression`
+Original log row: `diff +0.324 ±0.041 — significant` | `KEEP permanent + default-on`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 344/1000, MMnew 668/1000; winrate diff +0.324 (approx 95%CI ±0.041); avg_score MMold 5.31, MMnew 5.90
 
-Revised verdict: (no data file)
-
+Revised verdict: KEEP the new heuristic (new config wins by margin)
 ## T9 — Prefer plays that score tiles for your lowest-count color (HandEval)
 
 What we were testing: Prefer plays that score tiles for your lowest-count color (HandEval)

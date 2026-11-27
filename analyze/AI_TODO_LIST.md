@@ -88,9 +88,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 1. ~~Prefer a hand with a majority of tiles in one color~~ **Tried (T7): removed — regression (see trial log).** — `HandEval`:
    bonus ∝ max-color count in hand (a "spend-first" asset; VPEval already
    rewards VP-efficiency post-hoc — this biases the *resource* instead).
-2. ~~Unless victory is assured, spend max tiles in conflicts~~ **Tried (T8): removed — regression (-0.315 ±0.093).** — commit
-   tiles to conflict resolution when behind (per "assured": predicted win
-   rate > 80%?).
+2. ~~Unless victory is assured, spend max tiles in conflicts~~ **Tried (T8 refined): kept permanent + default-on — maximum legal support on attack +500; diff +0.324 ±0.041; n=1000 actionDepth=2.** —
+   own known support-color tiles; attacker only; no change to opponent hidden-support guessing.
 3. ~~Prefer plays that score tiles for your lowest-count color~~ **Tried (T9): removed — regression (see trial log).** — bias
    placements toward the lowest sphere's leader (drain the weak sphere);
    overlaps VPEval's post-hoc goal, different lever.

@@ -597,6 +597,7 @@ private int threadCount = 1;
 		}		
 
 		MM_Move result = null;
+		boolean wasAttackSupport = info.mmGame.game.getState() == TigrisGame.WAIT_ATTACK_SUPPORT;
 		try {
 
 		    // Gt_move(&current_mimx_data, &temp_move, &temp_unmove);
@@ -639,8 +640,10 @@ private int threadCount = 1;
 
 
 
-		if ( result.score[lead] > bestResult.score[lead] ) {
-		   bestResult.score = result.score;
+		int t8 = t8Bonus( moveArray[ii], moveArray, wasAttackSupport, lead );
+		if ( result.score[lead] + t8 > bestResult.score[lead] ) {
+		   bestResult.score = result.score.clone();
+		   bestResult.score[lead] += t8;
 		   bestResult.next = result;
 		   bestResult.move = moveArray[ii].move;
 		}
@@ -656,6 +659,34 @@ private int threadCount = 1;
  	}
 
 	return bestResult;
+    }
+
+    // T8: +500 for maximum legal own support on my ATTACK
+    // support move; no score change otherwise; part of MMold.
+    int t8Bonus( MM_Move move, MM_Move [] moveArray,
+		 boolean wasAttackSupport, int lead )
+    {
+	if ( !wasAttackSupport || move == null ||
+	     move.move == null ||
+	     move.move.getType() != com.tigrisgame.rules.Move.CHOOSE_SUPPORTERS ||
+	     move.move.getTiles() == null )
+	    return 0;
+	int mySupport = move.move.getTiles().getNumTiles();
+	if ( mySupport <= 0 )
+	    return 0;
+	int maxSupport = 0;
+	for ( int ii=0; ii<moveArray.length; ii++ )
+	{
+	    MM_Move m = moveArray[ii];
+	    if ( m == null || m.move == null ||
+		 m.move.getType() != com.tigrisgame.rules.Move.CHOOSE_SUPPORTERS ||
+		 m.move.getTiles() == null )
+		continue;
+	    int n = m.move.getTiles().getNumTiles();
+	    if ( n > maxSupport )
+		maxSupport = n;
+	}
+	return mySupport >= maxSupport ? 500 : 0;
     }
 
     // chanceMiniMax operates on a node that has successors
@@ -889,13 +920,16 @@ private int threadCount = 1;
 		    for ( int ii = s; ii < e; ii++ ) {
 			if ( abortSearch )
 			    break;
+			boolean wasAttackSupport = threadInfo.mmGame.game.getState() == TigrisGame.WAIT_ATTACK_SUPPORT;
 			try {
 			    applyMove( threadInfo, moveArray[ ii ] );
 			    MM_Move r = decendTree( threadInfo );
 			    undoMove( threadInfo, moveArray[ ii ] );
 
-			    if ( r.score[ lead ] > res.score[ lead ] ) {
-				res.score = r.score;
+			    int t8 = t8Bonus( moveArray[ ii ], moveArray, wasAttackSupport, lead );
+			    if ( r.score[ lead ] + t8 > res.score[ lead ] ) {
+				res.score = r.score.clone();
+				res.score[ lead ] += t8;
 				res.move = moveArray[ ii ].move;
 				res.next = r;
 			    }
@@ -1056,7 +1090,16 @@ private int threadCount = 1;
 	   // only when we are immediatly presented with support moves
 	   // do we think about how many to play.
 	   if ( info.trueDepth == 0 ) {
-	      scoredMoves = wrapMoves( LegalMoveGenerator.getMoves( game ) );
+	      Move [] supportMoves = LegalMoveGenerator.getMoves( game );
+	      // T8: ensure maximum legal support choice exists
+	      // for attacker; no score change here.
+	      if ( game.getState() == TigrisGame.WAIT_ATTACK_SUPPORT )
+	      {
+		  Move maxSupport = BetterMoveGenerator.getMaxSupportMove( game );
+		  supportMoves = (Move []) ArrayUtils.mergeArrays(
+		      supportMoves, new Move[]{ maxSupport } );
+	      }
+	      scoredMoves = wrapMoves( supportMoves );
 	      // since we are starting in SUPPORT, think one less action ply.
 	      info.actionDepth = 1;
 	      break;
