@@ -20,7 +20,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T12 | Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing) | `analyze/ai_games_T12_confadv.jsonl` | MMold 553/1000, MMnew 461/1000 | -0.092 ±0.044 | REMOVED — regression (old wins by margin) |
 | T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn | `analyze/ai_games_T13_opening.jsonl` | MMold 506/1000, MMnew 504/1000 | -0.002 ±0.044 | REMOVED — inconclusive |
-| T14 | MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T14 | Refined opening preference: +500 for leader placements in my first two opening actions when not adjacent to a must-take corner treasure temple | `analyze/ai_games_T14_refined.jsonl` | MMold 490/1000, MMnew 520/1000 | +0.030 ±0.044 | REMOVED — inconclusive |
 | T15 | LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067)) | (none found) | n/a | n/a | (no data file) |
 | T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -232,20 +232,21 @@ Revised result: wins MMold 506/1000, MMnew 504/1000; winrate diff -0.002 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T14 — MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069))
+## T14 — Refined opening preference away from corner temples (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069))
+What we were testing: +500 for leader-placement moves only in my first two opening actions when the target space is not orthogonally adjacent to a must-take corner treasure temple. All leader colors are checked. A placement adjacent to any corner temple gets no bonus even if it also touches a non-corner red temple. No hard filtering and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
     temples B2, B16, H2, I15
+User refinement: use only the first two opening actions; the four corner temples are the must-take treasure tiles; adjacency means orthogonal adjacency to the temple tile.
 
-Data: (none found)
+Data: `analyze/ai_games_T14_refined.jsonl`
 
-Original log row: `diff +0.040 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff +0.040 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 490/1000, MMnew 520/1000; winrate diff +0.030 (approx 95%CI ±0.044); avg_score MMold 5.13, MMnew 5.16
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T15 — LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067))
 
