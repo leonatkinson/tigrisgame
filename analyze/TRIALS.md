@@ -19,7 +19,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T12 | Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing) | `analyze/ai_games_T12_confadv.jsonl` | MMold 553/1000, MMnew 461/1000 | -0.092 ±0.044 | REMOVED — regression (old wins by margin) |
-| T13 | MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn | `analyze/ai_games_T13_opening.jsonl` | MMold 506/1000, MMnew 504/1000 | -0.002 ±0.044 | REMOVED — inconclusive |
 | T14 | MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T15 | LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067)) | (none found) | n/a | n/a | (no data file) |
 | T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -216,22 +216,21 @@ Original log row: `diff -0.092 ±0.044 — regression` | `REMOVED — regression
 Revised result: wins MMold 553/1000, MMnew 461/1000; winrate diff -0.092 (approx 95%CI ±0.044); avg_score MMold 5.25, MMnew 5.11
 
 Revised verdict: REMOVE the new heuristic (old wins by margin)
-## T13 — MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
+## T13 — Refined first-two-turn opening incentives (three independent +1000 MMnew-only soft bonuses)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
+What we were testing: Three independent soft +1000 incentives: (1) black leader on my first action; (2) green leader on my second action as a right-angle neighbor of an adjacent red treasure temple, forming a diagonal open space; (3) red tile in that open space adjacent to both of my leaders on my first action of my second turn. No hard filtering, no connected-sequence requirement, and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Black + green leaders on neighboring edge (right angles) of a temple,
     turn 2: add the temple between them → 2x2 unit
-User clarification when questioned: Always apply it when more than 75% of the starting tiles remain in the
-   bag. There's no other condition that would say not to apply it.
+User refinement: three +1000 incentives; "temple" means an adjacent red tile with treasure; black/green should be on nearby sides, not opposite sides; third play rewards red support for both leaders if the space is still open.
 
-Data: (none found)
+Data: `analyze/ai_games_T13_opening.jsonl`
 
-Original log row: `diff −0.050 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff −0.050 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 506/1000, MMnew 504/1000; winrate diff -0.002 (approx 95%CI ±0.044); avg_score MMold 5.15, MMnew 5.11
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T14 — MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069))
 

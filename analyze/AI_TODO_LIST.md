@@ -114,9 +114,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 
 ### Opening patterns (user's "distinct patterns")
 11. ~~Black + green leaders on neighboring edge (right angles) of a temple,
-    turn 2: add the temple between them → 2x2 unit~~ **Tried (T13): removed —
-    inconclusive (diff −0.050 ±0.098).** (Approximated by a bonus on temple-
-    site placements at game start; the 2x2 formation itself not attempted.)
+    turn 2: add the temple between them → 2x2 unit~~ **Tried (T13 refined): removed —
+    inconclusive (diff -0.002 ±0.044; n=1000 actionDepth=2).** Three independent +1000 soft incentives: black leader first action, green leader right-angle next to a red treasure temple second action, red tile in the open space touching both leaders on first action of second turn; no hard sequence requirement.
 12. ~~Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
     temples B2, B16, H2, I15~~ **Tried (T14): removed — inconclusive
     (+0.040 ±0.098).**
