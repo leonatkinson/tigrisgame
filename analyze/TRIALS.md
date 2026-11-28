@@ -15,7 +15,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T6 | Leader-move generation optimization (LegalMoveGenerator.java:284) | (none found) | n/a | n/a | (no data file) |
 | T7 | Prefer a hand with 5+ known tiles in one color + lower-count-first ordering (refined combined T7; MMnew trial only) | `analyze/ai_games_T7_handcolor.jsonl` | MMold 495/1000, MMnew 509/1000 | +0.014 ±0.044 | REMOVED — inconclusive (|diff| < CI margin) |
 | T8 | Spend max legal support on attack +500 (refined T8; attacker only; permanent/default-on part of MMold) | `analyze/ai_games_T8_spend.jsonl` | MMold 344/1000, MMnew 668/1000 | +0.324 ±0.041 | KEEP the new heuristic (new config wins by margin) |
-| T9 | Prefer plays that score tiles for your lowest-count color (HandEval) | (none found) | n/a | n/a | (no data file) |
+| T9 | Prefer plays that score tiles for your lowest-count color (refined T9; +500) | `analyze/ai_games_T9_lowest.jsonl` | MMold 499/1000, MMnew 515/1000 | +0.016 ±0.044 | REMOVED — inconclusive (|diff| < CI margin) |
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T12 | Never initiate a conflict unless you have a +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
@@ -155,20 +155,19 @@ Original log row: `diff +0.324 ±0.041 — significant` | `KEEP permanent + defa
 Revised result: wins MMold 344/1000, MMnew 668/1000; winrate diff +0.324 (approx 95%CI ±0.041); avg_score MMold 5.31, MMnew 5.90
 
 Revised verdict: KEEP the new heuristic (new config wins by margin)
-## T9 — Prefer plays that score tiles for your lowest-count color (HandEval)
+## T9 — Prefer plays that score tiles for your lowest-count color (refined T9; +500)
 
-What we were testing: Prefer plays that score tiles for your lowest-count color (HandEval)
+What we were testing: Current per-color victory points before candidate; compare lowest-tied colors; +500 when any legal move increases current per-color VP for a color that was lowest-tied before the move; all totals tied => no boost; 1-3 lowest-tied colors => boost any; MMnew trial only on top of T8
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer plays that score tiles for your lowest-count color
 
-Data: (none found)
+Data: `analyze/ai_games_T9_lowest.jsonl`
 
-Original log row: `diff −0.150 ±0.097 — regression` | `REMOVED — regression`
+Original log row: `diff +0.016 ±0.044 — inconclusive` | `REMOVED — inconclusive (|diff| < CI margin)`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 499/1000, MMnew 515/1000; winrate diff +0.016 (approx 95%CI ±0.044); avg_score MMold 5.14, MMnew 5.25
 
-Revised verdict: (no data file)
-
+Revised verdict: INCONCLUSIVE (|diff| < CI margin); trial code removed
 ## T10 — Prefer moves with multiple effects (HandEval)
 
 What we were testing: Prefer moves with multiple effects (HandEval)
