@@ -99,9 +99,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 5. ~~Prefer attacks with your leader when you have ≥ +3 advantage~~ **Tried (T11): removed — inconclusive (see trial log).** —
    internal-conflict generation bias when ahead (user's "we have an
    advantage" — define: what +3? VP diff? support diff? ask).
-6. ~~Never initiate a conflict unless you have a +3 advantage~~ **Tried (T12): removed — inconclusive (see trial log).** — (user's
-   "we have at least a +3 advantage"; clarifying overlap with 5: same trial,
-   keep one — likely merge 5+6 into one trade-off rule).
+6. ~~Never initiate a conflict unless you have a +3 advantage~~ **Tried (T12 refined): removed — regression (-0.092 ±0.044; n=1000 actionDepth=2).** — soft -500 when known support advantage < +3; no hidden opponent support guessing; no legality change.
 7. ~~Early game (>75% tiles left in bag), 3 temple (red) tiles in hand →
    start internal conflict with a green leader~~ **Tried (T16): removed —
    inconclusive (+0.050 ±0.098).**

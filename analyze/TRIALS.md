@@ -18,7 +18,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T9 | Prefer plays that score tiles for your lowest-count color (refined T9; +500) | `analyze/ai_games_T9_lowest.jsonl` | MMold 499/1000, MMnew 515/1000 | +0.016 ±0.044 | REMOVED — inconclusive (|diff| < CI margin) |
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
-| T12 | Never initiate a conflict unless you have a +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
+| T12 | Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing) | `analyze/ai_games_T12_confadv.jsonl` | MMold 553/1000, MMnew 461/1000 | -0.092 ±0.044 | REMOVED — regression (old wins by margin) |
 | T13 | MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T14 | MultiMaxAI root-loop bonus: leader placements on C6, J6, K11, G9 at `getActionNumber()==1` get +500; placements on corner-temple spots B2, B16, H2, I15 get −500 (MMold 100/200 (0.500, ±0.069) vs MMnew 108/200 (0.540, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T15 | LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067)) | (none found) | n/a | n/a | (no data file) |
@@ -199,23 +199,23 @@ Revised result: wins n/a; winrate diff n/a
 
 Revised verdict: (no data file)
 
-## T12 — Never initiate a conflict unless you have a +3 advantage (HandEval)
+## T12 — Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing)
 
-What we were testing: Never initiate a conflict unless you have a +3 advantage (HandEval)
+What we were testing: Prefer not to initiate a conflict when known support advantage < +3; known support = own board + own known support-sphere hand + own screen - defender board - defender screen; no hidden/opponent support guessing; -500 once at WAIT_ATTACK_SUPPORT before own support; no legality change; MMnew trial only on top of T8/T1/T2/T3
 
 User intuition (exact text, AI_TODO_LIST.md): Never initiate a conflict unless you have a +3 advantage
 User clarification when questioned: By +3 advantage, I mean that the total of support on the board and in
-   the hand is at least 3 greater than the support the opponent shows on the
-   board.
+   the hand is at least 3 greater than the support the opponent shows on
+   the board.
+User clarification for refined T12: no hidden opponent support guessing; known support only; -500 starting value; soft preference, not hard filter.
 
-Data: (none found)
+Data: `analyze/ai_games_T12_confadv.jsonl`
 
-Original log row: `diff +0.095 ±0.097 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff -0.092 ±0.044 — regression` | `REMOVED — regression (old wins by margin)`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 553/1000, MMnew 461/1000; winrate diff -0.092 (approx 95%CI ±0.044); avg_score MMold 5.25, MMnew 5.11
 
-Revised verdict: (no data file)
-
+Revised verdict: REMOVE the new heuristic (old wins by margin)
 ## T13 — MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
 
 What we were testing: MultiMaxAI root-loop bonus: +500 to leader placements on `isTileSquare` temple-site spaces at the first move of the game (MMold 110/200 (0.550, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
