@@ -19,7 +19,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T10 | Prefer moves with multiple effects (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T11 | Prefer attacks with your leader when you have ≥ +3 advantage (HandEval) | (none found) | n/a | n/a | (no data file) |
 | T12 | Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing) | `analyze/ai_games_T12_confadv.jsonl` | MMold 553/1000, MMnew 461/1000 | -0.092 ±0.044 | REMOVED — regression (old wins by margin) |
-| T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn | `analyze/ai_games_T13_opening.jsonl` | MMold 506/1000, MMnew 504/1000 | -0.002 ±0.044 | REMOVED — inconclusive |
+| T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn (corrected rerun) | `analyze/ai_games_T13_refixed.jsonl` | MMold 516/1000, MMnew 499/1000 | -0.017 ±0.044 | REMOVED — inconclusive |
 | T14 | Refined opening preference: +500 for leader placements in my first two opening actions when not adjacent to a must-take corner treasure temple | `analyze/ai_games_T14_refined.jsonl` | MMold 490/1000, MMnew 520/1000 | +0.030 ±0.044 | REMOVED — inconclusive |
 | T15 | Refined merchant-kingdom proximity: +500 for green leader placement when its treasure kingdom has an empty-land boundary within four empty squares of any other treasure kingdom | `analyze/ai_games_T15_treasurenear.jsonl` | MMold 530/1000, MMnew 481/1000 | -0.049 ±0.044 | REMOVED — regression (old wins by margin) |
 | T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -216,7 +216,7 @@ Original log row: `diff -0.092 ±0.044 — regression` | `REMOVED — regression
 Revised result: wins MMold 553/1000, MMnew 461/1000; winrate diff -0.092 (approx 95%CI ±0.044); avg_score MMold 5.25, MMnew 5.11
 
 Revised verdict: REMOVE the new heuristic (old wins by margin)
-## T13 — Refined first-two-turn opening incentives (three independent +1000 MMnew-only soft bonuses)
+## T13 — Refined first-two-turn opening incentives (three independent +1000 MMnew-only soft bonuses; corrected rerun)
 
 What we were testing: Three independent soft +1000 incentives: (1) black leader on my first action; (2) green leader on my second action as a right-angle neighbor of an adjacent red treasure temple, forming a diagonal open space; (3) red tile in that open space adjacent to both of my leaders on my first action of my second turn. No hard filtering, no connected-sequence requirement, and no legality change.
 
@@ -224,11 +224,13 @@ User intuition (exact text, AI_TODO_LIST.md): Black + green leaders on neighbori
     turn 2: add the temple between them → 2x2 unit
 User refinement: three +1000 incentives; "temple" means an adjacent red tile with treasure; black/green should be on nearby sides, not opposite sides; third play rewards red support for both leaders if the space is still open.
 
-Data: `analyze/ai_games_T13_opening.jsonl`
+Corrected rerun note: the earlier `analyze/ai_games_T13_opening.jsonl` run was invalid because the root check happened after `applyMove()` incremented `trueDepth`, and placed leaders were looked up through `Player.getLeader()` after the player object had removed them. This rerun evaluates before applying the move and looks up leaders on the board by dynasty/sphere. Debug confirmed all three incentives fired.
+
+Data: `analyze/ai_games_T13_refixed.jsonl`
 
 Original log row: `diff −0.050 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins MMold 506/1000, MMnew 504/1000; winrate diff -0.002 (approx 95%CI ±0.044); avg_score MMold 5.15, MMnew 5.11
+Revised result: wins MMold 516/1000, MMnew 499/1000; winrate diff -0.017 (approx 95%CI ±0.044); avg_score MMold 5.15, MMnew 5.09
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
