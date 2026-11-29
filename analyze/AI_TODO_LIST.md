@@ -119,10 +119,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 12. ~~Prefer first-move leader placement at C6, J6, K11, G9; avoid corner
     temples B2, B16, H2, I15~~ **Tried (T14 refined): removed — inconclusive
     (+0.030 ±0.044; n=1000 actionDepth=2).** +500 for first-two-action leader placements not adjacent to a must-take corner treasure temple; all leader colors; orthogonal adjacency; any corner adjacency blocks the bonus.
-13. ~~Prefer merchant (green) leader close to two treasures~~ **Tried
-    (T15): kept — MMold 81/200 (0.405) vs MMnew 124/200 (0.620); diff
-    +0.215 ±0.096 — significant; heuristic retained in source
-    (LeaderEval.merchantBonus, +500).**
+13. ~~Prefer merchant (green) leader close to two treasures~~ **Tried (T15 refined): removed — regression (-0.049 ±0.044; n=1000 actionDepth=2).** +500 for green placement into a treasure kingdom with an empty-land path from its boundary to another treasure kingdom with at most four empty squares between; any other kingdom and any treasure qualify.
 14. ~~Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16~~
     **Tried (T20): removed — inconclusive (-0.060 ±0.098).** (Interpreted
     "4+ blue tiles in the initial hand" as `getNumTiles(Sphere.BLUE) >= 4`.)

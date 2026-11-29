@@ -21,7 +21,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T12 | Never initiate a conflict unless you have a +3 advantage (refined T12 soft -500; no hidden opponent support guessing) | `analyze/ai_games_T12_confadv.jsonl` | MMold 553/1000, MMnew 461/1000 | -0.092 ±0.044 | REMOVED — regression (old wins by margin) |
 | T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn | `analyze/ai_games_T13_opening.jsonl` | MMold 506/1000, MMnew 504/1000 | -0.002 ±0.044 | REMOVED — inconclusive |
 | T14 | Refined opening preference: +500 for leader placements in my first two opening actions when not adjacent to a must-take corner treasure temple | `analyze/ai_games_T14_refined.jsonl` | MMold 490/1000, MMnew 520/1000 | +0.030 ±0.044 | REMOVED — inconclusive |
-| T15 | LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067)) | (none found) | n/a | n/a | (no data file) |
+| T15 | Refined merchant-kingdom proximity: +500 for green leader placement when its treasure kingdom has an empty-land boundary within four empty squares of any other treasure kingdom | `analyze/ai_games_T15_treasurenear.jsonl` | MMold 530/1000, MMnew 481/1000 | -0.049 ±0.044 | REMOVED — regression (old wins by margin) |
 | T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T18 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -248,19 +248,20 @@ Revised result: wins MMold 490/1000, MMnew 520/1000; winrate diff +0.030 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T15 — LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067))
+## T15 — Refined merchant-kingdom proximity (+500 soft bonus)
 
-What we were testing: LeaderEval.evaluatePlayer: green leader on the board with >=2 adjacent treasure spaces gets +500 (MMold 81/200 (0.405, ±0.068) vs MMnew 124/200 (0.620, ±0.067))
+What we were testing: +500 for legal green leader placement moves anytime. After placement, the resulting kingdom must contain a treasure, and an empty boundary square of that kingdom must be connected by an empty-land orthogonal path to a space of another treasure-bearing kingdom with at most four empty squares strictly between the endpoints (maximum five steps). Other kingdom may be mine or opponent's; any treasure qualifies. No hard filtering and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer merchant (green) leader close to two treasures
+User refinement: place green leader into a treasure kingdom whose boundary is within four spaces of another treasure kingdom; measure the shortest path through empty land; four empty squares strictly between endpoints.
 
-Data: (none found)
+Data: `analyze/ai_games_T15_treasurenear.jsonl`
 
-Original log row: `diff +0.215 ±0.096 — significant (excludes 0)` | `KEEP (heuristic retained)`
+Original log row: `diff +0.215 ±0.096 — significant (excludes 0)` | `KEEP (heuristic retained)` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 530/1000, MMnew 481/1000; winrate diff -0.049 (approx 95%CI ±0.044); avg_score MMold 5.18, MMnew 5.15
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (old wins by margin)
 
 ## T16 — MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069))
 
