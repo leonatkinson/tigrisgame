@@ -101,8 +101,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
    advantage" — define: what +3? VP diff? support diff? ask).
 6. ~~Never initiate a conflict unless you have a +3 advantage~~ **Tried (T12 refined): removed — regression (-0.092 ±0.044; n=1000 actionDepth=2).** — soft -500 when known support advantage < +3; no hidden opponent support guessing; no legality change.
 7. ~~Early game (>75% tiles left in bag), 3 temple (red) tiles in hand →
-   start internal conflict with a green leader~~ **Tried (T16): removed —
-   inconclusive (+0.050 ±0.098).**
+   start internal conflict with a green leader~~ **Tried (T16 refined): removed —
+   inconclusive (-0.015 ±0.044; n=1000 actionDepth=2).** +500 for root green placement starting an internal conflict with my green as attacker; bag >=90, >=3 red in hand, and my new board support + red hand must strictly exceed defender board support.
 8. ~~Early game, 3 black or 3 green tiles in hand → place tiles near an
    opposing leader of the same color~~ **Tried (T17): removed —
    inconclusive (+0.025 ±0.098).**

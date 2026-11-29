@@ -22,7 +22,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T13 | Refined opening incentives: +1000 black leader on my first action, +1000 green leader on a right-angle neighbor of a red treasure temple on my second action, +1000 red tile in the open space touching both leaders on my first action of my second turn (corrected rerun) | `analyze/ai_games_T13_refixed.jsonl` | MMold 516/1000, MMnew 499/1000 | -0.017 ±0.044 | REMOVED — inconclusive |
 | T14 | Refined opening preference: +500 for leader placements in my first two opening actions when not adjacent to a must-take corner treasure temple | `analyze/ai_games_T14_refined.jsonl` | MMold 490/1000, MMnew 520/1000 | +0.030 ±0.044 | REMOVED — inconclusive |
 | T15 | Refined merchant-kingdom proximity: +500 for green leader placement when its treasure kingdom has an empty-land boundary within four empty squares of any other treasure kingdom | `analyze/ai_games_T15_treasurenear.jsonl` | MMold 530/1000, MMnew 481/1000 | -0.049 ±0.044 | REMOVED — regression (old wins by margin) |
-| T16 | MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T16 | Refined early green internal-conflict opening: +500 for a root green leader placement that starts an internal conflict with my green as attacker | `analyze/ai_games_T16_earlygreen.jsonl` | MMold 513/1000, MMnew 498/1000 | -0.015 ±0.044 | REMOVED — inconclusive |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T18 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T19 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068)) | (none found) | n/a | n/a | (no data file) |
@@ -265,20 +265,21 @@ Revised result: wins MMold 530/1000, MMnew 481/1000; winrate diff -0.049 (approx
 
 Revised verdict: REMOVE the new heuristic (old wins by margin)
 
-## T16 — MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069))
+## T16 — Refined early green internal-conflict opening (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to red tile placements when the bag holds >=75% of the total tiles, the player holds >=3 red tiles in hand and their green leader is on the board (MMold 102/200 (0.510, ±0.069) vs MMnew 112/200 (0.560, ±0.069))
+What we were testing: +500 for legal green leader placement moves at root only. Early game means the bag still holds at least 90 tiles (75% of the 119-tile post-deal bag, rounded up). I must hold at least 3 red tiles in hand. The placement must start an internal conflict with my green leader as attacker against any same-color defender leader. The safety check requires my maximum support (red tiles adjacent to the new green location plus all my red hand tiles) to strictly exceed the defender's board support (red tiles adjacent to the defender). Ties block the bonus. No hidden opponent hand guessing, no hard filtering, and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Early game (>75% tiles left in bag), 3 temple (red) tiles in hand →
    start internal conflict with a green leader
+User refinement: use the post-deal bag threshold (>=90 tiles); reward green leader placement that starts the internal conflict; ignore opponent hand support; ties must not qualify.
 
-Data: (none found)
+Data: `analyze/ai_games_T16_earlygreen.jsonl`
 
-Original log row: `diff +0.050 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff +0.050 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 513/1000, MMnew 498/1000; winrate diff -0.015 (approx 95%CI ±0.044); avg_score MMold 5.16, MMnew 5.15
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T17 — MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069))
 
