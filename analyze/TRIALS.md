@@ -26,7 +26,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T18 | Refined anti-support catastrophe: +500 for a root catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles | `analyze/ai_games_T18_redsupport.jsonl` | MMold 533/1000, MMnew 476/1000 | -0.057 ±0.044 | REMOVED — regression (old wins by margin) |
 | T19 | Refined early internal-conflict avoidance: -500 for a root leader placement that causes an internal conflict with a same-color opponent leader | `analyze/ai_games_T19_internalavoid.jsonl` | MMold 493/1000, MMnew 519/1000 | +0.026 ±0.044 | REMOVED — inconclusive |
-| T20 | MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T20 | Refined blue-monument opening spots: +500 for blue tile placement or blue monument build at D15, D16, E14 or E16 while holding >=4 blue tiles | `analyze/ai_games_T20_bluespots_refined.jsonl` | MMold 502/1000, MMnew 510/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
 | T21 | MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068)) | (none found) | n/a | n/a | (no data file) |
 | T22 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T23 | MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -328,22 +328,23 @@ Revised result: wins MMold 493/1000, MMnew 519/1000; winrate diff +0.026 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T20 — MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069))
+## T20 — Refined blue-monument opening spots (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069))
+What we were testing: +500 on legal root moves by me that are either blue tile placements or blue monument builds at D15, D16, E14, or E16 while my current root hand has at least 4 blue tiles. Coordinates use the codebase format row letter + column number: D15=(3,14), D16=(3,15), E14=(4,13), E16=(4,15). All qualifying moves get the bonus; no hard filtering, no penalty elsewhere, and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16
 User clarification when questioned: Always 4+ of initial blue tiles. The significance of the four spots is
    that they are the only place on the board that allows building a blue
    monument. Two starting temples are very close to these four spaces.
+User refinement for this re-run: reward both blue tile placement and blue monument build moves; check the current root hand for >=4 blue tiles.
 
-Data: (none found)
+Data: `analyze/ai_games_T20_bluespots_refined.jsonl`
 
-Original log row: `diff -0.060 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff -0.060 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 502/1000, MMnew 510/1000; winrate diff +0.008 (approx 95%CI ±0.044); avg_score MMold 5.16, MMnew 5.16
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T21 — MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068))
 

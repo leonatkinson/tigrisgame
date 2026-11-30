@@ -118,8 +118,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     (+0.030 ±0.044; n=1000 actionDepth=2).** +500 for first-two-action leader placements not adjacent to a must-take corner treasure temple; all leader colors; orthogonal adjacency; any corner adjacency blocks the bonus.
 13. ~~Prefer merchant (green) leader close to two treasures~~ **Tried (T15 refined): removed — regression (-0.049 ±0.044; n=1000 actionDepth=2).** +500 for green placement into a treasure kingdom with an empty-land path from its boundary to another treasure kingdom with at most four empty squares between; any other kingdom and any treasure qualify.
 14. ~~Starting with 4 blue tiles: prefer blue monument at D15,D16,E14,E16~~
-    **Tried (T20): removed — inconclusive (-0.060 ±0.098).** (Interpreted
-    "4+ blue tiles in the initial hand" as `getNumTiles(Sphere.BLUE) >= 4`.)
+    **Tried (T20 refined re-run): removed — inconclusive (+0.008 ±0.044; n=1000 actionDepth=2).** +500 for blue tile placement or blue monument build at D15/D16/E14/E16 with >=4 blue tiles in current root hand.
 
 ### Connectivity / defense / pacing
 15. ~~Avoid creating single-file lines of three tiles~~ **Tried (T21):
