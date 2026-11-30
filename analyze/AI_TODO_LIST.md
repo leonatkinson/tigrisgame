@@ -106,7 +106,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 8. ~~Early game, 3 black or 3 green tiles in hand → place tiles near an
    opposing leader of the same color~~ **Tried (T17): removed —
    inconclusive (+0.025 ±0.098).**
-9. ~~Prefer using catastrophe if an opponent adds >2 temples next to a leader~~ **Tried (T18): removed — inconclusive (+0.055 ±0.098).**
+9. ~~Prefer using catastrophe if an opponent adds >2 temples next to a leader~~ **Tried (T18 refined): removed — regression (-0.057 ±0.044; n=1000 actionDepth=2).** +500 for catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles, provided the tile does not also support one of my leaders.
 10. ~~Avoid external conflicts early game~~ **Tried (T19): kept —
     MMold 95/200 (0.475) vs MMnew 117/200 (0.585); diff +0.110
     ±0.097 — significant (CI excludes 0); heuristic retained in

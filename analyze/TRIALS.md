@@ -24,7 +24,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T15 | Refined merchant-kingdom proximity: +500 for green leader placement when its treasure kingdom has an empty-land boundary within four empty squares of any other treasure kingdom | `analyze/ai_games_T15_treasurenear.jsonl` | MMold 530/1000, MMnew 481/1000 | -0.049 ±0.044 | REMOVED — regression (old wins by margin) |
 | T16 | Refined early green internal-conflict opening: +500 for a root green leader placement that starts an internal conflict with my green as attacker | `analyze/ai_games_T16_earlygreen.jsonl` | MMold 513/1000, MMnew 498/1000 | -0.015 ±0.044 | REMOVED — inconclusive |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
-| T18 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T18 | Refined anti-support catastrophe: +500 for a root catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles | `analyze/ai_games_T18_redsupport.jsonl` | MMold 533/1000, MMnew 476/1000 | -0.057 ±0.044 | REMOVED — regression (old wins by margin) |
 | T19 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068)) | (none found) | n/a | n/a | (no data file) |
 | T20 | MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T21 | MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068)) | (none found) | n/a | n/a | (no data file) |
@@ -296,19 +296,20 @@ Revised result: wins n/a; winrate diff n/a
 
 Revised verdict: (no data file)
 
-## T18 — MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069))
+## T18 — Refined anti-support catastrophe (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to catastrophe moves when one of the player's leaders on the board has >=3 red tiles adjacent (opponent added >2 temples next to the leader) (MMold 98/200 (0.490, ±0.069) vs MMnew 109/200 (0.545, ±0.069))
+What we were testing: +500 for legal root catastrophe moves placed on a red tile that is orthogonally adjacent to an opposing dynasty's leader with exactly 3 or 4 orthogonally adjacent red tiles. The target red tile must not also be orthogonally adjacent to any of my leaders currently on the board. All qualifying moves get the bonus; no penalty elsewhere, no hard filtering, and no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer using catastrophe if an opponent adds >2 temples next to a leader
+User refinement: opponent leader with 3 or 4 adjacent red tiles; catastrophe on one of those red tiles; do not use it if that red tile also supports one of my leaders; orthogonal adjacency only.
 
-Data: (none found)
+Data: `analyze/ai_games_T18_redsupport.jsonl`
 
-Original log row: `diff +0.055 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff +0.055 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 533/1000, MMnew 476/1000; winrate diff -0.057 (approx 95%CI ±0.044); avg_score MMold 5.19, MMnew 5.12
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (old wins by margin)
 
 ## T19 — MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068))
 
