@@ -25,7 +25,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T16 | Refined early green internal-conflict opening: +500 for a root green leader placement that starts an internal conflict with my green as attacker | `analyze/ai_games_T16_earlygreen.jsonl` | MMold 513/1000, MMnew 498/1000 | -0.015 ±0.044 | REMOVED — inconclusive |
 | T17 | MultiMaxAI root-loop bonus: +500 to black/green tile placements adjacent to the opponent's leader of the same color when the bag holds >=75% of total tiles and the player holds >=3 tiles of that color in hand (MMold 102/200 (0.510, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T18 | Refined anti-support catastrophe: +500 for a root catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles | `analyze/ai_games_T18_redsupport.jsonl` | MMold 533/1000, MMnew 476/1000 | -0.057 ±0.044 | REMOVED — regression (old wins by margin) |
-| T19 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068)) | (none found) | n/a | n/a | (no data file) |
+| T19 | Refined early internal-conflict avoidance: -500 for a root leader placement that causes an internal conflict with a same-color opponent leader | `analyze/ai_games_T19_internalavoid.jsonl` | MMold 493/1000, MMnew 519/1000 | +0.026 ±0.044 | REMOVED — inconclusive |
 | T20 | MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T21 | MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068)) | (none found) | n/a | n/a | (no data file) |
 | T22 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -311,19 +311,22 @@ Revised result: wins MMold 533/1000, MMnew 476/1000; winrate diff -0.057 (approx
 
 Revised verdict: REMOVE the new heuristic (old wins by margin)
 
-## T19 — MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068))
+## T19 — Refined early internal-conflict avoidance (-500 soft penalty)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 95/200 (0.475, ±0.069) vs MMnew 117/200 (0.585, ±0.068))
+What we were testing: -500 on legal root POSITION_LEADER moves by me that cause an internal conflict while the bag still has at least 90 tiles. Qualification uses the actual game state after applying the move: the conflict must be internal, my newly placed/repositioned leader must be the attacker, and the defender must be an opponent leader of the same color. Both initial placement from hand and later repositioning count. All qualifying moves receive the same penalty; no legality change and no other search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Avoid external conflicts early game
+User refinement: the original implementation was wrong; avoid causing internal conflicts by leader placement when the bag still has at least 75% of the established post-deal starting count (>=90 tiles).
 
-Data: (none found)
+Corrected trial note: current source had no active T19 hook despite the old log saying it was retained, so this trial added a fresh MMnew-only root hook. Debug confirmed the penalty fired.
 
-Original log row: `diff +0.110 ±0.097 — significant (CI excludes 0)` | `KEEP (heuristic retained)`
+Data: `analyze/ai_games_T19_internalavoid.jsonl`
 
-Revised result: wins n/a; winrate diff n/a
+Original log row: `diff +0.110 ±0.097 — significant (CI excludes 0)` | `KEEP` (old/wrong implementation only)
 
-Revised verdict: (no data file)
+Revised result: wins MMold 493/1000, MMnew 519/1000; winrate diff +0.026 (approx 95%CI ±0.044); avg_score MMold 5.08, MMnew 5.11
+
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T20 — MultiMaxAI root-loop bonus: +500 to blue tiles placed at D15, D16, E14 or E16 when the player holds >=4 blue tiles in hand (MMold 109/200 (0.545, ±0.069) vs MMnew 97/200 (0.485, ±0.069))
 
