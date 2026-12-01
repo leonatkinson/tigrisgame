@@ -107,7 +107,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
    opposing leader of the same color~~ **Tried (T17): removed —
    inconclusive (+0.025 ±0.098).**
 9. ~~Prefer using catastrophe if an opponent adds >2 temples next to a leader~~ **Tried (T18 refined): removed — regression (-0.057 ±0.044; n=1000 actionDepth=2).** +500 for catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles, provided the tile does not also support one of my leaders.
-10. ~~Avoid external conflicts early game~~ **Tried (T19 refined corrected): removed — inconclusive (+0.026 ±0.044; n=1000 actionDepth=2).** Original implementation was wrong; fresh -500 for root leader placement causing an internal conflict against a same-color opponent leader while bag >=90; all qualifying placements/repositions penalized.
+10. ~~Avoid external conflicts early game~~ **Tried (T19 refined corrected): removed — inconclusive at both -500 (+0.026 ±0.044) and -1000 (-0.001 ±0.044; n=1000 actionDepth=2).** Original implementation was wrong; fresh penalty for root leader placement causing an internal conflict against a same-color opponent leader while bag >=90; all qualifying placements/repositions penalized.
 
 ### Opening patterns (user's "distinct patterns")
 11. ~~Black + green leaders on neighboring edge (right angles) of a temple,
