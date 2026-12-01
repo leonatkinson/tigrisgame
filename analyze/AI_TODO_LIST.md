@@ -121,10 +121,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     **Tried (T20 refined re-run): removed — inconclusive (+0.008 ±0.044; n=1000 actionDepth=2).** +500 for blue tile placement or blue monument build at D15/D16/E14/E16 with >=4 blue tiles in current root hand.
 
 ### Connectivity / defense / pacing
-15. ~~Avoid creating single-file lines of three tiles~~ **Tried (T21):
-    kept — significant improvement (diff +0.145 ±0.097; heuristic
-    retained in source: MultiMaxAI root-loop, -500).** — 3-in-a-row
-    connectivity penalty in the color's connectivity directions.
+15. ~~Avoid creating single-file lines of three tiles~~ **Tried (T21 refined retest): removed — inconclusive (+0.004 ±0.044; n=1000 actionDepth=2).** Old -500 same-color chain penalty was wrong/inactive; fresh +500 for root tile placement touching at least two orthogonal tiles in the same kingdom, any tile colors.
 16. ~~Avoid creating open places on the board allowing opponent leaders
     to be placed touching ≥ 2 temples at the end of your turn~~ **Tried
     (T22): removed — inconclusive (+0.045 ±0.098).** — defensive.

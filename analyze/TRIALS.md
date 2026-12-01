@@ -27,7 +27,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T18 | Refined anti-support catastrophe: +500 for a root catastrophe on a red tile adjacent to an opponent leader with 3 or 4 adjacent red tiles | `analyze/ai_games_T18_redsupport.jsonl` | MMold 533/1000, MMnew 476/1000 | -0.057 ±0.044 | REMOVED — regression (old wins by margin) |
 | T19 | Refined early internal-conflict avoidance: -500 for a root leader placement that causes an internal conflict with a same-color opponent leader | `analyze/ai_games_T19_internalavoid.jsonl` | MMold 493/1000, MMnew 519/1000 | +0.026 ±0.044 | REMOVED — inconclusive |
 | T20 | Refined blue-monument opening spots: +500 for blue tile placement or blue monument build at D15, D16, E14 or E16 while holding >=4 blue tiles | `analyze/ai_games_T20_bluespots_refined.jsonl` | MMold 502/1000, MMnew 510/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
-| T21 | MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068)) | (none found) | n/a | n/a | (no data file) |
+| T21 | Refined kingdom-touch reward: +500 for a root tile placement touching at least two orthogonal tiles in the same kingdom | `analyze/ai_games_T21_kingdomtouch.jsonl` | MMold 503/1000, MMnew 507/1000 | +0.004 ±0.044 | REMOVED — inconclusive |
 | T22 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T23 | MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T24 | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -346,19 +346,22 @@ Revised result: wins MMold 502/1000, MMnew 510/1000; winrate diff +0.008 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T21 — MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068))
+## T21 — Refined kingdom-touch reward (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to tile placements that complete a 3-in-a-row line of their color (intuition #15) (MMold 90/200 (0.450, ±0.069) vs MMnew 119/200 (0.595, ±0.068))
+What we were testing: +500 on legal root PLACE_TILE moves by me when the destination touches at least two orthogonally adjacent tiles that belong to the same kingdom. Touched tile colors do not matter. This is a simple adjacency pattern only; no actual catastrophe articulation analysis is performed. All qualifying moves get the bonus; no legality change and no penalty elsewhere.
 
 User intuition (exact text, AI_TODO_LIST.md): Avoid creating single-file lines of three tiles
+User refinement: placing a tile that touches two others orthogonally is safer than placing one that touches only one tile, so reward the two-touch placement when the touched tiles are in the same kingdom.
 
-Data: (none found)
+Corrected retest note: the old implementation was an unconditional -500 penalty for same-color three-tile chains, was not active in current source, and did not match this refined strategy. This retest used a fresh MMnew-only root hook; debug confirmed the bonus fired.
 
-Original log row: `diff +0.145 ±0.097 — significant (CI excludes 0)` | `KEEP (heuristic retained)`
+Data: `analyze/ai_games_T21_kingdomtouch.jsonl`
 
-Revised result: wins n/a; winrate diff n/a
+Original log row: `diff +0.145 ±0.097 — significant (CI excludes 0)` | `KEEP` (old/wrong implementation only)
 
-Revised verdict: (no data file)
+Revised result: wins MMold 503/1000, MMnew 507/1000; winrate diff +0.004 (approx 95%CI ±0.044); avg_score MMold 5.11, MMnew 5.16
+
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T22 — MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
 
