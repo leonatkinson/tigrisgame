@@ -30,7 +30,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T21 | Refined kingdom-touch reward: +500 for a root tile placement touching at least two orthogonal tiles in the same kingdom | `analyze/ai_games_T21_kingdomtouch.jsonl` | MMold 503/1000, MMnew 507/1000 | +0.004 ±0.044 | REMOVED — inconclusive |
 | T22 | Refined end-of-turn red gap penalty: -1000 for a red tile placement that ends my turn and creates a legal leader gap between two red tiles in a kingdom where I have a leader | `analyze/ai_games_T22_redgap.jsonl` | MMold 508/1000, MMnew 500/1000 | -0.008 ±0.044 | REMOVED — inconclusive |
 | T23 | Refined vacated-leader-spot fill: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict | `analyze/ai_games_T23_fillvacated.jsonl` | MMold 499/1000, MMnew 512/1000 | +0.013 ±0.044 | REMOVED — inconclusive |
-| T24 | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T24 | Refined leader-kingdom placement reward: +1000 for placing a leader into a kingdom where I already have another leader | `analyze/ai_games_T24_leaderkingdom.jsonl` | MMold 543/1000, MMnew 465/1000 | -0.078 ±0.044 | REMOVED — regression (old wins by margin) |
 | T25 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T26 | MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -399,20 +399,23 @@ Revised result: wins MMold 499/1000, MMnew 512/1000; winrate diff +0.013 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T24 — LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069))
+## T24 — Refined leader-kingdom placement reward (+1000 soft bonus)
 
-What we were testing: LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069))
+What we were testing: +1000 on legal root POSITION_LEADER moves by me when the destination joins a kingdom that already contains another of my leaders (any color). The leader being placed or repositioned itself is excluded from the "another leader" check. Flat +1000 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Keeping all your leaders close to each other in one kingdom seems
    most efficient
+User refinement: reward placing a leader into a kingdom where an existing leader of mine is already present; this keeps all leaders together in one kingdom and avoids awkward side effects. Trial requested at +1000.
 
-Data: (none found)
+Corrected trial note: the old T24 implementation was an adjacency-based LeaderEval clustering bonus, which was not active in current source and did not match the refined placement reward. This retest added a fresh MMnew-only root hook; debug confirmed the bonus fired.
 
-Original log row: `diff -0.005 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Data: `analyze/ai_games_T24_leaderkingdom.jsonl`
 
-Revised result: wins n/a; winrate diff n/a
+Original log row: `diff -0.005 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old implementation only)
 
-Revised verdict: (no data file)
+Revised result: wins MMold 543/1000, MMnew 465/1000; winrate diff -0.078 (approx 95%CI ±0.044); avg_score MMold 5.16, MMnew 5.04
+
+Revised verdict: REMOVE the new heuristic (regression; old wins by margin)
 
 ## T25 — MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069))
 
