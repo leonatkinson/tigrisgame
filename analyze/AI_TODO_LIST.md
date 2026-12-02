@@ -129,9 +129,11 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     that leaves an empty legal leader gap between two red tiles in a
     kingdom containing one of my leaders.
 17. ~~Prefer filling vacated spots of leaders following an internal
-    conflict~~ **Tried (T23): removed — inconclusive (+0.030 ±0.098).**
-    — opportunism after conflict resolution (dup of #20 in old text —
-    keeping once).
+    conflict~~ **Tried (T23 refined retest): removed — inconclusive
+    (+0.013 ±0.044; n=1000 actionDepth=2).** +500 for my next action
+    placing a leader or tile in a spot vacated by an opponent leader I
+    just removed in a conflict; opportunity expires after that action.
+    Old implementation was unrelated/inactive.
 18. ~~Prefer placing temple tiles and leaders next to river spaces~~
     **Tried (T26): removed — inconclusive (-0.025 ±0.098).** — terrain
     adjacency (`Space.isWater()`).

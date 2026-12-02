@@ -29,7 +29,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T20 | Refined blue-monument opening spots: +500 for blue tile placement or blue monument build at D15, D16, E14 or E16 while holding >=4 blue tiles | `analyze/ai_games_T20_bluespots_refined.jsonl` | MMold 502/1000, MMnew 510/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
 | T21 | Refined kingdom-touch reward: +500 for a root tile placement touching at least two orthogonal tiles in the same kingdom | `analyze/ai_games_T21_kingdomtouch.jsonl` | MMold 503/1000, MMnew 507/1000 | +0.004 ±0.044 | REMOVED — inconclusive |
 | T22 | Refined end-of-turn red gap penalty: -1000 for a red tile placement that ends my turn and creates a legal leader gap between two red tiles in a kingdom where I have a leader | `analyze/ai_games_T22_redgap.jsonl` | MMold 508/1000, MMnew 500/1000 | -0.008 ±0.044 | REMOVED — inconclusive |
-| T23 | MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T23 | Refined vacated-leader-spot fill: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict | `analyze/ai_games_T23_fillvacated.jsonl` | MMold 499/1000, MMnew 512/1000 | +0.013 ±0.044 | REMOVED — inconclusive |
 | T24 | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T25 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T26 | MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -381,20 +381,23 @@ Revised result: wins MMold 508/1000, MMnew 500/1000; winrate diff -0.008 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T23 — MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069))
+## T23 — Refined vacated-leader-spot fill (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069))
+What we were testing: +500 on my next action when I fill the spot vacated by an opponent leader I just removed in a conflict. The filled move may be a leader placement or a tile placement at that exact location. Only conflict wins create the opportunity; orphan removals do not. The vacated location is remembered from the actual conflict resolution (an opponent leader disappears while a conflict is active), and the bonus applies only to my immediately following action. If another player acts first, or I use the action without filling, the opportunity is cleared. Multiple displaced spots allow any matching spot with a flat +500 once. No legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer filling vacated spots of leaders following an internal
     conflict
+User refinement: after displacing an opponent leader, fill the empty spot with either one of my leaders or a tile; this prevents opponents from placing their leaders in that likely well-supported spot. Trial requested at +500.
 
-Data: (none found)
+Corrected trial note: the old T23 implementation rewarded leader placements when that leader was not on the board, which was unrelated to the stated intuition and was not active in current source. This retest added a fresh MMnew-only root hook; debug confirmed the spot was recorded and the bonus fired.
 
-Original log row: `diff +0.030 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Data: `analyze/ai_games_T23_fillvacated.jsonl`
 
-Revised result: wins n/a; winrate diff n/a
+Original log row: `diff +0.030 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old/wrong implementation only)
 
-Revised verdict: (no data file)
+Revised result: wins MMold 499/1000, MMnew 512/1000; winrate diff +0.013 (approx 95%CI ±0.044); avg_score MMold 5.16, MMnew 5.14
+
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T24 — LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069))
 
