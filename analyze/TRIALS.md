@@ -28,7 +28,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T19 | Refined early internal-conflict avoidance: penalty for a root leader placement that causes an internal conflict with a same-color opponent leader | `analyze/ai_games_T19_internalavoid.jsonl` (-500); `analyze/ai_games_T19_internalavoid_m1000.jsonl` (-1000) | -500: MMold 493/1000, MMnew 519/1000; -1000: MMold 503/1000, MMnew 502/1000 | -500: +0.026 ±0.044; -1000: -0.001 ±0.044 | REMOVED — inconclusive at both -500 and -1000 |
 | T20 | Refined blue-monument opening spots: +500 for blue tile placement or blue monument build at D15, D16, E14 or E16 while holding >=4 blue tiles | `analyze/ai_games_T20_bluespots_refined.jsonl` | MMold 502/1000, MMnew 510/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
 | T21 | Refined kingdom-touch reward: +500 for a root tile placement touching at least two orthogonal tiles in the same kingdom | `analyze/ai_games_T21_kingdomtouch.jsonl` | MMold 503/1000, MMnew 507/1000 | +0.004 ±0.044 | REMOVED — inconclusive |
-| T22 | MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T22 | Refined end-of-turn red gap penalty: -1000 for a red tile placement that ends my turn and creates a legal leader gap between two red tiles in a kingdom where I have a leader | `analyze/ai_games_T22_redgap.jsonl` | MMold 508/1000, MMnew 500/1000 | -0.008 ±0.044 | REMOVED — inconclusive |
 | T23 | MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T24 | LeaderEval: +500 * (# adjacent clusters) when 2+ of my leaders are on the board and adjacent (MMold 103/200 (0.515, ±0.069) vs MMnew 102/200 (0.510, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T25 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -365,20 +365,21 @@ Revised result: wins MMold 503/1000, MMnew 507/1000; winrate diff +0.004 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T22 — MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
+## T22 — Refined end-of-turn red gap penalty (-1000 soft penalty)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to red tile placements adjacent to opponent leaders when the bag holds >=75% of total tiles (MMold 97/200 (0.485, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
+What we were testing: -1000 on legal root PLACE_TILE moves by me that use a red tile, end my turn, and create an empty legal leader gap orthogonally between the placed red tile and another red tile, when the placed red tile becomes part of a kingdom that already contains one of my leaders (any color). "Ends my turn" means the post-move game state is still WAIT_ACTION but the action dynasty is no longer mine. The gap is any empty non-river space orthogonally adjacent to the placed red tile and also orthogonally adjacent to another red tile on the board; it must not join two kingdoms. Flat -1000 once per qualifying move; no legality change.
 
 User intuition (exact text, AI_TODO_LIST.md): Avoid creating open places on the board allowing opponent leaders
     to be placed touching ≥ 2 temples at the end of your turn
+User refinement: apply only to an action that ends the turn; disincentive placing a red tile orthogonal to another red tile with an empty space between them, forming a spot where a leader could drop in for two support; only when the red tile becomes part of a kingdom in which the player already has a leader. Trial requested at -1000.
 
-Data: (none found)
+Data: `analyze/ai_games_T22_redgap.jsonl`
 
-Original log row: `diff +0.045 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row: `diff +0.045 ±0.098 — inconclusive` | `REMOVED — inconclusive` (old approximation only)
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 508/1000, MMnew 500/1000; winrate diff -0.008 (approx 95%CI ±0.044); avg_score MMold 5.11, MMnew 5.14
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T23 — MultiMaxAI root-loop bonus: +500 to leader placement moves when the player's leader of that color is not on the board (MMold 101/200 (0.505, ±0.069) vs MMnew 107/200 (0.535, ±0.069))
 

@@ -124,7 +124,10 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 15. ~~Avoid creating single-file lines of three tiles~~ **Tried (T21 refined retest): removed — inconclusive (+0.004 ±0.044; n=1000 actionDepth=2).** Old -500 same-color chain penalty was wrong/inactive; fresh +500 for root tile placement touching at least two orthogonal tiles in the same kingdom, any tile colors.
 16. ~~Avoid creating open places on the board allowing opponent leaders
     to be placed touching ≥ 2 temples at the end of your turn~~ **Tried
-    (T22): removed — inconclusive (+0.045 ±0.098).** — defensive.
+    (T22 refined retest): removed — inconclusive (-0.008 ±0.044;
+    n=1000 actionDepth=2).** -1000 for an end-of-turn red tile placement
+    that leaves an empty legal leader gap between two red tiles in a
+    kingdom containing one of my leaders.
 17. ~~Prefer filling vacated spots of leaders following an internal
     conflict~~ **Tried (T23): removed — inconclusive (+0.030 ±0.098).**
     — opportunism after conflict resolution (dup of #20 in old text —
