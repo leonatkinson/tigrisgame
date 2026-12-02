@@ -44,8 +44,9 @@ Craig/MiniMax items are excluded (opted out of).
 
 1. ~~Keeping all your leaders close to each other in one kingdom seems
    most efficient~~ **Tried (T24 refined retest): removed — regression
-   (-0.078 ±0.044; n=1000 actionDepth=2).** +1000 for placing a leader
-   into a kingdom where another of my leaders already exists; old
+   at +1000 (-0.078 ±0.044; n=1000 actionDepth=2), inconclusive at
+   +500 (+0.085 ±0.098; n=200).** Reward for placing a leader into a
+   kingdom where another of my leaders already exists; old
    adjacency-based implementation was unrelated/inactive. — Nothing in the heuristics *explicitly* values leader clustering
    or "one kingdom, many of my leaders". What exists:
    - `LeaderEval` — per leader on board: `leaderScore` (having a leader down) +
