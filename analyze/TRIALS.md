@@ -32,7 +32,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T23 | Refined vacated-leader-spot fill: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict | `analyze/ai_games_T23_fillvacated.jsonl` | MMold 499/1000, MMnew 512/1000 | +0.013 ±0.044 | REMOVED — inconclusive |
 | T24 | Refined leader-kingdom placement reward: bonus for placing a leader into a kingdom where I already have another leader | `analyze/ai_games_T24_leaderkingdom.jsonl` (+1000); `analyze/ai_games_T24_leaderkingdom_500.jsonl` (+500, n=200); `analyze/ai_games_T24_leaderkingdom_500_full.jsonl` (+500, fresh n=1000) | +1000: MMold 543/1000, MMnew 465/1000; +500 n=200: MMold 92/200, MMnew 109/200; +500 n=1000: MMold 488/1000, MMnew 521/1000 | +1000: -0.078 ±0.044; +500 n=200: +0.085 ±0.098; +500 n=1000: +0.033 ±0.044 | REMOVED — regression at +1000; inconclusive at +500 |
 | T25 | Refined catastrophe-on-opponent-support reward: +500 for a root catastrophe on a red tile supporting another player's leader with >=3 supporting red tiles (equivalent to T18) | `analyze/ai_games_T18_redsupport.jsonl` (same rule as T18; no new run) | MMold 533/1000, MMnew 476/1000 (T18) | -0.057 ±0.044 (T18) | NOT RE-RUN — duplicate of T18 (regression) |
-| T26 | MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T26 | Refined river-adjacency reward: +500 for a red tile placement or any leader placement adjacent to a water space | `analyze/ai_games_T26_river_full.jsonl` | MMold 500/1000, MMnew 512/1000 | +0.012 ±0.044 | REMOVED — inconclusive |
 | T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T28 | MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T29 | MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -438,19 +438,19 @@ T18 result: wins MMold 533/1000, MMnew 476/1000; winrate diff -0.057 (approx 95%
 
 Revised verdict: NOT RE-RUN (duplicate of T18). T18's regression is treated as the answer.
 
-## T26 — MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
+## T26 — Refined river-adjacency reward (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
+What we were testing: +500 on legal root moves by me when the destination is orthogonally adjacent to a water (river) space. Qualifying moves are red-sphere PLACE_TILE moves and any POSITION_LEADER move. Flat +500 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer placing temple tiles and leaders next to river spaces
 
-Data: (none found)
+Data: `analyze/ai_games_T26_river_full.jsonl`
 
-Original log row: `diff -0.025 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row (old n=200 implementation): `diff -0.025 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 500/1000, MMnew 512/1000; winrate diff +0.012 (approx 95%CI ±0.044); avg_score MMold 5.00, MMnew 5.00
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T27 — MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069))
 
