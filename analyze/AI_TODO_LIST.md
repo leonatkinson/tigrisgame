@@ -144,9 +144,10 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     just removed in a conflict; opportunity expires after that action.
     Old implementation was unrelated/inactive.
 18. ~~Prefer placing temple tiles and leaders next to river spaces~~
-    **Tried (T26 refined retest): removed — inconclusive (+0.012 ±0.044;
-    n=1000 actionDepth=2).** +500 for a root red tile placement or any
-    leader placement adjacent to a water space. — terrain
+    **Tried (T26 refined retest): removed — inconclusive at +500
+    (+0.012 ±0.044; n=1000 actionDepth=2), regression at +1000
+    (-0.139 ±0.043; n=1000).** +500/+1000 for a root red tile
+    placement or any leader placement adjacent to a water space. — terrain
     adjacency (`Space.isWater()`).
 19. ~~Prefer keeping ≥ 1 leader off the board early game (>75% tiles
     left)~~ **Tried (T27): removed — inconclusive (-0.015 ±0.098).**

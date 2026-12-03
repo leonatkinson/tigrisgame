@@ -32,7 +32,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T23 | Refined vacated-leader-spot fill: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict | `analyze/ai_games_T23_fillvacated.jsonl` | MMold 499/1000, MMnew 512/1000 | +0.013 ±0.044 | REMOVED — inconclusive |
 | T24 | Refined leader-kingdom placement reward: bonus for placing a leader into a kingdom where I already have another leader | `analyze/ai_games_T24_leaderkingdom.jsonl` (+1000); `analyze/ai_games_T24_leaderkingdom_500.jsonl` (+500, n=200); `analyze/ai_games_T24_leaderkingdom_500_full.jsonl` (+500, fresh n=1000) | +1000: MMold 543/1000, MMnew 465/1000; +500 n=200: MMold 92/200, MMnew 109/200; +500 n=1000: MMold 488/1000, MMnew 521/1000 | +1000: -0.078 ±0.044; +500 n=200: +0.085 ±0.098; +500 n=1000: +0.033 ±0.044 | REMOVED — regression at +1000; inconclusive at +500 |
 | T25 | Refined catastrophe-on-opponent-support reward: +500 for a root catastrophe on a red tile supporting another player's leader with >=3 supporting red tiles (equivalent to T18) | `analyze/ai_games_T18_redsupport.jsonl` (same rule as T18; no new run) | MMold 533/1000, MMnew 476/1000 (T18) | -0.057 ±0.044 (T18) | NOT RE-RUN — duplicate of T18 (regression) |
-| T26 | Refined river-adjacency reward: +500 for a red tile placement or any leader placement adjacent to a water space | `analyze/ai_games_T26_river_full.jsonl` | MMold 500/1000, MMnew 512/1000 | +0.012 ±0.044 | REMOVED — inconclusive |
+| T26 | Refined river-adjacency reward: +500 for a red tile placement or any leader placement adjacent to a water space | `analyze/ai_games_T26_river_full.jsonl` (+500); `analyze/ai_games_T26_river_1000.jsonl` (+1000) | +500: MMold 500/1000, MMnew 512/1000; +1000: MMold 575/1000, MMnew 436/1000 | +500: +0.012 ±0.044; +1000: -0.139 ±0.043 | REMOVED — inconclusive at +500; regression at +1000 |
 | T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T28 | MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T29 | MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -448,9 +448,11 @@ Data: `analyze/ai_games_T26_river_full.jsonl`
 
 Original log row (old n=200 implementation): `diff -0.025 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins MMold 500/1000, MMnew 512/1000; winrate diff +0.012 (approx 95%CI ±0.044); avg_score MMold 5.00, MMnew 5.00
+Revised result (+500): wins MMold 500/1000, MMnew 512/1000; winrate diff +0.012 (approx 95%CI ±0.044); avg_score MMold 5.00, MMnew 5.00
 
-Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
++1000 rerun: identical logic with the bonus doubled to +1000, fresh 1000 games. Wins MMold 575/1000, MMnew 436/1000; winrate diff -0.139 (approx 95%CI ±0.043); avg_score MMold 4.99, MMnew 4.84.
+
+Revised verdict: REMOVE the new heuristic (inconclusive at +500; clear regression at +1000)
 
 ## T27 — MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069))
 
