@@ -150,8 +150,11 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     placement or any leader placement adjacent to a water space. — terrain
     adjacency (`Space.isWater()`).
 19. ~~Prefer keeping ≥ 1 leader off the board early game (>75% tiles
-    left)~~ **Tried (T27): removed — inconclusive (-0.015 ±0.098).**
-    — development pacing.
+    left)~~ **Tried (T27 refined retest): removed — inconclusive
+    (+0.012 ±0.044; n=1000 actionDepth=2).** -500 to place my last
+    off-board leader while the bag has >=90 tiles; no penalty with >=2
+    leaders off the board or for repositioning an on-board leader. —
+    development pacing.
 20. ~~Never trade tiles until late game (<75%)~~ **Tried (T28):
     removed — inconclusive (+0.015 ±0.098).** — swap pacing; related
     to BetterMoveGenerator:186.

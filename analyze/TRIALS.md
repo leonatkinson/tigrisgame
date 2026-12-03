@@ -33,7 +33,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T24 | Refined leader-kingdom placement reward: bonus for placing a leader into a kingdom where I already have another leader | `analyze/ai_games_T24_leaderkingdom.jsonl` (+1000); `analyze/ai_games_T24_leaderkingdom_500.jsonl` (+500, n=200); `analyze/ai_games_T24_leaderkingdom_500_full.jsonl` (+500, fresh n=1000) | +1000: MMold 543/1000, MMnew 465/1000; +500 n=200: MMold 92/200, MMnew 109/200; +500 n=1000: MMold 488/1000, MMnew 521/1000 | +1000: -0.078 ±0.044; +500 n=200: +0.085 ±0.098; +500 n=1000: +0.033 ±0.044 | REMOVED — regression at +1000; inconclusive at +500 |
 | T25 | Refined catastrophe-on-opponent-support reward: +500 for a root catastrophe on a red tile supporting another player's leader with >=3 supporting red tiles (equivalent to T18) | `analyze/ai_games_T18_redsupport.jsonl` (same rule as T18; no new run) | MMold 533/1000, MMnew 476/1000 (T18) | -0.057 ±0.044 (T18) | NOT RE-RUN — duplicate of T18 (regression) |
 | T26 | Refined river-adjacency reward: +500 for a red tile placement or any leader placement adjacent to a water space | `analyze/ai_games_T26_river_full.jsonl` (+500); `analyze/ai_games_T26_river_1000.jsonl` (+1000) | +500: MMold 500/1000, MMnew 512/1000; +1000: MMold 575/1000, MMnew 436/1000 | +500: +0.012 ±0.044; +1000: -0.139 ±0.043 | REMOVED — inconclusive at +500; regression at +1000 |
-| T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T27 | Refined reserve-leader disincentive: -500 to place my last off-board leader while bag is early (>=90) | `analyze/ai_games_T27_reserve.jsonl` | MMold 499/1000, MMnew 511/1000 | +0.012 ±0.044 | REMOVED — inconclusive |
 | T28 | MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T29 | MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T30 | MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -454,20 +454,21 @@ Revised result (+500): wins MMold 500/1000, MMnew 512/1000; winrate diff +0.012 
 
 Revised verdict: REMOVE the new heuristic (inconclusive at +500; clear regression at +1000)
 
-## T27 — MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069))
+## T27 — Refined reserve-leader disincentive (-500 soft penalty)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069))
+What we were testing: -500 on legal root POSITION_LEADER moves by me that place a leader from my hand while the bag still holds at least 90 tiles (the established post-deal early-game threshold). The penalty applies only when exactly one of my leaders is currently off the board, so the move would leave none in reserve. No penalty when two or more leaders are off the board; no penalty for repositioning a leader already on the board (the reserve is unchanged). Leader color does not matter. Flat -500 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer keeping ≥ 1 leader off the board early game (>75% tiles
     left)
+User refinement: only penalize when I have exactly one leader off the board so the placement would empty the reserve; no penalty if I still have at least two off the board; any leader color.
 
-Data: (none found)
+Data: `analyze/ai_games_T27_reserve.jsonl`
 
-Original log row: `diff -0.015 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row (old n=200 implementation): `diff -0.015 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 499/1000, MMnew 511/1000; winrate diff +0.012 (approx 95%CI ±0.044); avg_score MMold 5.15, MMnew 5.18
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T28 — MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069))
 
