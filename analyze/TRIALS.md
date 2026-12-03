@@ -36,7 +36,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T27 | Refined reserve-leader disincentive: -500 to place my last off-board leader while bag is early (>=90) | `analyze/ai_games_T27_reserve.jsonl` | MMold 499/1000, MMnew 511/1000 | +0.012 ±0.044 | REMOVED — inconclusive |
 | T28 | Refined early swap-tiles disincentive: -500 to swap-tiles moves while bag is early (>=90) | `analyze/ai_games_T28_notrade.jsonl` | MMold 506/1000, MMnew 514/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
 | T29 | Refined late-game catastrophe incentive: +1000 for a root catastrophe when the bag holds ≤25% of the post-deal starting count (≤29 tiles) | `analyze/ai_games_T29_latecats.jsonl` | MMold 501/1000, MMnew 506/1000 | +0.005 ±0.044 | REMOVED — inconclusive |
-| T30 | MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T30 | Refined monument-color precondition: -1000 for root monument build when the kingdom would have fewer than 3 primary-color tiles remaining | `analyze/ai_games_T30_monument.jsonl` | MMold 498/1000, MMnew 507/1000 | +0.009 ±0.044 | REMOVED — inconclusive |
 | T31 | MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 
 ## Trial sections
@@ -498,20 +498,21 @@ Revised result: wins MMold 501/1000, MMnew 506/1000; winrate diff +0.005 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin; earlier −0.090 penalty also did not replicate as a positive)
 
-## T30 — MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069))
+## T30 — Refined monument-color precondition (-1000 soft penalty)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069))
+What we were testing: -1000 on legal root BUILD_MONUMENT moves by me when the kingdom where the monument is built has fewer than 7 tiles of the monument's primary color (i.e., after removing the 4 monument tiles, fewer than 3 of that color would remain). The aim is to avoid building a monument when it would leave a kingdom vulnerable to external conflict in that color. Flat -1000 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Never build a monument unless you have 3 other tiles of the
     same color as the four tiles converted to a monument
+User refinement: check the kingdom's count of the monument's primary color before building; if fewer than 7 total (so <3 remain after monument), apply -1000 penalty.
 
-Data: (none found)
+Data: `analyze/ai_games_T30_monument.jsonl`
 
-Original log row: `diff +0.000 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row (old n=200 implementation, T30 intuition #22): `diff +0.000 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 498/1000, MMnew 507/1000; winrate diff +0.009 (approx 95%CI ±0.044); avg_score MMold 5.13, MMnew 5.12
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
 ## T31 — MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
 

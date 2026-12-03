@@ -163,9 +163,11 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
 21. ~~In late game (<75% left), prefer playing catastrophes~~ **Tried (T29 refined retest): removed — inconclusive (+0.005 ±0.044; n=1000 actionDepth=2).** +1000 root catastrophe when the bag has ≤29 tiles (≈25% post-deal); old T29 ran −500 over n=200 with diff −0.090 ±0.098 (regression); neither effect is demonstrated.
    HandEval scaling.
 22. ~~Never build a monument unless you have 3 other tiles of the
-    same color as the four tiles converted to a monument~~ **Tried
-    (T30): removed — inconclusive (+0.000 ±0.098).** — monument
-    precondition (3 of the 2x2-block's tiles are yours).
+    same color as the four tiles converted to a monument~~ **Tried (T30
+    refined retest): removed — inconclusive (+0.009 ±0.044; n=1000
+    actionDepth=2).** -1000 for root monument build when the kingdom
+    would have fewer than 7 tiles of the monument's primary color (so
+    <3 remain after monument). — monument precondition.
 23. ~~Prefer building monuments as quickly as possible~~ **Tried
     (T31): removed — inconclusive (+0.010 ±0.098).** — BUILD_MONUMENT
     moves get a bonus when the heuristic is enabled.
