@@ -170,6 +170,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     <3 remain after monument). — monument precondition.
 23. ~~Prefer building monuments as quickly as possible~~ **Tried (T31 refined retest): removed — inconclusive (+0.001 ±0.044; n=1000 actionDepth=2).** — BUILD_MONUMENT
     moves get a bonus when the heuristic is enabled.
+24. **Combined T23+T26+T27 (T32): removed — regression (-0.058 ±0.044; n=1000 actionDepth=2).** All three independent soft bonuses active together with their original weights: T23 +500 vacate-spot fill, T26 +500 water adjacency, T27 -500 reserve-leader disincentive. Combined effect was worse than baseline; all three reverted.
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)
 

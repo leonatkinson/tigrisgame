@@ -38,6 +38,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T29 | Refined late-game catastrophe incentive: +1000 for a root catastrophe when the bag holds ≤25% of the post-deal starting count (≤29 tiles) | `analyze/ai_games_T29_latecats.jsonl` | MMold 501/1000, MMnew 506/1000 | +0.005 ±0.044 | REMOVED — inconclusive |
 | T30 | Refined monument-color precondition: -1000 for root monument build when the kingdom would have fewer than 3 primary-color tiles remaining | `analyze/ai_games_T30_monument.jsonl` | MMold 498/1000, MMnew 507/1000 | +0.009 ±0.044 | REMOVED — inconclusive |
 | T31 | Refined monument-building incentive: +500 for root BUILD_MONUMENT moves | `analyze/ai_games_T31_monuments.jsonl` | MMold 504/1000, MMnew 505/1000 | +0.001 ±0.044 | REMOVED — inconclusive |
+| T32 | Combined T23+T26+T27 independent bonuses | `analyze/ai_games_T32_combined.jsonl` | MMold 537/1000, MMnew 479/1000 | -0.058 ±0.044 | REMOVED — regression (old wins by margin) |
 
 ## Trial sections
 
@@ -527,3 +528,21 @@ Original log row (old n=200 implementation): `diff +0.010 ±0.098 — inconclusi
 Revised result: wins MMold 504/1000, MMnew 505/1000; winrate diff +0.001 (approx 95%CI ±0.044); avg_score MMold 5.14, MMnew 5.16
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
+
+## T32 — Combined T23+T26+T27 (independent soft bonuses)
+
+What we were testing: all three prior heuristics enabled together with their original formulations and weights, each computed independently and summed:
+- T23: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict (leader or tile at that exact location; the opportunity expires after that action).
+- T26: +500 for a red tile placement or any leader placement adjacent to a water space.
+- T27: −500 for placing my last off-board leader from hand while the bag holds at least 90 tiles (exactly one leader off board).
+No legality changes and no deeper-search changes; all three were on for MMnew and off for MMold.
+
+User intuition: “Run a new Trial 32 that combines T23, T26 and T27. 1000 games. Action Depth 2. Use original weights.”
+
+Implementation note: T23 uses its original conflict-resolution tracking, not a root-search approximation; debug confirmed all three bonuses fired (T23: 347 spots / 275 hits; T26: 9872 hits; T27: 1571 hits in 10 games).
+
+Data: `analyze/ai_games_T32_combined.jsonl`
+
+Result: wins MMold 537/1000, MMnew 479/1000; winrate diff -0.058 (approx 95%CI ±0.044); avg_score MMold 5.04, MMnew 4.94
+
+Verdict: REMOVE the combined heuristic set (regression; old wins by margin)
