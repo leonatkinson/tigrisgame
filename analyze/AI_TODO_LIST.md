@@ -160,9 +160,8 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     actionDepth=2).** -500 to swap-tiles moves while the bag has >=90
     tiles. — swap pacing; related
     to BetterMoveGenerator:186.
-21. ~~In late game (<75% left), prefer playing catastrophes~~
-    **Tried (T29): removed — inconclusive (-0.090 ±0.098).** —
-    HandEval scaling.
+21. ~~In late game (<75% left), prefer playing catastrophes~~ **Tried (T29 refined retest): removed — inconclusive (+0.005 ±0.044; n=1000 actionDepth=2).** +1000 root catastrophe when the bag has ≤29 tiles (≈25% post-deal); old T29 ran −500 over n=200 with diff −0.090 ±0.098 (regression); neither effect is demonstrated.
+   HandEval scaling.
 22. ~~Never build a monument unless you have 3 other tiles of the
     same color as the four tiles converted to a monument~~ **Tried
     (T30): removed — inconclusive (+0.000 ±0.098).** — monument

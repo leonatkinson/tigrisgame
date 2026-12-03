@@ -35,7 +35,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T26 | Refined river-adjacency reward: +500 for a red tile placement or any leader placement adjacent to a water space | `analyze/ai_games_T26_river_full.jsonl` (+500); `analyze/ai_games_T26_river_1000.jsonl` (+1000) | +500: MMold 500/1000, MMnew 512/1000; +1000: MMold 575/1000, MMnew 436/1000 | +500: +0.012 ±0.044; +1000: -0.139 ±0.043 | REMOVED — inconclusive at +500; regression at +1000 |
 | T27 | Refined reserve-leader disincentive: -500 to place my last off-board leader while bag is early (>=90) | `analyze/ai_games_T27_reserve.jsonl` | MMold 499/1000, MMnew 511/1000 | +0.012 ±0.044 | REMOVED — inconclusive |
 | T28 | Refined early swap-tiles disincentive: -500 to swap-tiles moves while bag is early (>=90) | `analyze/ai_games_T28_notrade.jsonl` | MMold 506/1000, MMnew 514/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
-| T29 | MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T29 | Refined late-game catastrophe incentive: +1000 for a root catastrophe when the bag holds ≤25% of the post-deal starting count (≤29 tiles) | `analyze/ai_games_T29_latecats.jsonl` | MMold 501/1000, MMnew 506/1000 | +0.005 ±0.044 | REMOVED — inconclusive |
 | T30 | MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T31 | MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 
@@ -484,19 +484,19 @@ Revised result: wins MMold 506/1000, MMnew 514/1000; winrate diff +0.008 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T29 — MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069))
+## T29 — Refined late-game catastrophe incentive (+1000 soft bonus)
 
-What we were testing: MultiMaxAI root-loop penalty: -500 to catastrophe moves when the bag holds <75% of the total tiles (intuition #21) (MMold 113/200 (0.565, ±0.069) vs MMnew 95/200 (0.475, ±0.069))
+What we were testing: +1000 on legal root CATASTROPHE moves by me when the bag still holds at most 25% of the post-deal starting count (≤29 tiles out of the 119-tile post-deal bag, i.e. the late-game threshold). Flat +1000 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): In late game (<75% left), prefer playing catastrophes
 
-Data: (none found)
+Data: `analyze/ai_games_T29_latecats.jsonl`
 
-Original log row: `diff -0.090 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row (old T29 −500, n=200): `diff -0.090 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 501/1000, MMnew 506/1000; winrate diff +0.005 (approx 95%CI ±0.044); avg_score MMold 5.19, MMnew 5.15
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin; earlier −0.090 penalty also did not replicate as a positive)
 
 ## T30 — MultiMaxAI root-loop penalty: -500 to monument builds without 3+ tiles of the build color in hand (intuition #22) (MMold 104/200 (0.520, ±0.069) vs MMnew 104/200 (0.520, ±0.069))
 
