@@ -31,7 +31,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T22 | Refined end-of-turn red gap penalty: -1000 for a red tile placement that ends my turn and creates a legal leader gap between two red tiles in a kingdom where I have a leader | `analyze/ai_games_T22_redgap.jsonl` | MMold 508/1000, MMnew 500/1000 | -0.008 ±0.044 | REMOVED — inconclusive |
 | T23 | Refined vacated-leader-spot fill: +500 for my next action when it fills the spot of an opponent leader I just removed in a conflict | `analyze/ai_games_T23_fillvacated.jsonl` | MMold 499/1000, MMnew 512/1000 | +0.013 ±0.044 | REMOVED — inconclusive |
 | T24 | Refined leader-kingdom placement reward: bonus for placing a leader into a kingdom where I already have another leader | `analyze/ai_games_T24_leaderkingdom.jsonl` (+1000); `analyze/ai_games_T24_leaderkingdom_500.jsonl` (+500, n=200); `analyze/ai_games_T24_leaderkingdom_500_full.jsonl` (+500, fresh n=1000) | +1000: MMold 543/1000, MMnew 465/1000; +500 n=200: MMold 92/200, MMnew 109/200; +500 n=1000: MMold 488/1000, MMnew 521/1000 | +1000: -0.078 ±0.044; +500 n=200: +0.085 ±0.098; +500 n=1000: +0.033 ±0.044 | REMOVED — regression at +1000; inconclusive at +500 |
-| T25 | MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T25 | Refined catastrophe-on-opponent-support reward: +500 for a root catastrophe on a red tile supporting another player's leader with >=3 supporting red tiles (equivalent to T18) | `analyze/ai_games_T18_redsupport.jsonl` (same rule as T18; no new run) | MMold 533/1000, MMnew 476/1000 (T18) | -0.057 ±0.044 (T18) | NOT RE-RUN — duplicate of T18 (regression) |
 | T26 | MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T27 | MultiMaxAI root-loop penalty: -500 to leader placement moves when the bag holds >=75% of total tiles (MMold 106/200 (0.530, ±0.069) vs MMnew 103/200 (0.515, ±0.069)) | (none found) | n/a | n/a | (no data file) |
 | T28 | MultiMaxAI root-loop penalty: -500 to swap-tiles moves when the bag holds >=75% of total tiles (intuition #20) (MMold 102/200 (0.510, ±0.069) vs MMnew 105/200 (0.525, ±0.069)) | (none found) | n/a | n/a | (no data file) |
@@ -421,20 +421,22 @@ Revised result (+1000): wins MMold 543/1000, MMnew 465/1000; winrate diff -0.078
 
 Revised verdict: REMOVE the new heuristic (regression at +1000; inconclusive at +500 in both the 200-game and the fresh 1000-game runs; neither exceeds the CI margin in favor of keeping it)
 
-## T25 — MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069))
+## T25 — Refined catastrophe-on-opponent-support reward (equivalent to T18; not re-run)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to catastrophe moves when any leader on the board has >=3 adjacent red tiles (MMold 101/200 (0.505, ±0.069) vs MMnew 109/200 (0.545, ±0.069))
+What was requested: +500 to a root catastrophe placed on a red tile that supports another player's leader, where that leader has at least three red tiles supporting it. Trial setup was 1000 games at actionDepth 2.
+
+Why it was not run: a leader has at most 4 orthogonal neighbours, so "at least three red tiles" is the same as T18's "exactly 3 or 4". T18 already tested this rule at +500 over 1000 games at actionDepth 2, including the guard that the target red tile must not also support one of my leaders. It regressed.
 
 User intuition (exact text, AI_TODO_LIST.md): "A catastrophe cutting a kingdom to help internal/external
    conflicts"
 
-Data: (none found)
+Data: `analyze/ai_games_T18_redsupport.jsonl` (T18, same rule)
 
-Original log row: `diff +0.040 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original old-T25 log row: `diff +0.040 ±0.098 — inconclusive` | `REMOVED — inconclusive` (older, broader rule: any catastrophe when any leader had >=3 adjacent red tiles)
 
-Revised result: wins n/a; winrate diff n/a
+T18 result: wins MMold 533/1000, MMnew 476/1000; winrate diff -0.057 (approx 95%CI ±0.044); avg_score MMold 5.19, MMnew 5.12
 
-Revised verdict: (no data file)
+Revised verdict: NOT RE-RUN (duplicate of T18). T18's regression is treated as the answer.
 
 ## T26 — MultiMaxAI root-loop bonus: +500 to red tile placements or leader placements adjacent to a water space (intuition #18) (MMold 105/200 (0.525, ±0.069) vs MMnew 100/200 (0.500, ±0.069))
 

@@ -63,7 +63,12 @@ Craig/MiniMax items are excluded (opted out of).
    from `Board.getLeaderSpaces`) would be a direct implementation of this.
 
 2. ~~"A catastrophe cutting a kingdom to help internal/external
-   conflicts"~~ **Tried (T25): removed — inconclusive (+0.040 ±0.098).** —
+   conflicts"~~ **Tried (T25): removed — inconclusive (+0.040 ±0.098).**
+   Refined T25 (catastrophe on a red support tile of an opponent leader
+   with >=3 red supports) is equivalent to T18, since a leader has at
+   most 4 orthogonal neighbours; T18 already regressed at +500 over
+   1000 games (-0.057 ±0.044). Per user decision, the duplicate was not
+   re-run. —
    ExtConflictModule models external-conflict probability tables (TODO #3 above),
    but the specific "catastrophe as a kingdom-cutting tool for internal or
    external conflicts" is not a static-eval concept today: the AIs score
