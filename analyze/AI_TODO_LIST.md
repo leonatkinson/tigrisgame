@@ -168,8 +168,7 @@ Grouped by mechanism.  All off by default; each needs a trial (200 games, ~20 s)
     actionDepth=2).** -1000 for root monument build when the kingdom
     would have fewer than 7 tiles of the monument's primary color (so
     <3 remain after monument). — monument precondition.
-23. ~~Prefer building monuments as quickly as possible~~ **Tried
-    (T31): removed — inconclusive (+0.010 ±0.098).** — BUILD_MONUMENT
+23. ~~Prefer building monuments as quickly as possible~~ **Tried (T31 refined retest): removed — inconclusive (+0.001 ±0.044; n=1000 actionDepth=2).** — BUILD_MONUMENT
     moves get a bonus when the heuristic is enabled.
 
 ## Remaining un-tried "other heuristic ideas" (from earlier TODO scan)

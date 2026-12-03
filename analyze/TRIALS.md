@@ -37,7 +37,7 @@ Re-analysis of every trial's data with the **game's own ranking semantics**: per
 | T28 | Refined early swap-tiles disincentive: -500 to swap-tiles moves while bag is early (>=90) | `analyze/ai_games_T28_notrade.jsonl` | MMold 506/1000, MMnew 514/1000 | +0.008 ±0.044 | REMOVED — inconclusive |
 | T29 | Refined late-game catastrophe incentive: +1000 for a root catastrophe when the bag holds ≤25% of the post-deal starting count (≤29 tiles) | `analyze/ai_games_T29_latecats.jsonl` | MMold 501/1000, MMnew 506/1000 | +0.005 ±0.044 | REMOVED — inconclusive |
 | T30 | Refined monument-color precondition: -1000 for root monument build when the kingdom would have fewer than 3 primary-color tiles remaining | `analyze/ai_games_T30_monument.jsonl` | MMold 498/1000, MMnew 507/1000 | +0.009 ±0.044 | REMOVED — inconclusive |
-| T31 | MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069)) | (none found) | n/a | n/a | (no data file) |
+| T31 | Refined monument-building incentive: +500 for root BUILD_MONUMENT moves | `analyze/ai_games_T31_monuments.jsonl` | MMold 504/1000, MMnew 505/1000 | +0.001 ±0.044 | REMOVED — inconclusive |
 
 ## Trial sections
 
@@ -514,16 +514,16 @@ Revised result: wins MMold 498/1000, MMnew 507/1000; winrate diff +0.009 (approx
 
 Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
 
-## T31 — MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
+## T31 — Refined monument-building incentive (+500 soft bonus)
 
-What we were testing: MultiMaxAI root-loop bonus: +500 to BUILD_MONUMENT moves when the heuristic is enabled (MMold 104/200 (0.520, ±0.069) vs MMnew 106/200 (0.530, ±0.069))
+What we were testing: +500 on legal root BUILD_MONUMENT moves by me. Flat +500 once; no legality change and no deeper-search changes.
 
 User intuition (exact text, AI_TODO_LIST.md): Prefer building monuments as quickly as possible
 
-Data: (none found)
+Data: `analyze/ai_games_T31_monuments.jsonl`
 
-Original log row: `diff +0.010 ±0.098 — inconclusive` | `REMOVED — inconclusive`
+Original log row (old n=200 implementation): `diff +0.010 ±0.098 — inconclusive` | `REMOVED — inconclusive`
 
-Revised result: wins n/a; winrate diff n/a
+Revised result: wins MMold 504/1000, MMnew 505/1000; winrate diff +0.001 (approx 95%CI ±0.044); avg_score MMold 5.14, MMnew 5.16
 
-Revised verdict: (no data file)
+Revised verdict: REMOVE the new heuristic (inconclusive; |diff| < CI margin)
