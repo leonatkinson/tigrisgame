@@ -86,18 +86,8 @@ public class AIDriver
                 // odd games C-0,MM-1,C-2,MM-3
                 boolean isMM = ( g % 2 == 0 ) ? ( ii % 2 == 0 ) : ( ii % 2 == 1 );
                 model = isMM ? "MultiMaxAI" : "CraigAI";
-            } else if ( exp.equals( "MMvsMM" ) ) {
-                // Part C A/B: even games MMold-0,MMnew-1,MMold-2,MMnew-3;
-                // odd games MMnew-0,MMold-1,MMnew-2,MMold-3.
-                // Each config gets 2 seats per game, seat parity
-                // averaged out.  "MMnew" = MultiMaxAI with the trial
-                // heuristic enabled (setNewHeuristics(true)).
-                boolean newSeat = ( g % 2 == 0 ) ? ( ii % 2 == 1 )
-                                                : ( ii % 2 == 0 );
-                model = newSeat ? "MMnew" : "MMold";
             } else if ( exp.equals( "MMvM" ) ) {
-                // all-MM baseline: 4 MultiMaxAI seats (the Part C A/B
-                // mode uses MMvsMM; this is the pure speed baseline).
+                // all-MultiMaxAI game.
                 model = "MultiMaxAI";
             } else {
                 model = models[ ii ];
@@ -210,10 +200,6 @@ public class AIDriver
         ai.setSearchParams( intProp( "ai.actionDepth", 2 ),
                              intProp( "ai.trueDepth", 20 ),
                              intProp( "ai.prune", 80 ) );
-        if ( name.equals( "MMnew" ) )
-            ai.setNewHeuristics( true );  // new trial candidate
-        else if ( name.equals( "MMold" ) )
-            ai.setNewHeuristics( false ); // A/B baseline
         return ai;
     }
 

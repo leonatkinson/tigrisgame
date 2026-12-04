@@ -85,7 +85,7 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
-      evalB.leaderKingdomBonus = leaderKingdomBonus;   // T2: permanent + default-on (part of MMold)
+      evalB.leaderKingdomBonus = leaderKingdomBonus;   // T2: permanent default
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -122,10 +122,7 @@ public class MultiMaxAI
    }
    
 
-   /** Trial-flag for new A/B trial candidates; default off. */
-   boolean newHeuristics = false;
-
-   /** T2: magnitude of the kingdom-clustering bonus (MMnew). */
+   /** T2: magnitude of the kingdom-clustering bonus (default). */
    public int leaderKingdomBonus = 250;
 
    /** Binomial PMF: C(n,k) p^k (1-p)^(n-k). */
@@ -176,11 +173,6 @@ public class MultiMaxAI
       if ( sp.isBlue() )  return Rules.TOTAL_BLUE;
       if ( sp.isGreen() ) return Rules.TOTAL_GREEN;
       return 0;
-   }
-
-   public void setNewHeuristics( boolean on )
-   {
-      newHeuristics = on;   // trial flag for candidates; T1/T2/T3 permanent
    }
 
    public void setSearchParams( int aDepth, int mDepth, int prune )
@@ -662,7 +654,7 @@ private int threadCount = 1;
     }
 
     // T8: +500 for maximum legal own support on my ATTACK
-    // support move; no score change otherwise; part of MMold.
+    // support move; no score change otherwise; permanent default.
     int maxLegalAttackSupportBonus( MM_Move move, MM_Move [] moveArray,
 		 boolean wasAttackSupport, int lead )
     {
@@ -1122,7 +1114,7 @@ private int threadCount = 1;
 	}
 
 	// T3: pre-score candidate moves with the static evaluator,
-	// order best-for-the-mover-first, then trim; part of MMold.
+	// order best-for-the-mover-first, then trim; permanent default.
 	// (Pre-scoring can only change which moves survive trimming,
 	// plus tie-breaks.)
 	boolean preScoreCandidates = scoredMoves != null &&
@@ -1435,7 +1427,7 @@ private int threadCount = 1;
 	    for ( int ii=0; ii<=max; ii++ ) {
 		// T1: binomial assumed-support probabilities with
 		// dynamic p (count tiles seen; adjust p per support
-		// color); default behavior, part of MMold.
+		// color); permanent default.
 		double prob;
 		Conflict conflict = game.getConflict();
 		if ( conflict != null )
