@@ -85,7 +85,7 @@ public class MultiMaxAI
    { 
       setName( "MultiMaxAI");
       setEvalWeights();
-      evalB.leaderKingdomBonus = t2Bonus;   // T2: permanent + default-on (part of MMold)
+      evalB.leaderKingdomBonus = leaderKingdomBonus;   // T2: permanent + default-on (part of MMold)
       this.maxActionDepth = aDepth;
       this.maxTrueDepth = mDepth;
       this.maxPruneSize = prune;
@@ -126,7 +126,7 @@ public class MultiMaxAI
    boolean newHeuristics = false;
 
    /** T2: magnitude of the kingdom-clustering bonus (MMnew). */
-   public int t2Bonus = 250;
+   public int leaderKingdomBonus = 250;
 
    /** Binomial PMF: C(n,k) p^k (1-p)^(n-k). */
    static double binomialPmf( int n, int k, double p )
@@ -145,7 +145,7 @@ public class MultiMaxAI
     * given tiles seen.  Known = my hand + tiles on board; unknown =
     * opponent hidden + bag; p = remaining supportSphere / remaining
     * total unknown, clamped to [0,1]. */
-   double t1DynamicP( TigrisGame game, Sphere supportSphere )
+   double dynamicSupportProbability( TigrisGame game, Sphere supportSphere )
    {
       Sphere [] spheres = Sphere.getSpheres();
       int total = 0, known = 0, supTotal = 0, supKnown = 0;
@@ -154,7 +154,7 @@ public class MultiMaxAI
       for ( int ss=0; ss<spheres.length; ss++ )
       {
 	  Sphere sp = spheres[ss];
-	  int tot = t1InitialTotal( sp );          // initial count per color
+	  int tot = initialTileCount( sp );          // initial count per color
 	  int knownCount = me.getNumTiles( sp );   // my known hand
 	  for ( int k=0; k<kings.length; k++ )
 	      knownCount += kings[k].getNumTiles( sp ); // on board
@@ -169,7 +169,7 @@ public class MultiMaxAI
       return p;
    }
 
-   static int t1InitialTotal( Sphere sp )
+   static int initialTileCount( Sphere sp )
    {
       if ( sp.isBlack() ) return Rules.TOTAL_BLACK;
       if ( sp.isRed() )   return Rules.TOTAL_RED;
@@ -640,10 +640,10 @@ private int threadCount = 1;
 
 
 
-		int t8 = t8Bonus( moveArray[ii], moveArray, wasAttackSupport, lead );
-		if ( result.score[lead] + t8 > bestResult.score[lead] ) {
+		int attackSupportBonus = maxLegalAttackSupportBonus( moveArray[ii], moveArray, wasAttackSupport, lead );
+		if ( result.score[lead] + attackSupportBonus > bestResult.score[lead] ) {
 		   bestResult.score = result.score.clone();
-		   bestResult.score[lead] += t8;
+		   bestResult.score[lead] += attackSupportBonus;
 		   bestResult.next = result;
 		   bestResult.move = moveArray[ii].move;
 		}
@@ -663,7 +663,7 @@ private int threadCount = 1;
 
     // T8: +500 for maximum legal own support on my ATTACK
     // support move; no score change otherwise; part of MMold.
-    int t8Bonus( MM_Move move, MM_Move [] moveArray,
+    int maxLegalAttackSupportBonus( MM_Move move, MM_Move [] moveArray,
 		 boolean wasAttackSupport, int lead )
     {
 	if ( !wasAttackSupport || move == null ||
@@ -926,10 +926,10 @@ private int threadCount = 1;
 			    MM_Move r = decendTree( threadInfo );
 			    undoMove( threadInfo, moveArray[ ii ] );
 
-			    int t8 = t8Bonus( moveArray[ ii ], moveArray, wasAttackSupport, lead );
-			    if ( r.score[ lead ] + t8 > res.score[ lead ] ) {
+			    int attackSupportBonus = maxLegalAttackSupportBonus( moveArray[ ii ], moveArray, wasAttackSupport, lead );
+			    if ( r.score[ lead ] + attackSupportBonus > res.score[ lead ] ) {
 				res.score = r.score.clone();
-				res.score[ lead ] += t8;
+				res.score[ lead ] += attackSupportBonus;
 				res.move = moveArray[ ii ].move;
 				res.next = r;
 			    }
@@ -1125,9 +1125,9 @@ private int threadCount = 1;
 	// order best-for-the-mover-first, then trim; part of MMold.
 	// (Pre-scoring can only change which moves survive trimming,
 	// plus tie-breaks.)
-	boolean t3PreScore = scoredMoves != null &&
+	boolean preScoreCandidates = scoredMoves != null &&
 	    scoredMoves.length > maxPruneSize;
-	if ( t3PreScore )
+	if ( preScoreCandidates )
 	{
 	    int lead = game.getMoveDynasty();
 	    int numPlayers = game.getNumPlayers();
@@ -1440,7 +1440,7 @@ private int threadCount = 1;
 		Conflict conflict = game.getConflict();
 		if ( conflict != null )
 		{
-		    double p = t1DynamicP( game, conflict.getSupportSphere() );
+		    double p = dynamicSupportProbability( game, conflict.getSupportSphere() );
 		    prob = binomialPmf( max, ii, p );
 		}
 		else
