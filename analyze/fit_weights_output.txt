@@ -1,9 +1,0 @@
-samples: 8211
-term            coef
-evA              0.0
-evB             -0.0
-evC              0.0
-evD              0.0
-intercept       18.2
-R^2 = 0.021
-wrote analyze/proposed_weights.json

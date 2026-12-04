@@ -535,4 +535,8 @@ family was created specifically to supersede it.
   * When attacking, the opponent uses all legal supporting tiles
     available, even when not needed to win, which can help renew its
     hand.
+  * Many other playing strategies were tested extensively.  The
+    evidence and trial notes were saved in the `analyze/` folder,
+    which has now been removed; they remain available in the
+    repository history.
 
