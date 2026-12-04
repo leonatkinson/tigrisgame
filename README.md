@@ -67,10 +67,10 @@ command list, `help <command>` for details on a single command, and
 | `-Dtigris.players=N`                         | (GUI, new games only) number of seats, 2–4 (default 4). Seat 0 is shown as **You**; the other seats are AI opponents named **Computer 1**, **Computer 2**, … |
 | `-Dtigris.delay=S`                           | (GUI) seconds to pause after each opponent move so you can see the change to the board (default 3; fractions allowed, `0` turns pacing off)                  |
 | `-Dtigris.ai=MiniMaxAI\|MultiMaxAI\|CraigAI` | choose the AI opponent class (default: `MiniMaxAI` for 2 players, `MultiMaxAI` for 3–4 players)                                                              |
-| `-Dtigris.ai.actionDepth=N`                  | how many full actions deep the AI searches (default 2 for MiniMaxAI, 1 for MultiMaxAI)                                                                       |
-| `-Dtigris.ai.trueDepth=N`                    | how many total moves (plies) deep the AI searches (default 20 for MiniMaxAI, 10 for MultiMaxAI)                                                              |
+| `-Dtigris.ai.actionDepth=N`                  | how many full actions deep the AI searches (default 2 for both MiniMaxAI and MultiMaxAI)                                                                       |
+| `-Dtigris.ai.trueDepth=N`                    | how many total moves (plies) deep the AI searches (default 20 for both MiniMaxAI and MultiMaxAI)                                                              |
 | `-Dtigris.ai.prune=N`                        | branch factor: candidate moves kept per node (default 80; 1000 ≈ unlimited) — for MultiMaxAI, values above ~150 are a no-op                                                                                  |
-| `-Dtigris.ai.keepProb=X`                     | prune assumed opponent support hands below probability X (default 0.01; mostly meaningful for MultiMaxAI)                                                    |
+| `-Dtigris.ai.keepProb=X`                     | prune assumed opponent support hands below probability X (default 0.001; mostly meaningful for MultiMaxAI)                                                    |
 | `-Dtigris.ai.thinkMillis=N`                  | (**CraigAI only**) wall-clock think time per move (default 30000)                                                                                            |
 | `-Dtigris.ai.threads=N`                      | (**MultiMaxAI and CraigAI**) worker threads for root-level parallel search: each root move/decision is evaluated on its own cloned game state (default `Runtime.getRuntime().availableProcessors()`, floored at 1; MiniMaxAI accepts it too but gains little at equal depth because alpha-beta prunes the root serially) |
 
@@ -333,7 +333,7 @@ axes (`maxActionDepth`, the number of full actions, plus
 *Hidden information:* When a conflict reaches a support decision under
 a shrouded hand, it branches over "assumed" hands (0 … n matching
 tiles the player could reveal), assigns each a probability, prunes
-assumptions below `keepProb` (1%), and lets the minimax treat them
+assumptions below `keepProb` (0.1%), and lets the minimax treat them
 like normal opponent moves.
 
 *Evaluation:* Composite — `VPEval + LeaderEval + MonumentEval +
@@ -415,10 +415,10 @@ and is bounded by `-Dtigris.ai.thinkMillis` and
 The AI behavior is controlled by the following command‑line switches (see the **Command‑line switches** table). Adjusting them will make the opponents stronger or faster.
 
 - **`-Dtigris.ai.actionDepth=N`** – number of full actions the AI looks ahead.
-  Default: 2 (MiniMaxAI), 1 (MultiMaxAI).  Raise to 3–4 for deeper planning.
+  Default: 2 for both MiniMaxAI and MultiMaxAI.  Raise to 3–4 for deeper planning.
 
 - **`-Dtigris.ai.trueDepth=N`** – total plies (half‑moves) searched.
-  Default: 20 (MiniMaxAI), 10 (MultiMaxAI).  Larger values increase depth exponentially.
+  Default: 20 for both MiniMaxAI and MultiMaxAI.  Larger values increase depth exponentially.
 
 - **`-Dtigris.ai.prune=N`** – maximum candidate moves kept at each node.
   Default: 80 (MiniMaxAI/MultiMaxAI).  Set to 200–500 or 1000 for “unlimited” to explore more possibilities.
@@ -436,7 +436,7 @@ The AI behavior is controlled by the following command‑line switches (see the 
   speed benefit.  Depth 4 is not practical for `MultiMaxAI` at any prune.
 
 - **`-Dtigris.ai.keepProb=X`** – for MultiMaxAI, probability threshold below which assumed opponent support hands are pruned.
-  Default: 0.01.  Lower it to 0.001 or 0.0001 to let the AI consider rarer hands.
+  Default: 0.001.  Lower it to 0.0001 to let the AI consider even rarer hands.
 
 - **`-Dtigris.ai.thinkMillis=N`** – only for CraigAI, wall‑clock time the AI spends per move.
   Default: 30000 ms.  Reduce to speed up play or increase for a tougher CraigAI.
@@ -450,7 +450,7 @@ java -Dtigris.ai.actionDepth=3 -Dtigris.ai.trueDepth=25 -Dtigris.ai.prune=300 -j
 **Example – a stronger MultiMaxAI**
 
 ```bash
-java -Dtigris.ai.actionDepth=2 -Dtigris.ai.trueDepth=15 -Dtigris.ai.prune=200 -Dtigris.ai.keepProb=0.001 -jar dist/lib/tigrisgame.jar
+java -Dtigris.ai.actionDepth=3 -Dtigris.ai.trueDepth=25 -Dtigris.ai.prune=200 -Dtigris.ai.keepProb=0.0001 -jar dist/lib/tigrisgame.jar
 ```
 
 Remember that higher values mean longer thinking times per move.  Balance the parameters to keep gameplay enjoyable while giving the AI a competitive edge.
@@ -535,6 +535,8 @@ family was created specifically to supersede it.
   * When attacking, the opponent uses all legal supporting tiles
     available, even when not needed to win, which can help renew its
     hand.
+  * Default opponents now use deeper search settings, making them
+    stronger but potentially slower to move.
   * Many other playing strategies were tested extensively.  The
     evidence and trial notes were saved in the `analyze/` folder,
     which has now been removed; they remain available in the

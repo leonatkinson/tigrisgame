@@ -205,15 +205,15 @@ public class AIDriver
             ai.setGameServer( server );
             return ai;
         }
-        MultiMaxAI ai = new MultiMaxAI();    // (1, 10, 80) GUI defaults
+        MultiMaxAI ai = new MultiMaxAI();    // (2, 20, 80) GUI defaults
         ai.setGameServer( server );
-        ai.setSearchParams( intProp( "ai.actionDepth", 1 ),
-                             intProp( "ai.trueDepth", 10 ),
+        ai.setSearchParams( intProp( "ai.actionDepth", 2 ),
+                             intProp( "ai.trueDepth", 20 ),
                              intProp( "ai.prune", 80 ) );
         if ( name.equals( "MMnew" ) )
-            ai.setNewHeuristics( true );  // new trial candidate (T15/T19/T21 are default)
+            ai.setNewHeuristics( true );  // new trial candidate
         else if ( name.equals( "MMold" ) )
-            ai.setNewHeuristics( false );  // A/B: updated old (T15/T19/T21 default behavior)
+            ai.setNewHeuristics( false ); // A/B baseline
         return ai;
     }
 

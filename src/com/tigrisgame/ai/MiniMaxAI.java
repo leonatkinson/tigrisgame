@@ -59,7 +59,7 @@ public class MiniMaxAI
    int maxTrueDepth = 20;  // pretty big.
    int maxPruneSize = 80;  // (was 1000 for unlimited.)
    public boolean useAlphaBeta = true;
-   double keepProb = 0.01;
+   double keepProb = 0.001;
    VPEval       evalA = new VPEval();
    LeaderEval   evalB = new LeaderEval();
    MonumentEval evalC = new MonumentEval();

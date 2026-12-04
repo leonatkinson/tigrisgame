@@ -550,13 +550,13 @@ public class GUIGameClient extends DefaultGameObserver
 	}
 
 	if ( aiName.equalsIgnoreCase( "MultiMaxAI" ) ) {
-	    // MultiMaxAI() defaults are (1, 10, 80).
+	    // MultiMaxAI() defaults are (2, 20, 80).
 	    com.tigrisgame.ai.MultiMaxAI ai =
 		( actionDepth < 0 && trueDepth < 0 && pruneSize < 0 ) ?
 		new com.tigrisgame.ai.MultiMaxAI() :
 		new com.tigrisgame.ai.MultiMaxAI
-		    ( (actionDepth < 0) ? 1 : actionDepth,
-		      (trueDepth < 0) ? 10 : trueDepth,
+		    ( (actionDepth < 0) ? 2 : actionDepth,
+		      (trueDepth < 0) ? 20 : trueDepth,
 		      (pruneSize < 0) ? 80 : pruneSize );
 	    ai.setGameServer( gameServer );
 	    if ( keepProb >= 0 )

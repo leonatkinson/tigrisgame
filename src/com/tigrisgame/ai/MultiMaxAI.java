@@ -63,7 +63,7 @@ public class MultiMaxAI
    int maxActionDepth;  // the limiting factor.
    int maxTrueDepth;    // pretty big.
    int maxPruneSize;    // (was 1000 for unlimited.)
-   double keepProb = 0.01;
+   double keepProb = 0.001;
    VPEval       evalA = new VPEval();
    LeaderEval   evalB = new LeaderEval();
    MonumentEval evalC = new MonumentEval();
@@ -78,7 +78,7 @@ public class MultiMaxAI
    
    public MultiMaxAI()
    {
-      this( 1, 10, 80 ); 
+      this( 2, 20, 80 );
    }
   
    public MultiMaxAI( int aDepth, int mDepth, int prune )
