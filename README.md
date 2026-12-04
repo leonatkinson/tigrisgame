@@ -522,7 +522,7 @@ family was created specifically to supersede it.
   * Document that MultiMaxAI's prune cap is its only search bound
     (values above ~150 are a no-op since the generator naturally emits
     fewer candidates) and that depth 4 is impractical for MultiMaxAI.
-* **1.3 - Opponent AI Improvement (in progress)**
+* **1.3 - Opponent AI Improvement**
   * The opponent makes smarter guesses about hidden tiles when
     judging conflicts, based on which tiles have already been seen.
   * The opponent values positions where its leaders are grouped
