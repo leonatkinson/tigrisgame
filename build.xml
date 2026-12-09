@@ -8,7 +8,8 @@
  http://www.opensource.org/licenses/afl-3.0.php
 -->
 
-<project name="tigrisgame" default="compile" basedir=".">
+<project name="tigrisgame" default="compile" basedir="."
+         xmlns:jacoco="antlib:org.jacoco.ant">
    <!-- set global properties for this build -->
 
    <!-- the top level directory of the project's view.
@@ -45,6 +46,9 @@
    <!-- the directory where the distribution is copied into after
    built up in dist, appropriately labeled by release stamp -->
    <property name="release" value="${proj_root}/releases"/>
+
+   <!-- coverage output (JaCoCo execution data and reports) -->
+   <property name="coverage" value="${proj_home}/coverage"/>
 
    <!-- the CVS modules of the system.  
    basically all the directories in cvsroot that need to be checked-out -->
@@ -244,6 +248,61 @@
             </fileset>
          </batchtest>
       </junit>
+   </target>
+
+   <target name="coverage" depends="compile_test"
+	   description="runs the unit tests under JaCoCo and writes HTML/XML/CSV coverage reports to ${coverage}">
+      <!-- jacocoant.jar contains the Ant tasks, the shaded ASM it
+           needs, and the runtime agent. -->
+      <taskdef resource="org/jacoco/ant/antlib.xml"
+	       uri="antlib:org.jacoco.ant">
+         <classpath>
+            <fileset dir="${junit_home}">
+               <include name="jacocoant.jar"/>
+            </fileset>
+         </classpath>
+      </taskdef>
+
+      <mkdir dir="${coverage}"/>
+
+      <jacoco:coverage destfile="${coverage}/jacoco.exec">
+         <junit printsummary="true" haltonerror="true"
+                haltonfailure="true" fork="yes" maxmemory="64M"
+                timeout="15000">
+            <formatter type="plain" usefile="false" />
+            <classpath>
+               <path refid="project.class.path"/>
+               <pathelement path="${class}"/>
+               <path refid="junit.class.path"/>
+            </classpath>
+            <batchtest>
+               <fileset dir="${test}">
+                  <include name="**/*Test.java"/>
+               </fileset>
+            </batchtest>
+         </junit>
+      </jacoco:coverage>
+
+      <jacoco:report>
+         <executiondata>
+            <file file="${coverage}/jacoco.exec"/>
+         </executiondata>
+         <structure name="tigrisgame">
+            <classfiles>
+               <fileset dir="${class}">
+                  <include name="**/*.class"/>
+                  <!-- test classes share the class output directory -->
+                  <exclude name="**/*Test*.class"/>
+               </fileset>
+            </classfiles>
+            <sourcefiles encoding="US-ASCII">
+               <fileset dir="${src}"/>
+            </sourcefiles>
+         </structure>
+         <html destdir="${coverage}/html"/>
+         <xml destfile="${coverage}/jacoco.xml"/>
+         <csv destfile="${coverage}/jacoco.csv"/>
+      </jacoco:report>
    </target>
 
    <!-- the point of this task is just to make sure you

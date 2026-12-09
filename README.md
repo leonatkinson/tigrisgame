@@ -316,6 +316,16 @@ every `*Test.java` found under `test/` (it uses a batch test, so new
 test classes are picked up automatically). Results are printed to the
 console, and the build fails if any test fails or errors.
 
+Code coverage is collected with JaCoCo:
+
+```
+ant coverage
+```
+
+This runs the same test suite with the JaCoCo agent and writes the
+execution data and reports to `coverage/`: HTML at
+`coverage/html/index.html`, plus `jacoco.xml` and `jacoco.csv`.
+
 JUnit is not bundled with the project. The build looks for `junit.jar`
 (and any companion jars, such as hamcrest) in `lib/` by default, or in
 `$JUNIT_HOME` when that environment variable is set. JUnit 4.13.2 with
@@ -327,6 +337,15 @@ curl -L -o lib/junit.jar \
   https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar
 curl -L -o lib/hamcrest-core.jar \
   https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+```
+
+Coverage also needs `jacocoant.jar` in the same directory (or
+`$JUNIT_HOME`). It is inside the JaCoCo distribution:
+
+```
+curl -L -o /tmp/jacoco.zip \
+  https://repo1.maven.org/maven2/org/jacoco/jacoco/0.8.16/jacoco-0.8.16.zip
+unzip -p /tmp/jacoco.zip lib/jacocoant.jar > lib/jacocoant.jar
 ```
 
 Jars are gitignored, so a fresh checkout needs them downloaded again
@@ -583,4 +602,7 @@ family was created specifically to supersede it.
     under `test/`, are discovered automatically, and use JUnit from
     `lib/` (or `$JUNIT_HOME`).  Includes an example
     `ArrayUtilsTest` and a Testing section in the README.
+  * Added code coverage with JaCoCo: `ant coverage` runs the test
+    suite with the JaCoCo agent and writes HTML, XML and CSV reports
+    to `coverage/`.
 

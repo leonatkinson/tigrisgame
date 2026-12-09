@@ -2,6 +2,7 @@
 /class/
 /dist/
 /run/
+/coverage/
 
 # Ant dependency-tracking cache
 .antcache
