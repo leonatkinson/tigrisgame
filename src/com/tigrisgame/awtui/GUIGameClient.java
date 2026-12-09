@@ -498,14 +498,16 @@ public class GUIGameClient extends DefaultGameObserver
 	    server.assignPlayer( ai, dynasty );
 	}
 	
-	
-	frame.validate();
-	frame.setSize( UIScale.scale( 800 ), UIScale.scale( 600 ) );
-	GUIUtils.centerWindowOnScreen( frame );
 	frame.addWindowListener( new WindowAdapter()
 	    { public void windowClosing( WindowEvent e ) 
 		{ System.exit(1);}
 	    });
+	// size the window to the components' preferred sizes, then trim
+	// any leftover slack so the board opens with no extra space
+	// around the map.
+	frame.pack();
+	client._gamePanel.tightenFrameToBoard( frame );
+	GUIUtils.centerWindowOnScreen( frame );
 	frame.setVisible( true );
 
 	server.startGame();

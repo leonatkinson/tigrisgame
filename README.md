@@ -611,4 +611,8 @@ family was created specifically to supersede it.
   * Added code coverage with JaCoCo: `ant coverage` runs the test
     suite with the JaCoCo agent and writes HTML, XML and CSV reports
     to `coverage/`.
+  * Board tiles now keep a fixed 1:1 aspect ratio when the window is
+    resized (the map is centered in any extra space), and the window
+    opens sized to the map with no extra margin around it.  The
+    default starting size is a bit larger for readability.
 

@@ -97,6 +97,10 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 
     public static int verbosity = 0;
 
+    // tile size used by the side panels (hand, conflict, selection).
+    // set before the first layout so preferred sizes are stable.
+    private int layoutTileSize = UIScale.scale( 25 );
+
     public GamePanel()
     { 
 	setLayout( new IterativeLayout() );
@@ -180,6 +184,12 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
   	//centerPanel.add( playerScreen, "South" );
   	//centerPanel.add( selectionPanel, "East" );
 
+	// give the side widgets their final tile size up front, so the
+	// layout's preferred size matches what layoutContainer will use.
+	playerScreen.setTileSize( layoutTileSize, layoutTileSize );
+	conflictPanel.setTileSize( layoutTileSize, layoutTileSize );
+	actionSelectionPanel.setTileSize( layoutTileSize, layoutTileSize );
+
 	add( centerPanel, "Center");
 	add( rightPanel, "East");
 	add( bottomPanel, "South");
@@ -247,6 +257,45 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     // **********************
     // GUI Layout and Updates
     // **********************
+
+    /** size the frame so the board panel fits the map with no extra
+     *  space around the tiles.  call after pack()/validate().
+     */
+    public void tightenFrameToBoard( Frame frame )
+    {
+	frame.validate();
+	int bw = boardPanel.getWidth();
+	int bh = boardPanel.getHeight();
+	if ( bw <= 0 || bh <= 0 )
+	    return;
+
+	int rows = ( boardPanel.board != null ) ? boardPanel.ROWS : 11;
+	int cols = ( boardPanel.board != null ) ? boardPanel.COLS : 16;
+
+	int padWidth = 0;
+	int padHeight = 0;
+	if ( boardPanel.drawGrid ) {
+	    FontMetrics font = boardPanel.getFontMetrics( boardPanel.getFont() );
+	    padWidth = font.stringWidth("00");
+	    padHeight = font.getHeight();
+	}
+
+	int cell = BoardPanel.getSquareCellSize( bw, bh, rows, cols,
+						 padWidth, padHeight );
+	int mapW = cell * cols + 2*padWidth;
+	int mapH = cell * rows + 2*padHeight;
+	int slackW = bw - mapW;
+	int slackH = bh - mapH;
+	if ( slackW == 0 && slackH == 0 )
+	    return;
+
+	// remove the board panel's slack by resizing the frame.  this
+	// only changes the center (board) area; side/bottom panels keep
+	// their laid-out sizes.
+	Dimension sz = frame.getSize();
+	frame.setSize( sz.width - slackW, sz.height - slackH );
+	frame.validate();
+    }
 
     // public method for setting the game.
     public void setGameView( TigrisGame g )
@@ -891,10 +940,8 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     // this layout manager MUST be for the container that contains the boardPanel
     class IterativeLayout extends BorderLayout
     {
-	int ITERATIONS = 3;
+		int ITERATIONS = 3;
 	//LayoutManager layout;
-
-	int tileSize = UIScale.scale( 25 );
 
 	public IterativeLayout()
 	{
@@ -906,10 +953,10 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	    for ( int ii=0; ii< ITERATIONS; ii ++ ) {
 		// layout and then set the tile sizes.
 		super.layoutContainer( parent );
-		playerScreen.setTileSize( tileSize, tileSize );
-		conflictPanel.setTileSize( tileSize, tileSize );
+		playerScreen.setTileSize( layoutTileSize, layoutTileSize );
+		conflictPanel.setTileSize( layoutTileSize, layoutTileSize );
 		//playerLabel.setTileSize( 25, 25 ); 
-		actionSelectionPanel.setTileSize( tileSize, tileSize );
+		actionSelectionPanel.setTileSize( layoutTileSize, layoutTileSize );
 
 // 		playerScreen.setTileSize( boardPanel.colWidth, boardPanel.rowHeight );
 // 		conflictPanel.setTileSize( boardPanel.colWidth, boardPanel.rowHeight );

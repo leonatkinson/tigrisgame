@@ -289,6 +289,40 @@ public class BoardPanel extends Panel
 	repaint();
     }
 
+    // returns the largest square cell size that fits the given area
+    // after leaving room for the grid labels.  never smaller than 1.
+    static int getSquareCellSize( int width, int height,
+				 int rows, int cols,
+				 int padWidth, int padHeight )
+    {
+	int cellSize = Math.min( (width - 2*padWidth) / cols,
+				 (height - 2*padHeight) / rows );
+	return Math.max( cellSize, 1 );
+    }
+
+    // the size the board would like to be drawn at: square cells at a
+    // comfortable size, plus room for the grid labels.  Used to size
+    // the window snugly around the map.
+    public Dimension getPreferredSize()
+    {
+	int rows = ( board != null ) ? ROWS : 11;
+	int cols = ( board != null ) ? COLS : 16;
+
+	int padWidth = 0;
+	int padHeight = 0;
+	if ( drawGrid ) {
+	    FontMetrics font = getFontMetrics( getFont() );
+	    padWidth = font.stringWidth( "00" );
+	    padHeight = font.getHeight();
+	}
+
+	// default cell size; larger than the old 30 to give the map a
+	// comfortable starting size (about 300px taller at scale 2.0).
+	int cell = UIScale.scale( 44 );
+	return new Dimension( cell * cols + 2*padWidth,
+			      cell * rows + 2*padHeight );
+    }
+
     public void updateBufferSize( int width, int height )
     {
 	// handle the uninitialized board case
@@ -325,7 +359,7 @@ public class BoardPanel extends Panel
 		
 		if ( drawGrid )
 		    {
-			FontMetrics font = getGraphics().getFontMetrics();
+			FontMetrics font = getFontMetrics( getFont() );
 
 			padWidth = font.stringWidth("00");
 			padHeight = font.getHeight();
@@ -338,8 +372,12 @@ public class BoardPanel extends Panel
 		
 		// division upcoming.. ensure that the integer is at least 1.
 		// 2 times pad for columns on both sides.
-		colWidth  = Math.max( (bufferDim.width - 2*padWidth) / COLS, 1 );
-		rowHeight = Math.max( (bufferDim.height - 2*padHeight) / ROWS, 1 );
+		// keep the board spaces square: use the smaller of the
+		// width- and height-derived cell sizes.  The rest of the
+		// UI may stretch, but a tile must always be 1:1.
+		colWidth = rowHeight = getSquareCellSize(
+		    bufferDim.width, bufferDim.height, ROWS, COLS,
+		    padWidth, padHeight );
 		
 		// center it in the remaining space
 		boardOrigin = new Dimension( ( bufferDim.width - colWidth * COLS) / 2,
