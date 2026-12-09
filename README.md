@@ -302,6 +302,36 @@ src/com/tigrisgame/
 dist/lib/tigrisgame.jar   runnable jar (built by `ant jar`)
 ```
 
+## Testing
+
+Unit tests live under `test/`, mirroring the package structure of
+`src/`, and run with JUnit through Ant:
+
+```
+ant test
+```
+
+The `test` target compiles the production and test sources, then runs
+every `*Test.java` found under `test/` (it uses a batch test, so new
+test classes are picked up automatically). Results are printed to the
+console, and the build fails if any test fails or errors.
+
+JUnit is not bundled with the project. The build looks for `junit.jar`
+(and any companion jars, such as hamcrest) in `lib/` by default, or in
+`$JUNIT_HOME` when that environment variable is set. JUnit 4.13.2 with
+hamcrest-core 1.3 works; to fetch them into `lib/`:
+
+```
+mkdir -p lib
+curl -L -o lib/junit.jar \
+  https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar
+curl -L -o lib/hamcrest-core.jar \
+  https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+```
+
+Jars are gitignored, so a fresh checkout needs them downloaded again
+(or `JUNIT_HOME` pointed at an existing JUnit installation).
+
 ## Troubleshooting
 
 * **Everything looks tiny on a 4K screen** — run with an explicit
@@ -549,4 +579,8 @@ family was created specifically to supersede it.
     order, and the game-over summary ranks and marks winners using
     the full four-sphere comparison rather than only the lowest
     sphere.
+  * Added a JUnit test suite and an `ant test` target: tests live
+    under `test/`, are discovered automatically, and use JUnit from
+    `lib/` (or `$JUNIT_HOME`).  Includes an example
+    `ArrayUtilsTest` and a Testing section in the README.
 

@@ -53,6 +53,20 @@
    <!-- read in the environment variables into env.VARIABLE_NAME -->
    <property environment="env"/>
 
+   <!-- where to find junit.jar (and any companions such as
+        hamcrest).  $JUNIT_HOME wins when set; otherwise jars placed in
+        the project's lib directory are used. -->
+   <condition property="junit_home" value="${env.JUNIT_HOME}"
+	      else="${proj_home}/lib">
+      <isset property="env.JUNIT_HOME"/>
+   </condition>
+
+   <path id="junit.class.path">
+      <fileset dir="${junit_home}">
+         <include name="*.jar"/>
+      </fileset>
+   </path>
+
    <!-- the classpath for compiling below 
    all elements copied exactly from setup.solaris.csh 
    version 1.3 in the bin dir -->   
@@ -134,8 +148,8 @@
 
    <target name="compile_test" depends="init,compile" description="compiles ${test} and puts it into ${class}">
       <!-- check for junit.jar support to make the test program -->
-      <available property="hasJUnit" file="${env.JUNIT_HOME}/junit.jar"/>
-      <fail message="test code requires junit.jar, try checking JUNIT_HOME" unless="hasJUnit"/>
+      <available property="hasJUnit" file="${junit_home}/junit.jar"/>
+      <fail message="test code requires junit.jar, put it in ${junit_home} or set JUNIT_HOME" unless="hasJUnit"/>
       <javac srcdir="${test}" 
              destdir="${class}"
 	     verbose="false"
@@ -143,7 +157,7 @@
 	     debug="true">
 	 <classpath>
 	    <path refid="project.class.path"/>
-            <pathelement path="${env.JUNIT_HOME}/junit.jar"/>
+            <path refid="junit.class.path"/>
 	 </classpath>   
       </javac>
    </target>
@@ -222,17 +236,13 @@
          <classpath>
 	    <path refid="project.class.path"/>
 	    <pathelement path="${class}"/>
-            <pathelement path="${env.JUNIT_HOME}/junit.jar"/>
+            <path refid="junit.class.path"/>
 	 </classpath>   
-         <test name="com.tigrisgame.rules.SpaceTest" />
-         <test name="com.tigrisgame.rules.MonumentTest" />
-         <test name="com.tigrisgame.rules.GameTest" />
-         <test name="com.tigrisgame.rules.BoardTest" />
-         <test name="com.tigrisgame.util.ArrayUtilsTest" />
-         <test name="com.tigrisgame.textgui.TextGameClientTest" />
-         <test name="com.tigrisgame.ai.GenTest" />
-         <test name="com.tigrisgame.ai.EvalTest" />
-         <test name="com.tigrisgame.ai.MiniMaxTest" />
+         <batchtest>
+            <fileset dir="${test}">
+               <include name="**/*Test.java"/>
+            </fileset>
+         </batchtest>
       </junit>
    </target>
 
