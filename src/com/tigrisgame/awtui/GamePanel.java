@@ -513,7 +513,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	    case TigrisGame.GAME_OVER:
 		selectionCards.show( selectionPanel, "action" );
 		actionSelectionPanel.setSelectedObject( null );
-		actionSelectionPanel.setBottomText( getGameOverText( _game ));
+		actionSelectionPanel.setInfoText( getGameOverText( _game ));
 		break;
 	    default:
 		System.out.println("Unknown Game state in " +

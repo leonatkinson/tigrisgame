@@ -92,6 +92,18 @@ public class SelectionPanel extends Panel
 	logToBottom( "\u2192", msg );
     }
 
+    /** show a persistent info message (not removed like a turn prompt). */
+    public void setInfoText( String msg )
+    {
+	if ( msg == null || msg.equals( _lastInstruction ) )
+	    return;
+	removeLoggedPrompt();
+	_lastInstruction = msg;
+	String block = formatBlock( "\u2022", msg );
+	_bottomText.append( block );
+	_bottomText.setCaretPosition( _bottomText.getText().length() );
+    }
+
     /** always log a message (game moves etc.) to the bottom of the
      * log.
      */

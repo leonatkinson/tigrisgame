@@ -343,6 +343,9 @@ public class GUIGameClient extends DefaultGameObserver
 	super.gameEnd( order );
 
 	_gamePanel.setMovesEnabled( false );
+	// refresh so the final state/score summary is shown even if the
+	// last move update didn't render the game-over screen.
+	_gamePanel.setGameView( getGame() );
 // 	chatMsg( "The game has ended, finish order " + ArrayUtils.prettyPrint( order ));
     }
 
