@@ -31,6 +31,9 @@ public class SelectionPanel extends Panel
     private String _lastInstruction = "";
     // only log selection prompts when it is the player's turn to act.
     private boolean _logPrompts = false;
+    // the prompt currently at the end of the log (so it can be
+    // removed once the player acts or the turn ends).
+    private String _loggedPromptText = null;
     private TigrisIcon _selectedIcon = new TigrisIcon();
     private Object _selectedObject;
     private int _tileWidth, _tileHeight;
@@ -101,16 +104,47 @@ public class SelectionPanel extends Panel
 
     private void logToBottom( String prefix, String msg )
     {
+	// prompts should not linger: remove any previous prompt when a
+	// new prompt replaces it or when a non-prompt entry is logged.
+	removeLoggedPrompt();
+
+	String block = formatBlock( prefix, msg );
+	_bottomText.append( block );
+	if ( "\u2192".equals( prefix ) )
+	    _loggedPromptText = block;
+	// keep the newest (bottom) entries visible.
+	_bottomText.setCaretPosition( _bottomText.getText().length() );
+    }
+
+    private String formatBlock( String prefix, String msg )
+    {
+	StringBuffer buf = new StringBuffer();
 	String[] lines = msg.split( "\n", -1 );
 	for ( int i = 0; i < lines.length; i++ ) {
 	    if ( i == 0 )
-		_bottomText.append( prefix + " " + lines[i] );
+		buf.append( prefix + " " + lines[i] );
 	    else
-		_bottomText.append( "  " + lines[i] );
-	    _bottomText.append( "\n" );
+		buf.append( "  " + lines[i] );
+	    buf.append( "\n" );
 	}
-	// keep the newest (bottom) entries visible.
-	_bottomText.setCaretPosition( _bottomText.getText().length() );
+	return buf.toString();
+    }
+
+    /** remove the last logged prompt, if any (used once the player
+     *  acts or the turn ends so prompts don't linger in the log).
+     */
+    public void removeLoggedPrompt()
+    {
+	if ( _loggedPromptText == null )
+	    return;
+	String text = _bottomText.getText();
+	if ( text.endsWith( _loggedPromptText ) ) {
+	    String newText = text.substring
+		( 0, text.length() - _loggedPromptText.length() );
+	    _bottomText.setText( newText );
+	    _bottomText.setCaretPosition( newText.length() );
+	}
+	_loggedPromptText = null;
     }
 
     /** start a fresh log (called at the start of each game). */
@@ -118,6 +152,7 @@ public class SelectionPanel extends Panel
     {
 	_lastInstruction = "";
 	_logPrompts = false;
+	_loggedPromptText = null;
 	_bottomText.setText( "" );
 	_bottomText.setCaretPosition( 0 );
     }
@@ -128,7 +163,10 @@ public class SelectionPanel extends Panel
     public void setPromptsEnabled( boolean enabled )
     {
 	_logPrompts = enabled;
-	if ( enabled ) {
+	if ( ! enabled ) {
+	    // turn ended/disabled: drop the prompt so the log stays clean.
+	    removeLoggedPrompt();
+	} else {
 	    // allow the next prompt to be logged even if the text is
 	    // unchanged (it was suppressed while moves were disabled).
 	    _lastInstruction = "";
