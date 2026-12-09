@@ -299,6 +299,12 @@ src/com/tigrisgame/
     rules/                game server, board, moves, conflict resolution
     ai/                   computer opponents (MiniMaxAI, MultiMaxAI, ...)
     util/                 helpers (saves, resource loading, sorting)
+test/com/tigrisgame/
+    util/                 JUnit tests, mirroring the src packages
+                          (run with `ant test`)
+lib/                      local dependency jars (JUnit, JaCoCo;
+                          gitignored, see Testing)
+coverage/                 JaCoCo reports (built by `ant coverage`)
 dist/lib/tigrisgame.jar   runnable jar (built by `ant jar`)
 ```
 
