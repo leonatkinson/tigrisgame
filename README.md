@@ -541,4 +541,12 @@ family was created specifically to supersede it.
     evidence and trial notes were saved in the `analyze/` folder,
     which has now been removed; they remain available in the
     repository history.
+* **1.4 (in progress)**
+  * Fixed final scoring to follow the official tie rules: tied
+    players are compared by their second-lowest sphere, then the
+    third, and so on.  Players evenly matched in all four spheres
+    now share the victory instead of being separated by dynasty
+    order, and the game-over summary ranks and marks winners using
+    the full four-sphere comparison rather than only the lowest
+    sphere.
 

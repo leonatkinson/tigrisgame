@@ -17,8 +17,27 @@ import com.tigrisgame.rules.Player;
 // rank them the same.
 public class PlayerScoreSorter implements ArrayUtils.Sorter
 {
-   public boolean allowTies = false;
+   // The official rules say that players who are evenly matched in
+   // all four spheres share the victory, so ties are allowed by
+   // default.  Set this to false only when a unique, deterministic
+   // order is required (dynasty order is then used as a tiebreaker).
+   public boolean allowTies = true;
    public int penalty = 0; // number of seconds between VP penalties.
+
+   // compares final victory point arrays (sorted ascending by
+   // Player.getFinalVictoryPoints()).  returns a positive number if
+   // score1 ranks higher than score2, a negative number if it ranks
+   // lower, and 0 if the players are evenly matched in all spheres.
+   public static int compare( int [] score1, int [] score2 )
+   {
+      for ( int ii=0; ii<score1.length && ii<score2.length; ii++ ) {
+	 if ( score1[ii] < score2[ii] )
+	    return -1;
+	 else if ( score1[ii] > score2[ii] )
+	    return 1;
+      }
+      return score1.length - score2.length;
+   }
 
    // answers the question, "did player1 lose to player2?"
    public boolean lteq( Object obj1, Object obj2 )
@@ -37,15 +56,10 @@ public class PlayerScoreSorter implements ArrayUtils.Sorter
 	 final2[0] += Math.min( 0, (player2.getClock() - penalty) / penalty );
       }
 
-      for ( int ii=0; ii<final1.length; ii++ ) {
-	 if ( final1[ii] < final2[ii] ) 
-	    return true;
-	 else if ( final1[ii] > final2[ii] )
-	    return false;
-	 else
-	    continue;
-      }
-      
+      int cmp = compare( final1, final2 );
+      if ( cmp != 0 )
+	 return cmp < 0;
+
       if ( allowTies )
 	 return true;
       else

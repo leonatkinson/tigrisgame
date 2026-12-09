@@ -43,6 +43,7 @@
 package com.tigrisgame.awtui;
 
 import com.tigrisgame.rules.*;
+import com.tigrisgame.util.PlayerScoreSorter;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -698,23 +699,22 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	StringBuffer strbuf = new StringBuffer( "Game Over\n\n" );
 
 	int numPlayers = game.getNumPlayers();
-	int scores [] = new int [ numPlayers ];
+	int [][] scores = new int [ numPlayers ][];
 	int order [] = new int [ numPlayers ];
-	int topScore = Integer.MIN_VALUE;
 	for ( int pp=0; pp<numPlayers; pp++ ) {
 	    order[pp] = pp;
-	    // final victory points come back sorted ascending,
-	    // index 0 is the player's actual (lowest) score.
-	    scores[pp] = game.getPlayer(pp).getFinalVictoryPoints()[0];
-	    if ( scores[pp] > topScore )
-		topScore = scores[pp];
+	    // final victory points come back sorted ascending:
+	    // lowest sphere first, then second lowest, and so on.
+	    scores[pp] = game.getPlayer(pp).getFinalVictoryPoints();
 	}
 
 	// sort the finish order best score first (insertion sort;
-	// the player count is tiny).
+	// the player count is tiny).  compare() resolves ties with the
+	// second lowest sphere, then the third, and so on.
 	for ( int ii=1; ii<numPlayers; ii++ ) {
 	    for ( int jj=ii;
-		  jj>0 && scores[order[jj]] > scores[order[jj-1]];
+		  jj>0 && PlayerScoreSorter.compare( scores[order[jj]],
+						     scores[order[jj-1]] ) > 0;
 		  jj-- ) {
 		int tempInt = order[jj];
 		order[jj] = order[jj-1];
@@ -726,8 +726,10 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	for ( int ii=0; ii<numPlayers; ii++ ) {
 	    Player player = game.getPlayer( order[ii] );
 	    StringBuffer line = new StringBuffer
-		( player.getName() + ": " + scores[order[ii]] );
-	    if ( scores[order[ii]] == topScore )
+		( player.getName() + ": " + scores[order[ii]][0] );
+	    // evenly matched in all four spheres means a shared victory.
+	    if ( PlayerScoreSorter.compare( scores[order[ii]],
+					    scores[order[0]] ) == 0 )
 		line.append( "  (winner)" );
 
 	    StringBuffer detail = new StringBuffer();
