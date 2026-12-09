@@ -615,4 +615,7 @@ family was created specifically to supersede it.
     resized (the map is centered in any extra space), and the window
     opens sized to the map with no extra margin around it.  The
     default starting size is a bit larger for readability.
+  * Made the game log more compact and readable: move/event lines are
+    marked with a bullet, player prompts with an arrow, and
+    continuation lines are indented.
 

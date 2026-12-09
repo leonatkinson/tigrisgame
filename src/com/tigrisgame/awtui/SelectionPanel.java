@@ -67,7 +67,7 @@ public class SelectionPanel extends Panel
 	if ( bottomText == null || bottomText.equals( _lastInstruction ) )
 	    return;
 	_lastInstruction = bottomText;
-	logToBottom( bottomText );
+	logToBottom( "\u2192", bottomText );
     }
 
     /** always log a message (game moves etc.) to the bottom of the
@@ -77,13 +77,19 @@ public class SelectionPanel extends Panel
     {
 	if ( msg == null )
 	    return;
-	logToBottom( msg );
+	logToBottom( "\u2022", msg );
     }
 
-    private void logToBottom( String msg )
+    private void logToBottom( String prefix, String msg )
     {
-	_bottomText.append( msg );
-	_bottomText.append( "\n\n" );
+	String[] lines = msg.split( "\n", -1 );
+	for ( int i = 0; i < lines.length; i++ ) {
+	    if ( i == 0 )
+		_bottomText.append( prefix + " " + lines[i] );
+	    else
+		_bottomText.append( "  " + lines[i] );
+	    _bottomText.append( "\n" );
+	}
 	// keep the newest (bottom) entries visible.
 	_bottomText.setCaretPosition( _bottomText.getText().length() );
     }
