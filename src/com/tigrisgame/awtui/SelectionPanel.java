@@ -29,6 +29,8 @@ public class SelectionPanel extends Panel
     // when the prompt text actually changes, so repeated resets
     // (even interleaved with move entries) do not spam the log.
     private String _lastInstruction = "";
+    // only log selection prompts when it is the player's turn to act.
+    private boolean _logPrompts = false;
     private TigrisIcon _selectedIcon = new TigrisIcon();
     private Object _selectedObject;
     private int _tileWidth, _tileHeight;
@@ -64,10 +66,27 @@ public class SelectionPanel extends Panel
      */
     public void setBottomText( String bottomText )
     {
-	if ( bottomText == null || bottomText.equals( _lastInstruction ) )
+	if ( bottomText == null )
+	    return;
+	// always remember the latest prompt, but only write it to the
+	// log when prompts are enabled (the human's turn).
+	if ( bottomText.equals( _lastInstruction ) )
 	    return;
 	_lastInstruction = bottomText;
+	if ( ! _logPrompts )
+	    return;
 	logToBottom( "\u2192", bottomText );
+    }
+
+    /** log a status/prompt message immediately (used for explicit
+     *  status messages such as undo requests).
+     */
+    public void setStatusText( String msg )
+    {
+	if ( msg == null || msg.equals( _lastInstruction ) )
+	    return;
+	_lastInstruction = msg;
+	logToBottom( "\u2192", msg );
     }
 
     /** always log a message (game moves etc.) to the bottom of the
@@ -98,8 +117,22 @@ public class SelectionPanel extends Panel
     public void clearBottomText()
     {
 	_lastInstruction = "";
+	_logPrompts = false;
 	_bottomText.setText( "" );
 	_bottomText.setCaretPosition( 0 );
+    }
+
+    /** enable/disable logging of player prompts.  when re-enabled,
+     *  the next prompt update is logged so the player sees what to do.
+     */
+    public void setPromptsEnabled( boolean enabled )
+    {
+	_logPrompts = enabled;
+	if ( enabled ) {
+	    // allow the next prompt to be logged even if the text is
+	    // unchanged (it was suppressed while moves were disabled).
+	    _lastInstruction = "";
+	}
     }
 
     public void setTileSize( int width, int height )

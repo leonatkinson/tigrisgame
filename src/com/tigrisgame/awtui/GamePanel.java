@@ -230,6 +230,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     public void setMovesEnabled( boolean enabled )
     {
 	_moveEnabled = enabled;
+	actionSelectionPanel.setPromptsEnabled( enabled );
 
 	if ( enabled == true ) {
 	    // clear selection to default when it's your move.
@@ -244,7 +245,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 
     public void setStatusField( String msg )
     {
-	actionSelectionPanel.setBottomText( msg );
+	actionSelectionPanel.setStatusText( msg );
 	selectionCards.show( selectionPanel, "action" );
     }
 
