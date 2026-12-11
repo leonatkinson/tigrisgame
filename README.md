@@ -618,4 +618,9 @@ family was created specifically to supersede it.
   * Made the game log more compact and readable: move/event lines are
     marked with a bullet, player prompts with an arrow, and
     continuation lines are indented.
+  * Added a **Hint** button (above **OK**, left of the **Tile Bag**).
+    On the human player's turn it runs the configured opponent AI in
+    the background and logs a suggested best move to the game log
+    (`Hint: ...`), using the same AI type and search settings as the
+    configured opponent.
 

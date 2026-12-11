@@ -88,6 +88,10 @@ public class GUIGameClient extends DefaultGameObserver
     boolean _undoPending;
     boolean _undoResponse;
 
+    // AI used for hint suggestions (configured like opponent AI).
+    private String _hintAiName = "MultiMaxAI";
+    private volatile boolean _hintThinking = false;
+
     // pacing for human observation: this client is seated as the
     // human player (seat 0).
     static final int HUMAN_DYNASTY = 0;
@@ -123,6 +127,11 @@ public class GUIGameClient extends DefaultGameObserver
 	UndoListener undoListener = new UndoListener();
 	_gamePanel.okayButton.addActionListener( undoListener );
 	_gamePanel.cancelButton.addActionListener( undoListener );
+
+	_gamePanel.hintButton.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		new Thread() { public void run() { showHint(); } }.start();
+	    }});
 
 	// create a new frame.
 	_frame = new Frame("Tigris & Euphrates");
@@ -483,6 +492,7 @@ public class GUIGameClient extends DefaultGameObserver
 
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
+	client._hintAiName = aiName;
 	frame.add( client._gamePanel );
 	// attach the menu bar to the frame that is actually shown.
 	// (the client constructor builds the menus on its own
@@ -514,6 +524,129 @@ public class GUIGameClient extends DefaultGameObserver
 	frame.setVisible( true );
 
 	server.startGame();
+    }
+
+    // **********************
+    // Hint
+    // **********************
+
+    private void showHint()
+    {
+	if ( ! _gamePanel.getMovesEnabled() || getGame() == null ) {
+	    _gamePanel.logHint( "Hint: it's not your turn." );
+	    return;
+	}
+	if ( _hintThinking ) {
+	    _gamePanel.logHint( "Hint: already thinking..." );
+	    return;
+	}
+
+	_hintThinking = true;
+	try {
+	    TigrisGame game = getGame();
+	    if ( game == null || game.getState() == TigrisGame.GAME_OVER ) {
+		_gamePanel.logHint( "Hint: no move available." );
+		return;
+	    }
+
+	    _gamePanel.logHint( "Hint: thinking..." );
+
+	    Move move = computeHintMove( game );
+	    if ( move == null ) {
+		_gamePanel.logHint( "Hint: no suggestion available." );
+	    } else {
+		String desc = describeMoveForHint( move, game );
+		_gamePanel.logHint( "Hint: " + desc );
+	    }
+	}
+	catch ( Throwable t ) {
+	    t.printStackTrace();
+	    _gamePanel.logHint( "Hint: failed (" + t.toString() + ")" );
+	}
+	finally {
+	    _hintThinking = false;
+	}
+    }
+
+    private Move computeHintMove( TigrisGame game )
+    {
+	com.tigrisgame.rules.GameObserver ai =
+	    createAI( _gameServer, _hintAiName );
+
+	if ( ai instanceof com.tigrisgame.ai.MiniMaxAI ) {
+	    com.tigrisgame.ai.MiniMaxAI mm = (com.tigrisgame.ai.MiniMaxAI) ai;
+	    return mm.miniMax( game );
+	}
+	if ( ai instanceof com.tigrisgame.ai.MultiMaxAI ) {
+	    com.tigrisgame.ai.MultiMaxAI mm = (com.tigrisgame.ai.MultiMaxAI) ai;
+	    return mm.miniMax( game );
+	}
+	if ( ai instanceof com.tigrisgame.ai.CraigAI ) {
+	    com.tigrisgame.ai.CraigAI ca = (com.tigrisgame.ai.CraigAI) ai;
+	    // CraigAI reads its game from the observer state.
+	    ca.hintGame( (TigrisGame) game.clone() );
+	    return ca.chooseMove();
+	}
+
+	return null;
+    }
+
+    private static String describeMoveForHint( Move move, TigrisGame game )
+    {
+	if ( move == null )
+	    return "no move";
+
+	StringBuffer strbuf = new StringBuffer();
+	switch ( move.getType() )
+	    {
+	    case Move.POSITION_LEADER:
+		strbuf.append( move.getSphere().toString().toLowerCase() +
+			       " leader to " +
+			       LocationImpl.formatLocation( move.getLocation() ));
+		break;
+	    case Move.PLACE_TILE:
+		strbuf.append( move.getSphere().toString().toLowerCase() +
+			       " tile at " +
+			       LocationImpl.formatLocation( move.getLocation() ));
+		break;
+	    case Move.PLAY_CATASTROPHE:
+		strbuf.append( "catastrophe at " +
+			       LocationImpl.formatLocation( move.getLocation() ));
+		break;
+	    case Move.SWAP_TILES:
+		strbuf.append( "swaps " + move.getTiles().getNumTiles() +
+			       " tiles" );
+		break;
+	    case Move.CHOOSE_SPHERE:
+		strbuf.append( "resolves conflict first for " +
+			       move.getSphere().toString().toLowerCase() );
+		break;
+	    case Move.CHOOSE_SUPPORTERS:
+		strbuf.append( "plays " + move.getTiles().getNumTiles() +
+			       " supporter tile(s)" );
+		break;
+	    case Move.BUILD_MONUMENT:
+		if ( move.getLocation() == null )
+		    strbuf.append( "does not build a monument" );
+		else
+		    strbuf.append( "builds a " +
+				   move.getSphere().toString().toLowerCase() +
+				   "/" +
+				   move.getSphere2().toString().toLowerCase() +
+				   " monument at " +
+				   LocationImpl.formatLocation(
+				       move.getLocation() ));
+		break;
+	    case Move.CHOOSE_TREASURE:
+		strbuf.append( "takes treasure from " +
+			       LocationImpl.formatLocation( move.getLocation() ));
+		break;
+	    default:
+		strbuf.append( Move.typeToString( move.getType() ));
+		break;
+	    }
+
+	return strbuf.toString();
     }
 
     // **********************

@@ -225,6 +225,15 @@ public class CraigAI extends DefaultGameObserver implements Runnable
 	abortSearch = true;
     }
 
+    /** set up for a synchronous hint search (no move submitted). */
+    public void hintGame( TigrisGame g )
+    {
+	super.gameStart( g );
+	abortSearch = false;
+	forceMove = false;
+	decisionTreeSize.set( 0 );
+    }
+
     // use DefaultGameObserver implementation for ...
 //     public void showScreen( int dynasty, TileHolder tiles )
 //     public void gameEnd( int [] finish )

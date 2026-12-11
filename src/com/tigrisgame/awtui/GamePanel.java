@@ -83,6 +83,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     private TextArea selectionField = 
 	new TextArea("-=- Selection Field -=-", 2, 50, TextArea.SCROLLBARS_NONE);
     private Button tileBagButton = new Button("Tile Bag: ??");
+    protected Button hintButton = new Button("Hint");
     protected Button okayButton = new Button("OK");
     protected Button cancelButton = new Button("Cancel");
 
@@ -113,6 +114,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	// note: 20 columns
 	playerList.setFont( fixedWidthFont );
 	tileBagButton.setFont( fixedWidthFont );
+	hintButton.setFont( fixedWidthFont );
 	okayButton.setFont( fixedWidthFont );
 	cancelButton.setFont( fixedWidthFont );
 	selectionTextArea.setFont( fixedWidthFont );
@@ -133,7 +135,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 // 	buttonPanel.add( gridCheckbox );
 // 	buttonPanel.add( kingdomCheckbox );
 // 	buttonPanel.add( lastActionCheckbox );
- 	buttonPanel.add( new Label() );
+ 	buttonPanel.add( hintButton );
  	//buttonPanel.add( saveButton );
 	buttonPanel.add( tileBagButton );
 	buttonPanel.add( okayButton );
@@ -363,8 +365,24 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
      */
     public void logMove( Move move )
     {
+	String desc = describeMove( move );
+	if ( desc != null )
+	    actionSelectionPanel.logMessage( desc );
+    }
+
+    /** log a hint or other plain message to the game log. */
+    public void logHint( String msg )
+    {
+	actionSelectionPanel.logMessage( msg );
+    }
+
+    /** format a move as a plain-language description, named for the
+     *  seat that made it.
+     */
+    public String describeMove( Move move )
+    {
 	if ( move == null || _game == null )
-	    return;
+	    return null;
 
 	StringBuffer strbuf = new StringBuffer();
 	int dynasty = move.getDynasty();
@@ -426,7 +444,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 		break;
 	    }
 
-	actionSelectionPanel.logMessage( strbuf.toString() );
+	return strbuf.toString();
     }
 
     // calls all the private methods to read status from the displayGame
