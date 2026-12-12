@@ -35,9 +35,19 @@ public class TigrisGraphics
 	"dynasty-2-eagle.png",
 	"dynasty-3-dragon.png"
     };
+    // indexed by Sphere colour code: black palace, red temple,
+    // blue farm, green market.
+    private static final String [] tileIconNames = {
+	"tile-black-palace.png",
+	"tile-red-temple.png",
+	"tile-blue-farm.png",
+	"tile-green-market.png"
+    };
     private static BufferedImage [] dynastyIconMasks;
+    private static BufferedImage [] tileIconMasks;
     private static boolean dynastyIconsLoaded = false;
-    private static final Map<String, BufferedImage> dynastyIconCache =
+    private static boolean tileIconsLoaded = false;
+    private static final Map<String, BufferedImage> iconCache =
 	new HashMap<String, BufferedImage>();
 
     // COLORS
@@ -144,6 +154,12 @@ public class TigrisGraphics
 	drawTile( x,y,width,height, tile, m_g );
     }
 
+    public void drawBoardTile( int x, int y, int width, int height,
+			       Sphere tile )
+    {
+	drawBoardTile( x,y,width,height, tile, m_g );
+    }
+
     public static void drawTile( int x, int y, int width, int height,
 				 Sphere tile, Graphics g  )
     {
@@ -168,6 +184,48 @@ public class TigrisGraphics
 	// 2nd rect one pixel inside first
 	//g.drawRect( x+tilePad+1,y+tilePad+1,
 	//width-2*tilePad -3,height-2*tilePad -3);
+    }
+
+    /** draw a board tile: the coloured square plus the white symbol for
+     * its type (black palace, red temple, blue farm, green market).
+     * The hand and conflict panels keep the plain tile so the symbols
+     * are only used on the board.
+     */
+    public static void drawBoardTile( int x, int y, int width, int height,
+				      Sphere tile, Graphics g )
+    {
+	drawTile( x, y, width, height, tile, g );
+	drawTileSymbol( x, y, width, height, tile, g );
+    }
+
+    /** draw the rasterized tile-type symbol in white, if it is
+     * available.  The mask already includes its own transparent
+     * margin, so it fits inside the coloured tile.
+     */
+    private static void drawTileSymbol( int x, int y, int width, int height,
+					Sphere tile, Graphics g )
+    {
+	if ( tile == null || width <= 0 || height <= 0 )
+	    return;
+
+	int index = tile.getColorCode();
+	if ( index < 0 || index >= tileIconNames.length )
+	    return;
+
+	loadTileIcons();
+	if ( tileIconMasks == null || tileIconMasks[ index ] == null )
+	    return;
+
+	int side = Math.min( width, height );
+	Color oldColor = g.getColor();
+	g.setColor( Color.white );
+	BufferedImage tinted = tintIcon(
+	    tileIconMasks[ index ], side, side, Color.white,
+	    "tile:" + index + ":" + side );
+	g.drawImage( tinted,
+		     x + ( width - side ) / 2,
+		     y + ( height - side ) / 2, null );
+	g.setColor( oldColor );
     }
 
     public void drawLeader(int x,
@@ -277,25 +335,20 @@ public class TigrisGraphics
 	    }
     }
 
-    /** load the dynasty icon masks from the jar/classpath once. */
-    private static void loadDynastyIcons()
+    /** load one set of icon masks from the jar/classpath. */
+    private static BufferedImage [] loadIconMasks( String [] names )
     {
-	if ( dynastyIconsLoaded )
-	    return;
-
-	dynastyIconsLoaded = true;
-	dynastyIconMasks =
-	    new BufferedImage[ dynastyIconNames.length ];
-	for ( int ii = 0; ii < dynastyIconNames.length; ii++ ) {
+	BufferedImage [] masks = new BufferedImage[ names.length ];
+	for ( int ii = 0; ii < names.length; ii++ ) {
 	    InputStream in = TigrisGraphics.class.getResourceAsStream(
-		ICON_PATH + dynastyIconNames[ ii ] );
+		ICON_PATH + names[ ii ] );
 	    if ( in == null )
 		continue;
 	    try {
-		dynastyIconMasks[ ii ] = ImageIO.read( in );
+		masks[ ii ] = ImageIO.read( in );
 	    }
 	    catch ( IOException ioe ) {
-		dynastyIconMasks[ ii ] = null;
+		masks[ ii ] = null;
 	    }
 	    finally {
 		try {
@@ -305,24 +358,43 @@ public class TigrisGraphics
 		}
 	    }
 	}
+	return masks;
     }
 
-    /** scale and tint one dynasty icon mask for the current draw size
-     * and colour.  The mask is cached so repeated repaints do not
-     * rescale or recolour it every time.
-     */
-    private static BufferedImage tintDynastyIcon( int dynasty,
-						  int width,
-						  int height,
-						  Color color )
+    /** load the dynasty icon masks from the jar/classpath once. */
+    private static void loadDynastyIcons()
     {
-	String key = dynasty + ":" + width + "x" + height + ":"
-	    + color.getRGB();
-	BufferedImage tinted = dynastyIconCache.get( key );
+	if ( dynastyIconsLoaded )
+	    return;
+
+	dynastyIconsLoaded = true;
+	dynastyIconMasks = loadIconMasks( dynastyIconNames );
+    }
+
+    /** load the tile-type icon masks from the jar/classpath once. */
+    private static void loadTileIcons()
+    {
+	if ( tileIconsLoaded )
+	    return;
+
+	tileIconsLoaded = true;
+	tileIconMasks = loadIconMasks( tileIconNames );
+    }
+
+    /** scale and tint one icon mask for the current draw size and
+     * colour.  The mask is cached so repeated repaints do not rescale
+     * or recolour it every time.
+     */
+    private static BufferedImage tintIcon( BufferedImage mask,
+					   int width,
+					   int height,
+					   Color color,
+					   String key )
+    {
+	BufferedImage tinted = iconCache.get( key );
 	if ( tinted != null )
 	    return tinted;
 
-	BufferedImage mask = dynastyIconMasks[ dynasty ];
 	tinted = new BufferedImage( width, height,
 				    BufferedImage.TYPE_INT_ARGB );
 	Graphics2D g2 = tinted.createGraphics();
@@ -338,9 +410,9 @@ public class TigrisGraphics
 	g2.fillRect( 0, 0, width, height );
 	g2.dispose();
 
-	if ( dynastyIconCache.size() > 256 )
-	    dynastyIconCache.clear();
-	dynastyIconCache.put( key, tinted );
+	if ( iconCache.size() > 256 )
+	    iconCache.clear();
+	iconCache.put( key, tinted );
 	return tinted;
     }
 
@@ -368,8 +440,10 @@ public class TigrisGraphics
 	if ( color == null )
 	    color = Color.black;
 
-	BufferedImage tinted =
-	    tintDynastyIcon( dynasty, width, height, color );
+	BufferedImage tinted = tintIcon(
+	    dynastyIconMasks[ dynasty ], width, height, color,
+	    "dynasty:" + dynasty + ":" + width + "x" + height + ":"
+	    + color.getRGB() );
 	g.drawImage( tinted, x, y, null );
 	return true;
     }
@@ -621,13 +695,15 @@ public class TigrisGraphics
     }
     
     // x,y,width,height define the size of the square that the treasure is on.
+    // Drawn after the tile so the golden box sits on top of the tile-type
+    // symbol, including the temple.
     public static void drawTreasure(int x,
 				    int y,
 				    int width,
 				    int height,
 				    Graphics g)
     {
-	g.setColor( Color.orange );
+	g.setColor( treasureColor );
 	g.fill3DRect( x+width/4, y+height/4, width/2, height/2, true );
 	g.setColor( Color.black );
     }

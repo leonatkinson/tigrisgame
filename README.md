@@ -295,7 +295,7 @@ Shorthand (no spaces, case-insensitive): `Tb3`, `Lkc10`, `Cf10`,
 build.xml                 Ant build file
 src/com/tigrisgame/
     awtui/                AWT graphical interface
-        icons/            dynasty lion/ox/eagle/dragon artwork
+        icons/            dynasty and tile-type icon artwork
     textui/               plain-text interface
     rules/                game server, board, moves, conflict resolution
     ai/                   computer opponents (MiniMaxAI, MultiMaxAI, ...)
@@ -634,4 +634,12 @@ family was created specifically to supersede it.
     extra transparent margin so it does not overpower the other
     three.  The original glyphs remain as a fallback if an icon
     cannot be loaded.
+  * Board tiles now show a white type symbol: blue farm, green
+    market, black palace, red temple.  The symbols are drawn only on
+    the board; the tile hand and conflict panels keep the plain
+    coloured tiles.  Treasure markers are now gold and are drawn on
+    top of the tile symbol, so a treasure on a temple sits over the
+    temple artwork.  The tile icons are permissively licensed rather
+    than public domain; sources and licences are recorded in
+    `src/com/tigrisgame/awtui/icons/README.md`.
 

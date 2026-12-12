@@ -413,9 +413,9 @@ public class BoardPanel extends Panel
 		    // draw tile ?
 		    if ( tt != null )
 			{
-			    tg.drawTile( boardOrigin.width + colWidth * jj,
-					 boardOrigin.height + rowHeight * ii,
-					 colWidth, rowHeight, tt );
+			    tg.drawBoardTile( boardOrigin.width + colWidth * jj,
+					      boardOrigin.height + rowHeight * ii,
+					      colWidth, rowHeight, tt );
 			}
 		    // tiles and leaders are mut-ex
 		    // draw leader ?
