@@ -15,10 +15,30 @@ import com.tigrisgame.rules.Monument;
 import com.tigrisgame.rules.Sphere;
 
 import java.awt.*;
+import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import javax.imageio.ImageIO;
 
 public class TigrisGraphics
 {
     Graphics m_g;
+
+    private static final String ICON_PATH =
+	"/com/tigrisgame/awtui/icons/";
+    private static final String [] dynastyIconNames = {
+	"dynasty-0-lion.png",
+	"dynasty-1-ox.png",
+	"dynasty-2-eagle.png",
+	"dynasty-3-dragon.png"
+    };
+    private static BufferedImage [] dynastyIconMasks;
+    private static boolean dynastyIconsLoaded = false;
+    private static final Map<String, BufferedImage> dynastyIconCache =
+	new HashMap<String, BufferedImage>();
 
     // COLORS
     // XXXTileColor is the background color of the tile (background)
@@ -183,7 +203,15 @@ public class TigrisGraphics
 
 	g.setColor( fgColor );
 
-	drawLeaderGlyph( x, y, width, height, leader.getDynasty(), g );
+	Graphics2D g2 = (Graphics2D) g;
+	Shape oldClip = g2.getClip();
+	g2.clip( new Ellipse2D.Float( x, y, width, height ) );
+	try {
+	    drawLeaderGlyph( x, y, width, height, leader.getDynasty(), g );
+	}
+	finally {
+	    g2.setClip( oldClip );
+	}
     }
 
     /** draw the dynasty glyph (circle, triangle, square, or X) inside
@@ -197,7 +225,10 @@ public class TigrisGraphics
 					int dynasty,
 					Graphics g)
     {
-	// hmm is there a better way to do this?
+	if ( drawDynastyIcon( x, y, width, height, dynasty, g ) )
+	    return;
+
+	// fallback: the original geometric glyphs
 	switch ( dynasty )
 	    {
 	    case 0:
@@ -243,6 +274,103 @@ public class TigrisGraphics
 	    }
     }
 
+    /** load the dynasty icon masks from the jar/classpath once. */
+    private static void loadDynastyIcons()
+    {
+	if ( dynastyIconsLoaded )
+	    return;
+
+	dynastyIconsLoaded = true;
+	dynastyIconMasks =
+	    new BufferedImage[ dynastyIconNames.length ];
+	for ( int ii = 0; ii < dynastyIconNames.length; ii++ ) {
+	    InputStream in = TigrisGraphics.class.getResourceAsStream(
+		ICON_PATH + dynastyIconNames[ ii ] );
+	    if ( in == null )
+		continue;
+	    try {
+		dynastyIconMasks[ ii ] = ImageIO.read( in );
+	    }
+	    catch ( IOException ioe ) {
+		dynastyIconMasks[ ii ] = null;
+	    }
+	    finally {
+		try {
+		    in.close();
+		}
+		catch ( IOException ioe ) {
+		}
+	    }
+	}
+    }
+
+    /** scale and tint one dynasty icon mask for the current draw size
+     * and colour.  The mask is cached so repeated repaints do not
+     * rescale or recolour it every time.
+     */
+    private static BufferedImage tintDynastyIcon( int dynasty,
+						  int width,
+						  int height,
+						  Color color )
+    {
+	String key = dynasty + ":" + width + "x" + height + ":"
+	    + color.getRGB();
+	BufferedImage tinted = dynastyIconCache.get( key );
+	if ( tinted != null )
+	    return tinted;
+
+	BufferedImage mask = dynastyIconMasks[ dynasty ];
+	tinted = new BufferedImage( width, height,
+				    BufferedImage.TYPE_INT_ARGB );
+	Graphics2D g2 = tinted.createGraphics();
+	g2.setRenderingHint( RenderingHints.KEY_INTERPOLATION,
+			     RenderingHints.VALUE_INTERPOLATION_BICUBIC );
+	g2.setRenderingHint( RenderingHints.KEY_RENDERING,
+			     RenderingHints.VALUE_RENDER_QUALITY );
+	g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING,
+			     RenderingHints.VALUE_ANTIALIAS_ON );
+	g2.drawImage( mask, 0, 0, width, height, null );
+	g2.setComposite( AlphaComposite.SrcIn );
+	g2.setColor( color );
+	g2.fillRect( 0, 0, width, height );
+	g2.dispose();
+
+	if ( dynastyIconCache.size() > 256 )
+	    dynastyIconCache.clear();
+	dynastyIconCache.put( key, tinted );
+	return tinted;
+    }
+
+    /** draw the rasterized dynasty icon if it is available.  Returns
+     * false when the image is missing so the caller can fall back to
+     * the geometric glyphs.
+     */
+    private static boolean drawDynastyIcon( int x,
+					    int y,
+					    int width,
+					    int height,
+					    int dynasty,
+					    Graphics g )
+    {
+	if ( width <= 0 || height <= 0 ||
+	     dynasty < 0 || dynasty >= dynastyIconNames.length )
+	    return false;
+
+	loadDynastyIcons();
+	if ( dynastyIconMasks == null ||
+	     dynastyIconMasks[ dynasty ] == null )
+	    return false;
+
+	Color color = g.getColor();
+	if ( color == null )
+	    color = Color.black;
+
+	BufferedImage tinted =
+	    tintDynastyIcon( dynasty, width, height, color );
+	g.drawImage( tinted, x, y, null );
+	return true;
+    }
+
     /** draw a leader icon with explicit colors, for places like the
      * player roster where the sphere's own colors would conflict with
      * its state meaning there (green = your move, blue = your action
@@ -274,7 +402,15 @@ public class TigrisGraphics
 	else
 	    g.setColor( Color.white );
 
-	drawLeaderGlyph( x, y, width, height, leader.getDynasty(), g );
+	Graphics2D g2 = (Graphics2D) g;
+	Shape oldClip = g2.getClip();
+	g2.clip( new Ellipse2D.Float( x, y, width, height ) );
+	try {
+	    drawLeaderGlyph( x, y, width, height, leader.getDynasty(), g );
+	}
+	finally {
+	    g2.setClip( oldClip );
+	}
     }
 
     public void drawMonument(int x,

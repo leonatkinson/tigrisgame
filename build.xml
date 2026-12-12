@@ -145,6 +145,7 @@
       <copy todir="${class}/com/tigrisgame/">
          <fileset dir="${src}/com/tigrisgame/">
 	   <include name="*.txt" />
+	   <include name="awtui/icons/*.png" />
 	 </fileset> 
       </copy>
 <!--  <copy file="${src}/tigris/small_map.txt" todir="${class}/tigris/" /> -->

@@ -295,6 +295,7 @@ Shorthand (no spaces, case-insensitive): `Tb3`, `Lkc10`, `Cf10`,
 build.xml                 Ant build file
 src/com/tigrisgame/
     awtui/                AWT graphical interface
+        icons/            dynasty lion/ox/eagle/dragon artwork
     textui/               plain-text interface
     rules/                game server, board, moves, conflict resolution
     ai/                   computer opponents (MiniMaxAI, MultiMaxAI, ...)
@@ -623,4 +624,12 @@ family was created specifically to supersede it.
     the background and logs a suggested best move to the game log
     (`Hint: ...`), using the same AI type and search settings as the
     configured opponent.
+* **1.5 (in progress)**
+  * Replaced the geometric dynasty glyphs with monochrome public-domain
+    lion, ox, eagle and dragon illustrations (`0 = lion`, `1 = ox`,
+    `2 = eagle`, `3 = dragon`).  The artwork is bundled as transparent
+    PNG masks and tinted at draw time to match each leader's
+    foreground colour and the roster's contrast colours; drawing is
+    clipped to the leader oval.  The original glyphs remain as a
+    fallback if an icon cannot be loaded.
 
