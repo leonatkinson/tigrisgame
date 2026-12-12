@@ -61,6 +61,10 @@ public class TigrisGraphics
 	blueOffColor     = new Color( 0x99CCCC ),//new Color( 0x99CCFF ),
 	treasureColor    = new Color( 0xFFCC33 ),
 	treasureOffColor = new Color( 0x333333 ),
+	// one shape colour for every dynasty token on the board, so the
+	// portrait masks read as a set rather than changing colour with
+	// the sphere beneath them.
+	leaderGlyphColor = new Color( 0xFFCC33 ),
 	// roster icon colors.  Chosen to (a) stay clear of every tile,
 	// terrain, and sphere color, and (b) remain distinguishable from
 	// each other under common color-vision deficiencies: a neutral
@@ -185,7 +189,6 @@ public class TigrisGraphics
 	if ( leader == null )
 	    return;
 
-	Color fgColor = getForegroundColor( leader.getSphere() );
 	Color bgColor = getBackgroundColor( leader.getSphere() );
 
 	g.setColor( bgColor );
@@ -201,7 +204,7 @@ public class TigrisGraphics
 	//	    width-width/4,
 	//	    height-height/4 );	
 
-	g.setColor( fgColor );
+	g.setColor( leaderGlyphColor );
 
 	Graphics2D g2 = (Graphics2D) g;
 	Shape oldClip = g2.getClip();
@@ -391,16 +394,9 @@ public class TigrisGraphics
 	g.setColor( bgColor );
 	g.fillOval( x, y, width, height );
 
-	// pick a glyph color with real contrast against the stated
-	// background: dark glyph on bright backgrounds, white on the
-	// darker ones (WCAG 1.4.11 wants 3:1 for graphics; the old
-	// gold glyph falls under 2.5:1 on the teal).
-	int greyLevel = bgColor.getRed() * 299
-	    + bgColor.getGreen() * 587 + bgColor.getBlue() * 114;
-	if ( greyLevel > 140000 )
-	    g.setColor( Color.black );
-	else
-	    g.setColor( Color.white );
+	// the roster states stay white; the background colour alone
+	// carries the waiting / to-move / decision meaning there.
+	g.setColor( Color.white );
 
 	Graphics2D g2 = (Graphics2D) g;
 	Shape oldClip = g2.getClip();

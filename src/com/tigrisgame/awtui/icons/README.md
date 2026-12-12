@@ -15,6 +15,6 @@ centred viewBox with 8% padding, has a single black fill (with
 even-odd holes preserved), and is exported as a 512×512 transparent
 PNG mask. The lion is given 10% extra transparent margin so its
 denser silhouette does not dominate the other three. `TigrisGraphics`
-tints the mask at draw time, so the icons follow the leader's
-foreground colour and the roster's contrast colours. The old
-geometric glyphs remain as a fallback when an image cannot be loaded.
+tints the mask at draw time: gold for leaders on the board and white
+for the roster state icons. The old geometric glyphs remain as a
+fallback when an image cannot be loaded.

@@ -628,9 +628,9 @@ family was created specifically to supersede it.
   * Replaced the geometric dynasty glyphs with monochrome public-domain
     lion, ox, eagle and dragon illustrations (`0 = lion`, `1 = ox`,
     `2 = eagle`, `3 = dragon`).  The artwork is bundled as transparent
-    PNG masks and tinted at draw time to match each leader's
-    foreground colour and the roster's contrast colours; drawing is
-    clipped to the leader oval.  The denser lion artwork has 10%
+    PNG masks and tinted at draw time — gold for leaders on the board
+    and white for the roster state icons; drawing is clipped to the
+    leader oval.  The denser lion artwork has 10%
     extra transparent margin so it does not overpower the other
     three.  The original glyphs remain as a fallback if an icon
     cannot be loaded.
