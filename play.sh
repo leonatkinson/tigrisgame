@@ -1,2 +1,2 @@
 #!/bin/sh
-java -jar dist/lib/tigrisgame.jar
+java -Dtigris.results=game-results.jsonl -jar dist/lib/tigrisgame.jar
