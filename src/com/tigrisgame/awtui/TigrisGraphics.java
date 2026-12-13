@@ -43,10 +43,13 @@ public class TigrisGraphics
 	"tile-blue-farm.png",
 	"tile-green-market.png"
     };
+    private static final String monumentIconName = "monument.png";
     private static BufferedImage [] dynastyIconMasks;
     private static BufferedImage [] tileIconMasks;
+    private static BufferedImage monumentIconMask;
     private static boolean dynastyIconsLoaded = false;
     private static boolean tileIconsLoaded = false;
+    private static boolean monumentIconLoaded = false;
     private static final Map<String, BufferedImage> iconCache =
 	new HashMap<String, BufferedImage>();
 
@@ -381,6 +384,18 @@ public class TigrisGraphics
 	tileIconMasks = loadIconMasks( tileIconNames );
     }
 
+    /** load the monument icon mask from the jar/classpath once. */
+    private static void loadMonumentIcon()
+    {
+	if ( monumentIconLoaded )
+	    return;
+
+	monumentIconLoaded = true;
+	BufferedImage [] masks =
+	    loadIconMasks( new String [] { monumentIconName } );
+	monumentIconMask = masks[ 0 ];
+    }
+
     /** scale and tint one icon mask for the current draw size and
      * colour.  The mask is cached so repeated repaints do not rescale
      * or recolour it every time.
@@ -499,23 +514,39 @@ public class TigrisGraphics
 				    Monument mon,
 				    Graphics g)
     {
-	//g.setColor( Color.black );
-	//g.drawRect( x+1,y+1, width-2,height-2 );
-
-	g.setColor( TigrisGraphics.monBgColor );
+	// the whole four-space area takes the monument's primary colour.
+	g.setColor( getBackgroundColor( mon.getFirstSphere() ));
 	g.fill3DRect( x, y, width, height, true );
 
-	g.setColor( getBackgroundColor( mon.getFirstSphere() ));
-	g.fill3DRect( x+width/4,
-		      y+height/4,
-		      width / 2,
-		      height/ 2, true );
-	
+	// the secondary colour is a normal-tile-sized square in the middle.
+	int side = Math.min( width, height ) / 2;
+	int symbolX = x + ( width - side ) / 2;
+	int symbolY = y + ( height - side ) / 2;
+
 	g.setColor( getBackgroundColor( mon.getSecondSphere() ));
-	g.fillRect( x+width/3,
-		      y+height/2,
-		      width/3,
-		      height/4);
+	g.fill3DRect( symbolX, symbolY, side, side, true );
+
+	drawMonumentSymbol( symbolX, symbolY, side, side, g );
+    }
+
+    /** draw the rasterized monument symbol in white, if available. */
+    private static void drawMonumentSymbol( int x, int y, int width, int height,
+					    Graphics g )
+    {
+	if ( width <= 0 || height <= 0 )
+	    return;
+
+	loadMonumentIcon();
+	if ( monumentIconMask == null )
+	    return;
+
+	int side = Math.min( width, height );
+	BufferedImage tinted = tintIcon(
+	    monumentIconMask, side, side, Color.white,
+	    "monument:" + side );
+	g.drawImage( tinted,
+		     x + ( width - side ) / 2,
+		     y + ( height - side ) / 2, null );
     }
 
     public void drawCatastrophe(int x,

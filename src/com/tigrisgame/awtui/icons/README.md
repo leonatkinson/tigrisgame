@@ -34,3 +34,12 @@ The tile masks have a 10% transparent margin and are drawn in white on
 the game board only; the tile hand and conflict panels keep the plain
 coloured squares. The original `farm.svg`, `market.svg`, `palace.svg`
 and `temple.svg` sources are kept alongside the masks.
+
+## Monument icon
+
+| Mask | Source | License |
+| --- | --- | --- |
+| `monument.png` | [Obelisk Monument](https://www.svgrepo.com/svg/178252/obelisk-monument/) (Monuments 4) | [SVG Repo License](https://www.svgrepo.com/page/licensing/#SVG%20Repo) |
+
+The monument mask is drawn in white over the central tile-sized square
+of a four-space monument. `monument.svg` is kept alongside the mask.

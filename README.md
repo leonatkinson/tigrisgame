@@ -642,4 +642,8 @@ family was created specifically to supersede it.
     temple artwork.  The tile icons are permissively licensed rather
     than public domain; sources and licences are recorded in
     `src/com/tigrisgame/awtui/icons/README.md`.
+  * Monuments now fill their four spaces with the primary sphere
+    colour, show the secondary sphere colour as a centred
+    normal-tile-sized square, and draw a white obelisk symbol on top
+    of that square.
 
