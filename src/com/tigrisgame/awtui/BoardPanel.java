@@ -528,16 +528,21 @@ public class BoardPanel extends Panel
 
 
 			// number the kingdoms
-			tg.m_g.setColor( Color.white );
+			tg.m_g.setColor( Color.black );
 			for ( int jj=0; jj<kingSpaces.length; jj++ )
 			    tg.drawCenteredString( boardOrigin.width + colWidth * kingSpaces[jj].getCol(),
 						   boardOrigin.height + rowHeight * kingSpaces[jj].getRow(),
 						   colWidth, rowHeight, ""+ii );
 			
-			// highlight the region
+			// highlight the region, using a thicker stroke so the
+			// black border stands out against the board.
+			Graphics2D g2 = (Graphics2D) bufferGraphics;
+			Stroke oldStroke = g2.getStroke();
+			g2.setStroke( new BasicStroke( 3.0f ) );
 			drawHighlightRegion( kingSpaces,
-					     Color.magenta,
+					     Color.black,
 					     bufferGraphics );
+			g2.setStroke( oldStroke );
 		    }
 	    }
 
