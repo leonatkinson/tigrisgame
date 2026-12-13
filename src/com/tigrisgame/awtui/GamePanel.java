@@ -79,6 +79,11 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     private Vector _actionListeners = new Vector();
     private boolean _moveEnabled = false;
 
+    // which dynasty the human plays; their log/conflict lines get a
+    // " (you)" marker.  -1 means no seat is marked (e.g. when the
+    // panel is used for AI visualization).
+    private int _humanDynasty = -1;
+
     // ***** TO MOVE TO CONTROL PANEL
     private TextArea selectionField = 
 	new TextArea("-=- Selection Field -=-", 2, 50, TextArea.SCROLLBARS_NONE);
@@ -342,6 +347,23 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	updatePlayerLabels();
     }    
 
+    /** tell the panel which seat the human player occupies. */
+    public void setHumanDynasty( int dynasty )
+    {
+	_humanDynasty = dynasty;
+    }
+
+    /** dynasty name used in the move log and conflict text; the
+     * human's seat is marked " (you)".
+     */
+    public String getDynastyLabel( int dynasty )
+    {
+	String label = GUIGameClient.dynastyName( dynasty );
+	if ( dynasty == _humanDynasty )
+	    label += " (you)";
+	return label;
+    }
+
     // **********************
     // Game log
     // **********************
@@ -377,7 +399,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     }
 
     /** format a move as a plain-language description, named for the
-     *  seat that made it.
+     *  dynasty that made it.
      */
     public String describeMove( Move move )
     {
@@ -386,11 +408,8 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 
 	StringBuffer strbuf = new StringBuffer();
 	int dynasty = move.getDynasty();
-	Player player =
-	    ( dynasty >= 0 && dynasty < _game.getNumPlayers() )
-	    ? _game.getPlayer( dynasty ) : null;
-	if ( player != null )
-	    strbuf.append( player.getName() );
+	if ( dynasty >= 0 && dynasty < _game.getNumPlayers() )
+	    strbuf.append( getDynastyLabel( dynasty ) );
 	else
 	    strbuf.append( "Player " + dynasty );
 
@@ -576,9 +595,10 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 		text1.append(" internal");
 	    text1.append( " conflict");
 
-	    StringBuffer text2 = new StringBuffer( attackPlayer.getName() );
+	    StringBuffer text2 = new StringBuffer
+		( getDynastyLabel( attackPlayer.getDynasty() ));
 	    text2.append(" attacking ");
-	    text2.append( defendPlayer.getName());
+	    text2.append( getDynastyLabel( defendPlayer.getDynasty() ));
 	    //text2.append(".");
 
 	    StringBuffer text3 = new StringBuffer();

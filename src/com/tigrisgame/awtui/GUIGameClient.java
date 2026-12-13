@@ -60,7 +60,7 @@ public class GUIGameClient extends DefaultGameObserver
 	    StringBuffer strbuf = new StringBuffer();
 	    if ( dynasty >= 0 && _vpGame != null &&
 		 dynasty < _vpGame.getNumPlayers() )
-		strbuf.append( _vpGame.getPlayer( dynasty ).getName() );
+		strbuf.append( _gamePanel.getDynastyLabel( dynasty ) );
 	    else
 		strbuf.append( "Player " + dynasty );
 	    strbuf.append( ": +" + num + " " +
@@ -114,6 +114,15 @@ public class GUIGameClient extends DefaultGameObserver
 	if ( dynasty >= 0 && dynasty < DYNASTY_NAMES.length )
 	    return DYNASTY_NAMES[ dynasty ];
 	return "Unknown";
+    }
+
+    /** set which seat the human occupies and keep the panel's
+     * log/conflict labels in sync.
+     */
+    void setHumanDynasty( int dynasty )
+    {
+	_humanDynasty = dynasty;
+	_gamePanel.setHumanDynasty( dynasty );
     }
 
     /** seconds to pause (in the moveMade callback) after each
@@ -331,6 +340,7 @@ public class GUIGameClient extends DefaultGameObserver
 	// if this is on a different thread as the server, that may not be the case.
 	//_moveHistory.gameStart( g );
 	_gamePanel.clearMoveLog();
+	_gamePanel.setHumanDynasty( _humanDynasty );
 	// listen on the view's game so VP awards log as they happen.
 	_pendingVPs.removeAllElements();
 	_vpGame = g;
@@ -657,7 +667,7 @@ public class GUIGameClient extends DefaultGameObserver
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
-	client._humanDynasty = humanDynasty;
+	client.setHumanDynasty( humanDynasty );
 
 	// give every seat a unique name from the pool; --name lets the
 	// human keep a specific name instead.
