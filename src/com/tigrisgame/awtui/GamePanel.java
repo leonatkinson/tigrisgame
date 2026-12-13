@@ -782,7 +782,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
      * best score first, showing each sphere total with any treasure
      * bonuses so the final numbers can be checked.
      */
-    private static String getGameOverText( TigrisGame game )
+    private String getGameOverText( TigrisGame game )
     {
 	StringBuffer strbuf = new StringBuffer( "Game Over\n\n" );
 
@@ -813,8 +813,10 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	Sphere spheres [] = Sphere.getSpheres();
 	for ( int ii=0; ii<numPlayers; ii++ ) {
 	    Player player = game.getPlayer( order[ii] );
-	    StringBuffer line = new StringBuffer
-		( player.getName() + ": " + scores[order[ii]][0] );
+	    StringBuffer line = new StringBuffer( player.getName() );
+	    if ( order[ii] == _humanDynasty )
+		line.append( " (you)" );
+	    line.append( ": " + scores[order[ii]][0] );
 	    // evenly matched in all four spheres means a shared victory.
 	    if ( PlayerScoreSorter.compare( scores[order[ii]],
 					    scores[order[0]] ) == 0 )

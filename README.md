@@ -115,7 +115,8 @@ value, or one that does not fit the table size, falls back to Lion
 with a warning.  On the human player's first turn the game log greets
 you with **<name>, you rule the <dynasty> dynasty!**  Move and
 victory-point lines in the game log, and the conflict text, identify
-players by dynasty name and mark your seat with ** (you)**.
+players by dynasty name and mark your seat with ** (you)**.  The
+game-over score summary marks your line with ** (you)** too.
 
 ### Game result tracking
 
@@ -721,5 +722,6 @@ family was created specifically to supersede it.
     **<name>, you rule the <dynasty> dynasty!**  Move and
     victory-point lines in the game log, and the conflict text, now use
     dynasty names instead of player names, with " (you)" marking the
-    human's seat.
+    human's seat.  The game-over score summary also marks the human's
+    line with " (you)".
 
