@@ -64,7 +64,9 @@ command list, `help <command>` for details on a single command, and
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `-Dtigris.scale=N`                           | (GUI) override the automatic UI scaling with a factor `N`, e.g. `-Dtigris.scale=2.5`                                                                         |
 | `<savefile>` argument                        | (GUI) load a previously saved game instead of starting a new one                                                                                             |
-| `-Dtigris.players=N`                         | (GUI, new games only) number of seats, 2–4 (default 4). Seat 0 is shown as **You**; the other seats are AI opponents named **Computer 1**, **Computer 2**, … |
+| `-Dtigris.players=N`                         | (GUI, new games only) number of seats, 2–4 (default 4). The human takes the selected dynasty; every other seat is an AI opponent.                              |
+| `--name <name>`                              | (GUI) set the human player's name instead of choosing one randomly. `-Dtigris.name=<name>` is equivalent                                                      |
+| `--dynasty <dynasty>`                        | (GUI) choose the human player's dynasty: `Lion`/`0` (default), `Ox`/`1`, `Eagle`/`2`, or `Dragon`/`3`. `-Dtigris.dynasty=<dynasty>` is equivalent             |
 | `-Dtigris.delay=S`                           | (GUI) seconds to pause after each opponent move so you can see the change to the board (default 3; fractions allowed, `0` turns pacing off)                  |
 | `--results <file>`                           | (GUI) append one JSON line per game to `<file>` and update it when the game ends; off by default. `-Dtigris.results=<file>` is equivalent                    |
 | `-Dtigris.ai=MiniMaxAI\|MultiMaxAI\|CraigAI` | choose the AI opponent class (default: `MiniMaxAI` for 2 players, `MultiMaxAI` for 3–4 players)                                                              |
@@ -88,6 +90,30 @@ evaluation weights (treasure bonus, monument score, support score,
 etc. — see `ai/MiniMaxAI.setEvalWeights()`) are also tunable per class
 if you want to experiment with its "personality", but they are not
 exposed via properties (the in-class defaults were numerically tuned).
+
+### Player names and dynasty
+
+Every game assigns each seat a unique random name from a pool of 33
+Mesopotamian rulers.  The human player is named this way too, unless
+you keep a specific name:
+
+```bash
+java -jar dist/lib/tigrisgame.jar --name "Leon"
+```
+
+The human plays the **Lion** dynasty by default.  Choose another with
+`--dynasty Ox`, `--dynasty Eagle`, `--dynasty Dragon`, or the numbers
+`0`–`3`:
+
+```bash
+java -Dtigris.players=4 -jar dist/lib/tigrisgame.jar --dynasty Eagle
+```
+
+The requested dynasty must exist in the game: a 3-player game has
+Lion, Ox and Eagle, and only a 4-player game has Dragon.  An unknown
+value, or one that does not fit the table size, falls back to Lion
+with a warning.  On the human player's first turn the game log greets
+you with **<name>, you rule the <dynasty> dynasty!**
 
 ### Game result tracking
 
@@ -113,7 +139,7 @@ record:
 {"startedAt":"2026-12-13T16:04:05.123456Z","endedAt":"2026-12-13T16:31:42.654321Z","humanWon":true}
 ```
 
-`humanWon` is true when **You** (seat 0) are among the winners; a
+`humanWon` is true when the human player is among the winners; a
 shared victory counts as a win.  If you close the game before it ends,
 the line is left unchanged with `endedAt` and `humanWon` still null,
 so incomplete games are easy to separate from completed ones.  The
@@ -121,12 +147,14 @@ same option can be set with `-Dtigris.results=<file>`.
 
 ### Multi-player games
 
-The default game is a 4-player game: **You** at seat 0 and three
-computer opponents (Computer 1, Computer 2, Computer 3).  Use
-`-Dtigris.players=2` or `=3` to shrink the table; with 2 players the
-default AI switches to `MiniMaxAI` (head-to-head play), while 3–4
-player games default to `MultiMaxAI`.  Each AI seat is an independent
-instance configured by the `-Dtigris.ai.*` properties above.
+The default game is a 4-player game: the human player and three
+computer opponents.  Use `-Dtigris.players=2` or `=3` to shrink the
+table; with 2 players the default AI switches to `MiniMaxAI`
+(head-to-head play), while 3–4 player games default to `MultiMaxAI`.
+Each AI seat is an independent instance configured by the
+`-Dtigris.ai.*` properties above.  Every seat gets a unique random
+name (see **Player names and dynasty** above), and the human's dynasty
+is configurable.
 
 The **starting player is chosen at random** — you don't always move
 first.  If a computer goes first you will see its moves in the game
@@ -682,4 +710,11 @@ family was created specifically to supersede it.
     JSON line per game.  The line is rewritten when the game ends
     with the end timestamp and whether the human player won; games
     closed early remain as incomplete lines.
+  * Every seat now gets a unique random name from a pool of 33
+    Mesopotamian rulers at the start of a game; `--name <name>` (or
+    `-Dtigris.name`) keeps a specific human name, and
+    `--dynasty <dynasty>` (or `-Dtigris.dynasty`) selects the human's
+    dynasty (Lion by default, plus Ox/Eagle/Dragon or 0–3).  The game
+    log greets the human on their first turn with
+    **<name>, you rule the <dynasty> dynasty!**
 

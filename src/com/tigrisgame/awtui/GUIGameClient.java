@@ -21,6 +21,7 @@ import com.tigrisgame.util.ResourceLoader;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
+import java.util.Random;
 import java.util.Vector;
 
 public class GUIGameClient extends DefaultGameObserver 
@@ -97,9 +98,24 @@ public class GUIGameClient extends DefaultGameObserver
     // optional JSONL result log; null when result tracking is off.
     private GameResultTracker _resultTracker = null;
 
-    // pacing for human observation: this client is seated as the
-    // human player (seat 0).
-    static final int HUMAN_DYNASTY = 0;
+    // which seat the human occupies.  0 (Lion) by default; main
+    // changes it from --dynasty / -Dtigris.dynasty.
+    private int _humanDynasty = 0;
+
+    // the first-turn greeting is logged once per game.
+    private boolean _humanGreeted = false;
+
+    static final String [] DYNASTY_NAMES = {
+	"Lion", "Ox", "Eagle", "Dragon"
+    };
+
+    static String dynastyName( int dynasty )
+    {
+	if ( dynasty >= 0 && dynasty < DYNASTY_NAMES.length )
+	    return DYNASTY_NAMES[ dynasty ];
+	return "Unknown";
+    }
+
     /** seconds to pause (in the moveMade callback) after each
      * opponent move so the board change can be seen.  Set with
      * -Dtigris.delay=<seconds> (fractional values allowed, 0 turns
@@ -109,8 +125,8 @@ public class GUIGameClient extends DefaultGameObserver
 
     public GUIGameClient( GameServer server )
     {
-	// seat 0 is the human player; the game server copies this
-	// name into its Player record on assignPlayer().
+	// main replaces this with a randomly chosen name (or --name
+	// value) before assigning the client to its seat.
 	setName( "You" );
 
 	_gameServer = server;
@@ -318,10 +334,11 @@ public class GUIGameClient extends DefaultGameObserver
 	// listen on the view's game so VP awards log as they happen.
 	_pendingVPs.removeAllElements();
 	_vpGame = g;
+	_humanGreeted = false;
 	addGameListener( _vpLogger );
 	_gamePanel.setGameView( g );
 	_gamePanel.setMovesEnabled( false );
-	_gamePanel.setPlayerView( g.getPlayer( 0 ) );
+	_gamePanel.setPlayerView( g.getPlayer( _humanDynasty ) );
     }
 
     public void moveMade( Move move )
@@ -347,7 +364,7 @@ public class GUIGameClient extends DefaultGameObserver
 	// pace the display for a human watching computer players:
 	// pause after every move so the change to the board can be
 	// seen (the human's own moves are shown with no pause).
-	if ( move.getDynasty() != HUMAN_DYNASTY && moveDelaySeconds > 0 ) {
+	if ( move.getDynasty() != _humanDynasty && moveDelaySeconds > 0 ) {
 	    try {
 		Thread.sleep( (long)( moveDelaySeconds * 1000.0 ) );
 	    }
@@ -389,22 +406,22 @@ public class GUIGameClient extends DefaultGameObserver
 // 	chatMsg( "The game has ended, finish order " + ArrayUtils.prettyPrint( order ));
     }
 
-    /** true when the human player (seat 0) shares the best final
-     * score.  uses the same full four-sphere comparison as the
-     * game-over screen, so an evenly matched game counts as a win.
+    /** true when the human player shares the best final score.
+     * uses the same full four-sphere comparison as the game-over
+     * screen, so an evenly matched game counts as a win.
      */
     private boolean humanWon()
     {
 	TigrisGame game = _vpGame;
 	if ( game == null )
 	    game = getGame();
-	if ( game == null || game.getNumPlayers() <= HUMAN_DYNASTY )
+	if ( game == null || game.getNumPlayers() <= _humanDynasty )
 	    return false;
 
-	int [] human = game.getPlayer( HUMAN_DYNASTY ).
+	int [] human = game.getPlayer( _humanDynasty ).
 	    getFinalVictoryPoints();
 	for ( int ii=0; ii<game.getNumPlayers(); ii++ ) {
-	    if ( ii == HUMAN_DYNASTY )
+	    if ( ii == _humanDynasty )
 		continue;
 	    if ( PlayerScoreSorter.compare(
 		     game.getPlayer( ii ).getFinalVictoryPoints(),
@@ -456,6 +473,18 @@ public class GUIGameClient extends DefaultGameObserver
 	else
 	    _gamePanel.setPlayerView
 		( game.getPlayer( game.getMoveDynasty()));
+
+	// greet the human once, at the start of the first turn.
+	if ( ! _humanGreeted && game != null &&
+	     game.getMoveDynasty() == _humanDynasty ) {
+	    TigrisGame view = ( _vpGame != null ) ? _vpGame : game;
+	    Player human = view.getPlayer( _humanDynasty );
+	    String name = ( human != null ) ? human.getName() : "You";
+	    _gamePanel.logEvent( name + ", you rule the " +
+				 dynastyName( _humanDynasty ) +
+				 " dynasty!" );
+	    _humanGreeted = true;
+	}
     }
 
 //     public void chatMsg( String msg )
@@ -515,6 +544,8 @@ public class GUIGameClient extends DefaultGameObserver
     {
 	String saveFile = null;
 	String resultsFile = null;
+	String humanName = null;
+	String dynastyArg = null;
 	for ( int ii=0; ii<args.length; ii++ ) {
 	    String arg = args[ii];
 	    if ( arg.equals( "--results" ) ) {
@@ -527,6 +558,27 @@ public class GUIGameClient extends DefaultGameObserver
 	    else if ( arg.startsWith( "--results=" ) ) {
 		resultsFile = arg.substring( "--results=".length() );
 	    }
+	    else if ( arg.equals( "--name" ) ) {
+		if ( ii + 1 < args.length )
+		    humanName = args[ ++ii ];
+		else
+		    System.out.println( "Warning: --name needs a value; " +
+				       "the human name will be chosen " +
+				       "randomly." );
+	    }
+	    else if ( arg.startsWith( "--name=" ) ) {
+		humanName = arg.substring( "--name=".length() );
+	    }
+	    else if ( arg.equals( "--dynasty" ) ) {
+		if ( ii + 1 < args.length )
+		    dynastyArg = args[ ++ii ];
+		else
+		    System.out.println( "Warning: --dynasty needs a value; " +
+				       "using Lion." );
+	    }
+	    else if ( arg.startsWith( "--dynasty=" ) ) {
+		dynastyArg = arg.substring( "--dynasty=".length() );
+	    }
 	    else if ( saveFile == null ) {
 		saveFile = arg;
 	    }
@@ -536,15 +588,27 @@ public class GUIGameClient extends DefaultGameObserver
 	    }
 	}
 
-	// also accept -Dtigris.results=<file> for consistency with the
-	// other GUI switches.
+	// also accept -Dtigris.* values for consistency with the other
+	// GUI switches.
 	if ( resultsFile == null )
 	    resultsFile = System.getProperty( "tigris.results" );
+	if ( humanName == null )
+	    humanName = System.getProperty( "tigris.name" );
+	if ( dynastyArg == null )
+	    dynastyArg = System.getProperty( "tigris.dynasty" );
+
 	if ( resultsFile != null ) {
 	    resultsFile = resultsFile.trim();
 	    if ( resultsFile.length() == 0 )
 		resultsFile = null;
 	}
+	if ( humanName != null ) {
+	    humanName = humanName.trim();
+	    if ( humanName.length() == 0 )
+		humanName = null;
+	}
+
+	int requestedDynasty = parseDynasty( dynastyArg );
 
 	GameServerImpl server = new GameServerImpl();
 	if ( saveFile != null ) {
@@ -564,6 +628,17 @@ public class GUIGameClient extends DefaultGameObserver
 	int numPlayers =
 	    server.getMoveHistory().getGame().getNumPlayers();
 
+	// the human's dynasty must exist in this game.  fall back to
+	// Lion if a 2-player game was asked for Eagle or Dragon.
+	int humanDynasty = requestedDynasty;
+	if ( humanDynasty >= numPlayers ) {
+	    System.out.println( "Warning: dynasty " + humanDynasty + " (" +
+				dynastyName( humanDynasty ) +
+				") does not exist in a " + numPlayers +
+				" player game; using Lion (0)." );
+	    humanDynasty = 0;
+	}
+
 	// default AI by seat count: MiniMaxAI is only fair head-to-head.
 	// (-Dtigris.ai always wins if set explicitly.)
 	String aiName = System.getProperty( "tigris.ai" );
@@ -582,6 +657,18 @@ public class GUIGameClient extends DefaultGameObserver
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
+	client._humanDynasty = humanDynasty;
+
+	// give every seat a unique name from the pool; --name lets the
+	// human keep a specific name instead.
+	String [] playerNames =
+	    PlayerNames.choose( numPlayers, humanDynasty, humanName,
+				new Random() );
+	client.setName( playerNames[ humanDynasty ] );
+	System.out.println( "You are " + playerNames[ humanDynasty ] +
+			    " of the " + dynastyName( humanDynasty ) +
+			    " dynasty." );
+
 	if ( resultsFile != null ) {
 	    client._resultTracker = new GameResultTracker( resultsFile );
 	    System.out.println( "Recording game results to " + resultsFile );
@@ -592,15 +679,20 @@ public class GUIGameClient extends DefaultGameObserver
 	//  internal frame, which is never displayed when run
 	//  from main.)
 	frame.setMenuBar( client._menuBar );
-	server.assignPlayer( client, 0 );
 
-	// seat 0 is the human player ("You"); every other seat is an AI.
-	for ( int dynasty = 1; dynasty < numPlayers; dynasty ++ ) {
+	// seat the human in the requested dynasty; every other seat is
+	// an AI with its own randomly chosen name.
+	for ( int dynasty = 0; dynasty < numPlayers; dynasty ++ ) {
+	    if ( dynasty == humanDynasty ) {
+		server.assignPlayer( client, dynasty );
+		continue;
+	    }
+
 	    com.tigrisgame.rules.GameObserver ai = createAI( server, aiName );
 	    // DefaultGameObserver.setName - the server copies this name
 	    // into the Player record on assignPlayer().
 	    ((com.tigrisgame.rules.DefaultGameObserver) ai).
-		setName( "Computer " + dynasty );
+		setName( playerNames[ dynasty ] );
 	    server.assignPlayer( ai, dynasty );
 	}
 	
@@ -838,5 +930,39 @@ public class GUIGameClient extends DefaultGameObserver
 			       "=\"" + value + "\", using " + dflt );
 	    return dflt;
 	}
+    }
+
+    /** accept a dynasty as a number (0-3) or a name
+     * (Lion, Ox, Eagle, Dragon).  defaults to Lion.
+     */
+    private static int parseDynasty( String value )
+    {
+	if ( value == null )
+	    return 0;
+
+	String text = value.trim();
+	if ( text.length() == 0 )
+	    return 0;
+	if ( text.equalsIgnoreCase( "Lion" ) )
+	    return 0;
+	if ( text.equalsIgnoreCase( "Ox" ) )
+	    return 1;
+	if ( text.equalsIgnoreCase( "Eagle" ) )
+	    return 2;
+	if ( text.equalsIgnoreCase( "Dragon" ) )
+	    return 3;
+
+	try {
+	    int dynasty = Integer.parseInt( text );
+	    if ( dynasty >= 0 && dynasty < DYNASTY_NAMES.length )
+		return dynasty;
+	}
+	catch ( NumberFormatException nfe ) {
+	    // fall through to the warning below.
+	}
+
+	System.out.println( "Warning: unknown dynasty \"" + value +
+			    "\"; using Lion (0)." );
+	return 0;
     }
 }
