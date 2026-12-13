@@ -66,6 +66,7 @@ command list, `help <command>` for details on a single command, and
 | `<savefile>` argument                        | (GUI) load a previously saved game instead of starting a new one                                                                                             |
 | `-Dtigris.players=N`                         | (GUI, new games only) number of seats, 2–4 (default 4). Seat 0 is shown as **You**; the other seats are AI opponents named **Computer 1**, **Computer 2**, … |
 | `-Dtigris.delay=S`                           | (GUI) seconds to pause after each opponent move so you can see the change to the board (default 3; fractions allowed, `0` turns pacing off)                  |
+| `--results <file>`                           | (GUI) append one JSON line per game to `<file>` and update it when the game ends; off by default. `-Dtigris.results=<file>` is equivalent                    |
 | `-Dtigris.ai=MiniMaxAI\|MultiMaxAI\|CraigAI` | choose the AI opponent class (default: `MiniMaxAI` for 2 players, `MultiMaxAI` for 3–4 players)                                                              |
 | `-Dtigris.ai.actionDepth=N`                  | how many full actions deep the AI searches (default 2 for both MiniMaxAI and MultiMaxAI)                                                                       |
 | `-Dtigris.ai.trueDepth=N`                    | how many total moves (plies) deep the AI searches (default 20 for both MiniMaxAI and MultiMaxAI)                                                              |
@@ -87,6 +88,36 @@ evaluation weights (treasure bonus, monument score, support score,
 etc. — see `ai/MiniMaxAI.setEvalWeights()`) are also tunable per class
 if you want to experiment with its "personality", but they are not
 exposed via properties (the in-class defaults were numerically tuned).
+
+### Game result tracking
+
+Result tracking is off by default.  Pass `--results <file>` to append
+a JSON line for each game:
+
+```bash
+java -jar dist/lib/tigrisgame.jar --results game-results.jsonl
+```
+
+The file is created if it does not exist, and games are appended to
+any existing records.  When a game starts, the line contains the start
+time and null end/result fields:
+
+```json
+{"startedAt":"2026-12-13T16:04:05.123456Z","endedAt":null,"humanWon":null}
+```
+
+When the game ends, that same line is replaced with the completed
+record:
+
+```json
+{"startedAt":"2026-12-13T16:04:05.123456Z","endedAt":"2026-12-13T16:31:42.654321Z","humanWon":true}
+```
+
+`humanWon` is true when **You** (seat 0) are among the winners; a
+shared victory counts as a win.  If you close the game before it ends,
+the line is left unchanged with `endedAt` and `humanWon` still null,
+so incomplete games are easy to separate from completed ones.  The
+same option can be set with `-Dtigris.results=<file>`.
 
 ### Multi-player games
 
@@ -646,4 +677,9 @@ family was created specifically to supersede it.
     colour, show the secondary sphere colour as a centred
     normal-tile-sized square, and draw a white obelisk symbol on top
     of that square.
+  * Added optional game-result tracking: start the GUI with
+    `--results <file>` (or `-Dtigris.results=<file>`) to append a
+    JSON line per game.  The line is rewritten when the game ends
+    with the end timestamp and whether the human player won; games
+    closed early remain as incomplete lines.
 

@@ -15,10 +15,12 @@
 package com.tigrisgame.awtui;
 
 import com.tigrisgame.rules.*;
+import com.tigrisgame.util.PlayerScoreSorter;
 import com.tigrisgame.util.ResourceLoader;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.io.IOException;
 import java.util.Vector;
 
 public class GUIGameClient extends DefaultGameObserver 
@@ -91,6 +93,9 @@ public class GUIGameClient extends DefaultGameObserver
     // AI used for hint suggestions (configured like opponent AI).
     private String _hintAiName = "MultiMaxAI";
     private volatile boolean _hintThinking = false;
+
+    // optional JSONL result log; null when result tracking is off.
+    private GameResultTracker _resultTracker = null;
 
     // pacing for human observation: this client is seated as the
     // human player (seat 0).
@@ -287,6 +292,19 @@ public class GUIGameClient extends DefaultGameObserver
     {
 	super.gameStart( g );
 
+	// record the start before any moves happen.  if this fails,
+	// keep playing without result tracking.
+	if ( _resultTracker != null ) {
+	    try {
+		_resultTracker.gameStarted();
+	    }
+	    catch ( IOException ioe ) {
+		System.out.println( "Warning: could not record game start in " +
+				    _resultTracker.getFile() + ": " +
+				    ioe.getMessage());
+	    }
+	}
+
 	// move history stuff ??
 	//_moveHistory = new MoveHistory();
 	//_moveHistoryPanel.setMoveHistory( _moveHistory );
@@ -355,7 +373,45 @@ public class GUIGameClient extends DefaultGameObserver
 	// refresh so the final state/score summary is shown even if the
 	// last move update didn't render the game-over screen.
 	_gamePanel.setGameView( getGame() );
+
+	// order is null when a game is aborted, so leave the start
+	// record incomplete in that case.
+	if ( _resultTracker != null && order != null ) {
+	    try {
+		_resultTracker.gameEnded( humanWon() );
+	    }
+	    catch ( IOException ioe ) {
+		System.out.println( "Warning: could not record game result in " +
+				    _resultTracker.getFile() + ": " +
+				    ioe.getMessage());
+	    }
+	}
 // 	chatMsg( "The game has ended, finish order " + ArrayUtils.prettyPrint( order ));
+    }
+
+    /** true when the human player (seat 0) shares the best final
+     * score.  uses the same full four-sphere comparison as the
+     * game-over screen, so an evenly matched game counts as a win.
+     */
+    private boolean humanWon()
+    {
+	TigrisGame game = _vpGame;
+	if ( game == null )
+	    game = getGame();
+	if ( game == null || game.getNumPlayers() <= HUMAN_DYNASTY )
+	    return false;
+
+	int [] human = game.getPlayer( HUMAN_DYNASTY ).
+	    getFinalVictoryPoints();
+	for ( int ii=0; ii<game.getNumPlayers(); ii++ ) {
+	    if ( ii == HUMAN_DYNASTY )
+		continue;
+	    if ( PlayerScoreSorter.compare(
+		     game.getPlayer( ii ).getFinalVictoryPoints(),
+		     human ) > 0 )
+		return false;
+	}
+	return true;
     }
 
     public synchronized boolean requestUndoMoves( int number )
@@ -457,9 +513,42 @@ public class GUIGameClient extends DefaultGameObserver
 
     public static void main( String args[] ) throws Exception 
     {
+	String saveFile = null;
+	String resultsFile = null;
+	for ( int ii=0; ii<args.length; ii++ ) {
+	    String arg = args[ii];
+	    if ( arg.equals( "--results" ) ) {
+		if ( ii + 1 < args.length )
+		    resultsFile = args[ ++ii ];
+		else
+		    System.out.println( "Warning: --results needs a file path; " +
+				       "game results will not be recorded." );
+	    }
+	    else if ( arg.startsWith( "--results=" ) ) {
+		resultsFile = arg.substring( "--results=".length() );
+	    }
+	    else if ( saveFile == null ) {
+		saveFile = arg;
+	    }
+	    else {
+		System.out.println( "Warning: ignoring extra argument " +
+				   arg );
+	    }
+	}
+
+	// also accept -Dtigris.results=<file> for consistency with the
+	// other GUI switches.
+	if ( resultsFile == null )
+	    resultsFile = System.getProperty( "tigris.results" );
+	if ( resultsFile != null ) {
+	    resultsFile = resultsFile.trim();
+	    if ( resultsFile.length() == 0 )
+		resultsFile = null;
+	}
+
 	GameServerImpl server = new GameServerImpl();
-	if ( args.length > 0 ) {
-	    server.loadGame( args[0] );
+	if ( saveFile != null ) {
+	    server.loadGame( saveFile );
 	} else {
 	    // how many seats?  the default is a 4 player game:
 	    // you plus three computer opponents.  supported range [2..4].
@@ -493,6 +582,10 @@ public class GUIGameClient extends DefaultGameObserver
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
+	if ( resultsFile != null ) {
+	    client._resultTracker = new GameResultTracker( resultsFile );
+	    System.out.println( "Recording game results to " + resultsFile );
+	}
 	frame.add( client._gamePanel );
 	// attach the menu bar to the frame that is actually shown.
 	// (the client constructor builds the menus on its own
