@@ -784,7 +784,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
      */
     private String getGameOverText( TigrisGame game )
     {
-	StringBuffer strbuf = new StringBuffer( "Game Over\n\n" );
+	StringBuffer strbuf = new StringBuffer( "Game Over!\n\n" );
 
 	int numPlayers = game.getNumPlayers();
 	int [][] scores = new int [ numPlayers ][];
@@ -833,7 +833,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 		    detail.append( "+" + assignment[ss] );
 	    }
 
-	    strbuf.append( line + "\n      (" + detail + ")\n" );
+	    strbuf.append( line + "\n  (" + detail + ")\n" );
 	}
 
 	return strbuf.toString();
