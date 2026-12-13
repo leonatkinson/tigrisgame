@@ -687,3 +687,77 @@ When testing is finished:
 After those steps the source returns to the state this document
 describes: one default MultiMaxAI implementation, no trial conditionals,
 and a reusable AI-only driver.
+
+---
+
+## 11. Turn order: does starting position matter?
+
+The archived `analyze/ai_games_*.jsonl` trial data can also answer a
+question unrelated to any heuristic: whether the starting position in
+the four-player turn order carries an advantage.  The analysis pooled
+all 38 archived trial files (39,300 completed games).  The engine
+randomizes the starting dynasty, so the starting player was recovered
+from the first move of each game, and every seat was mapped to its
+relative turn position (first through fourth).  Winners use the game's
+own ranking: the lexicographically greatest sorted final-VP array,
+with joint winners split.
+
+### Result
+
+| Starting position | Win rate | 95% CI | Difference from 1st |
+|---|---:|---:|---:|
+| 1st | 26.29% | ±0.44 pp | — |
+| 2nd | 25.76% | ±0.43 pp | −0.53 pp (z = −1.7) |
+| 3rd | 25.14% | ±0.43 pp | −1.15 pp (z = −3.7) |
+| 4th | 22.81% | ±0.41 pp | −3.48 pp (z = −11.3) |
+
+Joint winners were only 1.2% of games; the sole-winner rates are nearly
+identical (25.99 / 25.46 / 24.83 / 22.51%).  The same direction appears
+with the raw `total` score (25.7 / 25.3 / 25.4 / 23.6%), and the fourth
+seat was below the mean of the first three in 36 of the 38 files.
+
+So first is modestly better than the field, second is statistically
+indistinguishable from first, and fourth is clearly disadvantaged.
+
+### Why the gradient appears
+
+It is not simply that the first player is stronger.  The engine ends
+the game at the end of a player's turn, so the final round is
+truncated.  In every game the primary-turn counts were either equal for
+all four players or a prefix of the order received exactly one extra
+turn; the first seat was never behind the fourth.
+
+The player who takes the final turn wins far more often:
+
+| Final-turn pattern | 1st | 2nd | 3rd | 4th |
+|---|---:|---:|---:|---:|
+| 1st gets extra turn and moves last | **41.0%** | 18.9% | 20.6% | 19.6% |
+| 2nd moves last (1st/2nd get extra) | 22.5% | **39.6%** | 18.8% | 19.2% |
+| 3rd moves last (1st–3rd get extra) | 21.7% | 22.0% | **39.4%** | 16.9% |
+| 4th moves last (all turns equal) | 19.6% | 22.4% | 22.1% | **35.9%** |
+
+The last mover wins 39.0% of games overall.  Each of the four
+patterns occurs roughly a quarter of the time, so every starting
+position is last equally often.  The asymmetry comes from the extra
+turns: the first seat is last in 25% of games and gets an extra
+non-final turn in another 50%; the fourth seat is last in 25% and gets
+no extra turn in the other 75%.
+
+When all four players get equal turns, the fourth seat (the last mover)
+actually does best at 35.9%.  That confirms the aggregate "first is
+best" result is mostly an artefact of the truncated final round, not an
+intrinsic advantage of moving first.
+
+### Implication
+
+The historical A/B heuristic results are not biased by this effect:
+the starting dynasty is random, and the `MMold`/`MMnew` assignments
+appear almost exactly 50/50 in every relative position.  The
+inconclusive trial outcomes are therefore not explained by turn order.
+
+If the positional effect is to be removed from the engine, the thing to
+address is the truncated final round and the last-turn advantage.
+Equalizing turns alone would remove the extra-turn asymmetry, but the
+last mover would then always be the fourth seat and would carry a large
+advantage; fully removing it would require changing how the final turn
+or final scoring is handled.
