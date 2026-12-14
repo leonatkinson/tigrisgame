@@ -509,9 +509,12 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 		break;
 	    case TigrisGame.WAIT_TREASURE:
 		selectionCards.show( selectionPanel, "action" );
-		actionSelectionPanel.setBottomText( "Choose Treasure:\n" +
-		       "choose a treasure to take by cliking on the board");
+		// clear the selection first: setSelectedObject() rewrites the
+		// prompt with the generic action text, so the treasure prompt
+		// has to be set afterwards.
 		actionSelectionPanel.setSelectedObject( null );
+		actionSelectionPanel.setBottomText( "Choose Treasure:\n" +
+		       "click on a space with a treasure to take it" );
 		break;
 	    case TigrisGame.WAIT_ATTACK_SUPPORT:
 	    case TigrisGame.WAIT_DEFEND_SUPPORT:
@@ -521,19 +524,19 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 		break;
 	    case TigrisGame.WAIT_CONFLICT_ORDER:
 		selectionCards.show( selectionPanel, "action" );
+		actionSelectionPanel.setSelectedObject( null );
 		actionSelectionPanel.setBottomText( "Choose Conflict Order:\n" +
 				"choose the sphere to resolve by clicking on "+
 				"a tile or leader" );
-		actionSelectionPanel.setSelectedObject( null );
 		break;
 	    case TigrisGame.WAIT_MONUMENT:
 		selectionCards.show( selectionPanel, "action" );
+		actionSelectionPanel.setSelectedObject( null );
 		if ( _selectedObject == null ) {
 		    actionSelectionPanel.setBottomText( "Build Monument:\n" +
 				    "click where you want the upper-left corner " +
-				    "to choose the location of the monument" +
+				    "to choose the location of the monument " +
 				    "or click cancel to not build a monument");
-		actionSelectionPanel.setSelectedObject( null );
 		}
 		else if ( _selectedObject instanceof Space ) {
 		    Space loc = (Space) _selectedObject;
@@ -542,7 +545,6 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 				    "to choose the second sphere of the monument " +
 				    "at " + loc.getRow() + "," + loc.getCol() + " " +
 				    "or click cancel to not build a monument");
-		    actionSelectionPanel.setSelectedObject( null );
 		}
 		else
 		    System.out.println("invalid _selectedObject");
