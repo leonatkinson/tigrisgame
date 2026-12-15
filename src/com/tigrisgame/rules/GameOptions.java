@@ -22,6 +22,7 @@ public class GameOptions
    public int boardImpl = 2;
    public long seed = System.currentTimeMillis();
    public boolean tileDumping = true;
+   public boolean randomMap = false;
 
    // time options.
    public long baseTime = 45*60*1000;

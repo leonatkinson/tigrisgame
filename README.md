@@ -736,4 +736,9 @@ family was created specifically to supersede it.
   * Turn prompts for treasure selection, conflict order and monument
     placement now stay visible instead of being replaced by the generic
     "click on a leader, tile..." instruction.
+  * `--random-map` (or `-Dtigris.randomMap=true`) generates a random
+    board layout with the same number of river cells as the default map;
+    rivers grow by random walks from the board edge, avoid 2x2/parallel
+    runs most of the time, and starting temple/treasure spots are moved
+    off river cells.
 
