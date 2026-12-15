@@ -724,4 +724,12 @@ family was created specifically to supersede it.
     dynasty names instead of player names, with " (you)" marking the
     human's seat.  The game-over score summary also marks the human's
     line with " (you)".
+  * River squares now draw as a centered half-width blue band that joins
+    neighboring water squares (including blue farm tiles), so straight
+    runs, elbows, tees and crossings flow together.  Dead ends stop at
+    the cell center, except where a river enters from the opposite side
+    at the map edge and continues off the board.
+  * Turn prompts for treasure selection, conflict order and monument
+    placement now stay visible instead of being replaced by the generic
+    "click on a leader, tile..." instruction.
 

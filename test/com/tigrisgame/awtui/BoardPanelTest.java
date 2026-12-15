@@ -9,8 +9,12 @@
 
 package com.tigrisgame.awtui;
 
+import com.tigrisgame.rules.Board;
+import com.tigrisgame.rules.StandardGame;
+
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 public class BoardPanelTest
@@ -34,5 +38,29 @@ public class BoardPanelTest
       // never smaller than one pixel, even when the panel is tiny.
       assertEquals( 1, BoardPanel.getSquareCellSize( 5, 5, 11, 11, 10, 10 ));
       assertEquals( 1, BoardPanel.getSquareCellSize( 0, 0, 11, 11, 10, 10 ));
+   }
+
+   @Test
+   public void testRiverConnections()
+   {
+      Board board = new StandardGame( 4 ).getBoard();
+
+      // north, east, south, west.  The top-row elbow reaches the top
+      // border because its other neighbor is to the south.
+      assertArrayEquals( new boolean [] { true, true, true, false },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 0, 4 )) );
+      // a horizontal run away from the border has just east and west
+      assertArrayEquals( new boolean [] { false, true, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 0, 6 )) );
+      // the west-edge end flows off the map instead of stopping
+      assertArrayEquals( new boolean [] { false, true, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 3, 0 )) );
+      // the default map has a four-way junction too
+      assertArrayEquals( new boolean [] { false, true, true, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 3, 14 )) );
    }
 }

@@ -678,42 +678,60 @@ public class TigrisGraphics
 	drawWater( x,y,width,height, m_g);
     }
 
+    public void drawWater(int x,
+			  int y,
+			  int width,
+			  int height,
+			  boolean north,
+			  boolean east,
+			  boolean south,
+			  boolean west)
+    {
+	drawWater( x,y,width,height,north,east,south,west, m_g);
+    }
+
     public static void drawWater(int x,
 				 int y,
 				 int width,
 				 int height,
 				 Graphics g)
     {
-	g.setColor( waterColor );
-	g.fill3DRect( x,y,width, height, true );
-	g.setColor( Color.black );
+	// A water square with no connections is a small centered pond.
+	drawWater( x,y,width,height,false,false,false,false,g );
+    }
 
-	// Swooshes of Water!
-	int flat = height/16; // flatten the wave so they aren't as square
-	g.drawArc( x+width/4,
-		   y+height/4+flat,
-		   width/4,
-		   height/4-flat,
-		   0,
-		   180 );
-	g.drawArc( x+width/2,
-		   y+height/4+flat,
-		   width/4,
-		   height/4-flat,
-		   180,
-		   180 );
-	g.drawArc( x+width/4,
-		   y+height/2,
-		   width/4,
-		   height/4-flat,
-		   0,
-		   180 );
-	g.drawArc( x+width/2,
-		   y+height/2,
-		   width/4,
-		   height/4-flat,
-		   180,
-		   180 );
+    /** Draw a river through the middle half of a square.  Each flag says
+     *  whether the river reaches that edge of the square, so a run of
+     *  adjacent water squares forms one continuous band with bars, elbows,
+     *  tees and crossings falling out of the combination of arms.
+     */
+    public static void drawWater(int x,
+				 int y,
+				 int width,
+				 int height,
+				 boolean north,
+				 boolean east,
+				 boolean south,
+				 boolean west,
+				 Graphics g)
+    {
+	int bandWidth  = Math.max( 1, width / 2 );
+	int bandHeight = Math.max( 1, height / 2 );
+	int left = x + (width - bandWidth) / 2;
+	int top  = y + (height - bandHeight) / 2;
+
+	g.setColor( waterColor );
+	// The center square covers every shape; arms extend it to the
+	// edge without leaving a seam where they meet.
+	g.fillRect( left, top, bandWidth, bandHeight );
+	if ( north )
+	    g.fillRect( left, y, bandWidth, top + bandHeight - y );
+	if ( south )
+	    g.fillRect( left, top, bandWidth, y + height - top );
+	if ( west )
+	    g.fillRect( x, top, left + bandWidth - x, bandHeight );
+	if ( east )
+	    g.fillRect( left, top, x + width - left, bandHeight );
     }
 
     public void drawTreasure(int x,

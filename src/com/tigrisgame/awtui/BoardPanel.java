@@ -385,6 +385,41 @@ public class BoardPanel extends Panel
 	    }
     }
     
+    /** Which edges of a water square should carry the river.  A neighbor
+     *  counts as river if it is water, which includes blue farm tiles.
+     *  When a river enters from the side opposite a map border, continue
+     *  it through that border so it appears to flow off the map; otherwise
+     *  an unconnected arm stops in the middle of the square.
+     *  Result is indexed north, east, south, west.
+     */
+    static boolean [] getRiverConnections( Board board, Space sp )
+    {
+	boolean [] connected = new boolean[4];
+	int row = sp.getRow();
+	int col = sp.getCol();
+
+	Space north = board.getNorthSpace( sp );
+	Space east  = board.getEastSpace( sp );
+	Space south = board.getSouthSpace( sp );
+	Space west  = board.getWestSpace( sp );
+
+	connected[0] = north != null && north.isWater();
+	connected[1] = east  != null && east.isWater();
+	connected[2] = south != null && south.isWater();
+	connected[3] = west  != null && west.isWater();
+
+	if ( connected[0] && row == board.getNumRows() - 1 )
+	    connected[2] = true;
+	if ( connected[2] && row == 0 )
+	    connected[0] = true;
+	if ( connected[3] && col == board.getNumCols() - 1 )
+	    connected[1] = true;
+	if ( connected[1] && col == 0 )
+	    connected[3] = true;
+
+	return connected;
+    }
+
     private void drawBoard()
     {
 	if ( bufferGraphics == null )
@@ -445,9 +480,15 @@ public class BoardPanel extends Panel
 			{
 			    // just an ordinary space.
 			    if ( sp.isWater() )
-				tg.drawWater( boardOrigin.width + colWidth * jj,
+				{
+				    boolean [] river = getRiverConnections(
+					board, sp );
+				    tg.drawWater( boardOrigin.width + colWidth * jj,
 					      boardOrigin.height + rowHeight * ii,
-					      colWidth, rowHeight );
+					      colWidth, rowHeight,
+					      river[0], river[1],
+					      river[2], river[3] );
+				}
 			    else
 				tg.drawLand(  boardOrigin.width + colWidth * jj,
 					      boardOrigin.height + rowHeight * ii,
