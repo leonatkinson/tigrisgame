@@ -45,19 +45,28 @@ public class BoardPanelTest
    {
       Board board = new StandardGame( 4 ).getBoard();
 
-      // north, east, south, west.  The top-row elbow reaches the top
-      // border because its other neighbor is to the south.
-      assertArrayEquals( new boolean [] { true, true, true, false },
+      // north, east, south, west.  a5 stays an east-south elbow; a
+      // second neighbor means no arm is added to the map border.
+      assertArrayEquals( new boolean [] { false, true, true, false },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 0, 4 )) );
       // a horizontal run away from the border has just east and west
       assertArrayEquals( new boolean [] { false, true, false, true },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 0, 6 )) );
-      // the west-edge end flows off the map instead of stopping
+      // a9 runs along the top edge with only a west neighbor, so it
+      // bends north off the map rather than stopping at the center.
+      assertArrayEquals( new boolean [] { true, false, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 0, 8 )) );
+      // a lone east neighbor flows straight off the west edge
       assertArrayEquals( new boolean [] { false, true, false, true },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 3, 0 )) );
+      // a two-neighbor elbow on the right edge is not turned into a tee
+      assertArrayEquals( new boolean [] { true, false, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 4, 15 )) );
       // the default map has a four-way junction too
       assertArrayEquals( new boolean [] { false, true, true, true },
 			 BoardPanel.getRiverConnections(

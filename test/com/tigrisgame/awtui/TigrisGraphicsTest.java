@@ -69,8 +69,12 @@ public class TigrisGraphicsTest
 	BufferedImage elbow = drawRiver( true, true, false, false );
 	assertWater( elbow, 20, 0 );
 	assertWater( elbow, 39, 20 );
+	assertWater( elbow, 20, 20 );
 	assertLand( elbow, 20, 39 );
 	assertLand( elbow, 0, 20 );
+	// the unconnected corner is rounded, not square
+	assertLand( elbow, 11, 29 );
+	assertWater( elbow, 20, 29 );
 
 	BufferedImage tee = drawRiver( true, true, false, true );
 	assertWater( tee, 20, 0 );
@@ -94,9 +98,14 @@ public class TigrisGraphicsTest
 	assertWater( deadEnd, 20, 20 );
 	assertLand( deadEnd, 0, 20 );
 	assertLand( deadEnd, 20, 0 );
+	assertLand( deadEnd, 10, 10 );
+	assertLand( deadEnd, 10, 29 );
 
 	BufferedImage pond = drawRiver( false, false, false, false );
 	assertWater( pond, 20, 20 );
+	assertWater( pond, 20, 10 );
+	assertWater( pond, 10, 20 );
+	assertLand( pond, 10, 10 );
 	assertLand( pond, 20, 0 );
 	assertLand( pond, 20, 39 );
 	assertLand( pond, 0, 20 );

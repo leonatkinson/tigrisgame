@@ -719,19 +719,38 @@ public class TigrisGraphics
 	int bandHeight = Math.max( 1, height / 2 );
 	int left = x + (width - bandWidth) / 2;
 	int top  = y + (height - bandHeight) / 2;
+	// Round the corners of the bend.  Arms painted afterwards cover
+	// the corners on connected sides, so straight runs and crossings
+	// stay square while elbows and dead ends get the radius.
+	int radius = Math.min( bandWidth, bandHeight ) / 4;
 
 	g.setColor( waterColor );
-	// The center square covers every shape; arms extend it to the
-	// edge without leaving a seam where they meet.
-	g.fillRect( left, top, bandWidth, bandHeight );
+	if ( g instanceof Graphics2D ) {
+	    Graphics2D g2d = (Graphics2D) g;
+	    Object oldAA = g2d.getRenderingHint(
+		RenderingHints.KEY_ANTIALIASING );
+	    g2d.setRenderingHint( RenderingHints.KEY_ANTIALIASING,
+				  RenderingHints.VALUE_ANTIALIAS_ON );
+	    g2d.fillRoundRect( left, top, bandWidth, bandHeight,
+			       radius * 2, radius * 2 );
+	    g2d.setRenderingHint( RenderingHints.KEY_ANTIALIASING, oldAA );
+	}
+	else
+	    g.fillRect( left, top, bandWidth, bandHeight );
+
+	// Arms run from the center of the square to its edge.  They cover
+	// only the half of the rounded center that they flow through, so
+	// corners on unconnected sides keep their radius.
+	int centerX = left + bandWidth / 2;
+	int centerY = top + bandHeight / 2;
 	if ( north )
-	    g.fillRect( left, y, bandWidth, top + bandHeight - y );
+	    g.fillRect( left, y, bandWidth, centerY - y );
 	if ( south )
-	    g.fillRect( left, top, bandWidth, y + height - top );
+	    g.fillRect( left, centerY, bandWidth, y + height - centerY );
 	if ( west )
-	    g.fillRect( x, top, left + bandWidth - x, bandHeight );
+	    g.fillRect( x, top, centerX - x, bandHeight );
 	if ( east )
-	    g.fillRect( left, top, x + width - left, bandHeight );
+	    g.fillRect( centerX, top, x + width - centerX, bandHeight );
     }
 
     public void drawTreasure(int x,

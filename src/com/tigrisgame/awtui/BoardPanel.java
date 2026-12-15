@@ -387,10 +387,13 @@ public class BoardPanel extends Panel
     
     /** Which edges of a water square should carry the river.  A neighbor
      *  counts as river if it is water, which includes blue farm tiles.
-     *  When a river enters from the side opposite a map border, continue
-     *  it through that border so it appears to flow off the map; otherwise
-     *  an unconnected arm stops in the middle of the square.
      *  Result is indexed north, east, south, west.
+     *
+     *  Only a square with one water neighbor reaches a map border: adding
+     *  a border arm to a corner or a tee would change the shape.  A lone
+     *  neighbor pointing at the border continues straight off the map;
+     *  one running along the border bends out through it.  Otherwise an
+     *  unconnected arm stops in the middle of the square.
      */
     static boolean [] getRiverConnections( Board board, Space sp )
     {
@@ -408,14 +411,48 @@ public class BoardPanel extends Panel
 	connected[2] = south != null && south.isWater();
 	connected[3] = west  != null && west.isWater();
 
-	if ( connected[0] && row == board.getNumRows() - 1 )
+	int numNeighbors = 0;
+	for ( int dir=0; dir<connected.length; dir++ )
+	    if ( connected[dir] )
+		numNeighbors++;
+	if ( numNeighbors != 1 )
+	    return connected;
+
+	// a neighbor on the opposite side of a border means the river
+	// flows straight out through that border.
+	boolean extended = false;
+	if ( connected[0] && row == board.getNumRows() - 1 ) {
 	    connected[2] = true;
-	if ( connected[2] && row == 0 )
+	    extended = true;
+	}
+	if ( ! extended && connected[2] && row == 0 ) {
 	    connected[0] = true;
-	if ( connected[3] && col == board.getNumCols() - 1 )
+	    extended = true;
+	}
+	if ( ! extended && connected[3] &&
+	     col == board.getNumCols() - 1 ) {
 	    connected[1] = true;
-	if ( connected[1] && col == 0 )
+	    extended = true;
+	}
+	if ( ! extended && connected[1] && col == 0 ) {
 	    connected[3] = true;
+	    extended = true;
+	}
+
+	// otherwise a river running along the edge bends off the map
+	// instead of ending in the middle of the square.
+	if ( ! extended ) {
+	    if ( row == 0 && ( connected[1] || connected[3] ) )
+		connected[0] = true;
+	    else if ( row == board.getNumRows() - 1 &&
+		      ( connected[1] || connected[3] ) )
+		connected[2] = true;
+	    else if ( col == 0 && ( connected[0] || connected[2] ) )
+		connected[3] = true;
+	    else if ( col == board.getNumCols() - 1 &&
+		      ( connected[0] || connected[2] ) )
+		connected[1] = true;
+	}
 
 	return connected;
     }
