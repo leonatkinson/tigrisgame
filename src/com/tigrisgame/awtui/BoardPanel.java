@@ -392,9 +392,10 @@ public class BoardPanel extends Panel
     }
 
     /** Handle a two-by-two water block that touches a board edge.  The
-     *  two lanes run parallel to the border, so the rung between them is
-     *  dropped and the edge lane continues off the board.  Rows are used
-     *  for left/right edges and columns for top/bottom edges.
+     *  two lanes are parallel to each other (east-west), so the rung
+     *  between them is dropped and the lane on the border continues off
+     *  the board.  Rows are used for left/right edges and columns for
+     *  top/bottom edges.
      */
     private static boolean applyParallelEdgeRule( Board board, Space sp,
 						  boolean [] connected )
@@ -445,10 +446,13 @@ public class BoardPanel extends Panel
 		     isWaterSpace( board, edgeRows[0], left+1 ) &&
 		     isWaterSpace( board, edgeRows[1], left ) &&
 		     isWaterSpace( board, edgeRows[1], left+1 ) ) {
-		    if ( col == left )
-			connected[1] = false;  // east rung
+		    // the two lanes run east-west: drop the rung between the
+		    // rows, keep the east/west flow, and let the lane on the
+		    // border continue off the board.
+		    if ( row == edgeRows[0] )
+			connected[2] = false;  // south rung
 		    else
-			connected[3] = false;  // west rung
+			connected[0] = false;  // north rung
 		    if ( edgeRows[0] == 0 && row == 0 )
 			connected[0] = true;   // off the north edge
 		    if ( edgeRows[1] == lastRow && row == lastRow )

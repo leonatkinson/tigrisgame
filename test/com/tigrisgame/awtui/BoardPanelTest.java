@@ -11,6 +11,7 @@ package com.tigrisgame.awtui;
 
 import com.tigrisgame.rules.Board;
 import com.tigrisgame.rules.StandardGame;
+import com.tigrisgame.rules.TigrisReader;
 
 import org.junit.Test;
 
@@ -81,5 +82,28 @@ public class BoardPanelTest
       assertArrayEquals( new boolean [] { true, false, true, false },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 5, 14 )) );
+   }
+
+   @Test
+   public void testRiverConnectionsInBottomEdgeBlock() throws Exception
+   {
+      // a two-row water band against the bottom edge should still read as
+      // an east-west river in each row, not as a row of vertical stubs.
+      String emptyRow = "................";
+      String waterRow = "....~~~.........";
+      String map = "11/16/" + emptyRow + "/" + emptyRow + "/" + emptyRow +
+	 "/" + emptyRow + "/" + emptyRow + "/" + emptyRow + "/" +
+	 emptyRow + "/" + emptyRow + "/" + emptyRow + "/" + waterRow +
+	 "/" + waterRow + "/";
+      Board board = new TigrisReader( map ).readBoard();
+      // the lane on the border keeps its east/west flow and runs off the
+      // south edge
+      assertArrayEquals( new boolean [] { false, true, true, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 10, 5 )) );
+      // the lane above keeps east/west but drops the rung between rows
+      assertArrayEquals( new boolean [] { false, true, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 9, 5 )) );
    }
 }
