@@ -556,6 +556,7 @@ public class GUIGameClient extends DefaultGameObserver
 	String resultsFile = null;
 	String humanName = null;
 	String dynastyArg = null;
+	boolean randomMap = false;
 	for ( int ii=0; ii<args.length; ii++ ) {
 	    String arg = args[ii];
 	    if ( arg.equals( "--results" ) ) {
@@ -589,6 +590,15 @@ public class GUIGameClient extends DefaultGameObserver
 	    else if ( arg.startsWith( "--dynasty=" ) ) {
 		dynastyArg = arg.substring( "--dynasty=".length() );
 	    }
+	    else if ( arg.equals( "--random-map" ) ) {
+		randomMap = true;
+	    }
+	    else if ( arg.startsWith( "--random-map=" ) ) {
+		String value = arg.substring( "--random-map=".length() );
+		randomMap = value.equalsIgnoreCase( "true" ) ||
+		    value.equalsIgnoreCase( "yes" ) ||
+		    value.equals( "1" );
+	    }
 	    else if ( saveFile == null ) {
 		saveFile = arg;
 	    }
@@ -606,6 +616,8 @@ public class GUIGameClient extends DefaultGameObserver
 	    humanName = System.getProperty( "tigris.name" );
 	if ( dynastyArg == null )
 	    dynastyArg = System.getProperty( "tigris.dynasty" );
+	if ( ! randomMap )
+	    randomMap = Boolean.getBoolean( "tigris.randomMap" );
 
 	if ( resultsFile != null ) {
 	    resultsFile = resultsFile.trim();
@@ -622,6 +634,9 @@ public class GUIGameClient extends DefaultGameObserver
 
 	GameServerImpl server = new GameServerImpl();
 	if ( saveFile != null ) {
+	    if ( randomMap )
+		System.out.println( "Warning: --random-map is ignored when " +
+				   "loading a saved game." );
 	    server.loadGame( saveFile );
 	} else {
 	    // how many seats?  the default is a 4 player game:
@@ -632,7 +647,10 @@ public class GUIGameClient extends DefaultGameObserver
 				   " out of range [2..4], using 2.");
 		numPlayers = 2;
 	    }
-	    server.newGame( numPlayers );
+	    com.tigrisgame.rules.GameOptions options =
+		new com.tigrisgame.rules.GameOptions( numPlayers );
+	    options.randomMap = randomMap;
+	    server.newGame( options );
 	}
 
 	int numPlayers =

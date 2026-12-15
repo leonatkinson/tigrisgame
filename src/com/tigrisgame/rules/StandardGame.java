@@ -108,6 +108,10 @@ public class StandardGame implements TigrisGame, Serializable, Cloneable
       // same seeded randomness as the tile bag, so a fixed options
       // seed reproduces the tile order *and* the starting player.
       Random rand = new Random( options.seed );
+
+      if ( options.randomMap )
+	  RandomMapGenerator.generate( (Board2) this.board, rand );
+
       tileBag = new OrderedTileBag( options.tiles );
       tileBag.randomize( rand );
 
