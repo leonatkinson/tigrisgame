@@ -385,14 +385,92 @@ public class BoardPanel extends Panel
 	    }
     }
     
+    private static boolean isWaterSpace( Board board, int row, int col )
+    {
+	Space sp = board.getSpace( row, col );
+	return sp != null && sp.isWater();
+    }
+
+    /** Handle a two-by-two water block that touches a board edge.  The
+     *  two lanes run parallel to the border, so the rung between them is
+     *  dropped and the edge lane continues off the board.  Rows are used
+     *  for left/right edges and columns for top/bottom edges.
+     */
+    private static boolean applyParallelEdgeRule( Board board, Space sp,
+						  boolean [] connected )
+    {
+	int row = sp.getRow();
+	int col = sp.getCol();
+	int lastRow = board.getNumRows() - 1;
+	int lastCol = board.getNumCols() - 1;
+
+	int [] edgeCols = null;
+	if ( col == 0 || col == 1 )
+	    edgeCols = new int [] { 0, 1 };
+	else if ( col == lastCol - 1 || col == lastCol )
+	    edgeCols = new int [] { lastCol - 1, lastCol };
+
+	if ( edgeCols != null ) {
+	    for ( int top=row-1; top<=row; top++ ) {
+		if ( top < 0 || top+1 > lastRow )
+		    continue;
+		if ( isWaterSpace( board, top, edgeCols[0] ) &&
+		     isWaterSpace( board, top, edgeCols[1] ) &&
+		     isWaterSpace( board, top+1, edgeCols[0] ) &&
+		     isWaterSpace( board, top+1, edgeCols[1] ) ) {
+		    if ( row == top )
+			connected[2] = false;  // south rung
+		    else
+			connected[0] = false;  // north rung
+		    if ( edgeCols[0] == 0 && col == 0 )
+			connected[3] = true;   // off the west edge
+		    if ( edgeCols[1] == lastCol && col == lastCol )
+			connected[1] = true;   // off the east edge
+		    return true;
+		}
+	    }
+	}
+
+	int [] edgeRows = null;
+	if ( row == 0 || row == 1 )
+	    edgeRows = new int [] { 0, 1 };
+	else if ( row == lastRow - 1 || row == lastRow )
+	    edgeRows = new int [] { lastRow - 1, lastRow };
+
+	if ( edgeRows != null ) {
+	    for ( int left=col-1; left<=col; left++ ) {
+		if ( left < 0 || left+1 > lastCol )
+		    continue;
+		if ( isWaterSpace( board, edgeRows[0], left ) &&
+		     isWaterSpace( board, edgeRows[0], left+1 ) &&
+		     isWaterSpace( board, edgeRows[1], left ) &&
+		     isWaterSpace( board, edgeRows[1], left+1 ) ) {
+		    if ( col == left )
+			connected[1] = false;  // east rung
+		    else
+			connected[3] = false;  // west rung
+		    if ( edgeRows[0] == 0 && row == 0 )
+			connected[0] = true;   // off the north edge
+		    if ( edgeRows[1] == lastRow && row == lastRow )
+			connected[2] = true;   // off the south edge
+		    return true;
+		}
+	    }
+	}
+
+	return false;
+    }
+
     /** Which edges of a water square should carry the river.  A neighbor
      *  counts as river if it is water, which includes blue farm tiles.
      *  Result is indexed north, east, south, west.
      *
-     *  Only a square with one water neighbor reaches a map border: adding
-     *  a border arm to a corner or a tee would change the shape.  A lone
-     *  neighbor pointing at the border continues straight off the map;
-     *  one running along the border bends out through it.  Otherwise an
+     *  A two-by-two block against a border is handled first: its lanes
+     *  run parallel to the border and the edge lane exits the map.
+     *  Otherwise only a square with one water neighbor reaches a border:
+     *  adding a border arm to a corner or a tee would change the shape.
+     *  A lone neighbor pointing at the border continues straight off the
+     *  map; one running along the border bends out through it.  An
      *  unconnected arm stops in the middle of the square.
      */
     static boolean [] getRiverConnections( Board board, Space sp )
@@ -410,6 +488,9 @@ public class BoardPanel extends Panel
 	connected[1] = east  != null && east.isWater();
 	connected[2] = south != null && south.isWater();
 	connected[3] = west  != null && west.isWater();
+
+	if ( applyParallelEdgeRule( board, sp, connected ) )
+	    return connected;
 
 	int numNeighbors = 0;
 	for ( int dir=0; dir<connected.length; dir++ )

@@ -63,13 +63,23 @@ public class BoardPanelTest
       assertArrayEquals( new boolean [] { false, true, false, true },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 3, 0 )) );
-      // a two-neighbor elbow on the right edge is not turned into a tee
-      assertArrayEquals( new boolean [] { true, false, false, true },
-			 BoardPanel.getRiverConnections(
-			     board, board.getSpace( 4, 15 )) );
-      // the default map has a four-way junction too
-      assertArrayEquals( new boolean [] { false, true, true, true },
+      // d15..e16 form a 2x2 block against the east edge.  The vertical
+      // rungs are dropped and both edge cells flow off the map.
+      assertArrayEquals( new boolean [] { false, true, false, true },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 3, 14 )) );
+      assertArrayEquals( new boolean [] { false, true, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 3, 15 )) );
+      assertArrayEquals( new boolean [] { false, true, true, false },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 4, 14 )) );
+      assertArrayEquals( new boolean [] { false, true, false, true },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 4, 15 )) );
+      // the inner river continues south from e15 to f15
+      assertArrayEquals( new boolean [] { true, false, true, false },
+			 BoardPanel.getRiverConnections(
+			     board, board.getSpace( 5, 14 )) );
    }
 }

@@ -727,10 +727,12 @@ family was created specifically to supersede it.
   * River squares now draw as a centered half-width blue band with
     rounded corners that joins neighboring water squares (including blue
     farm tiles), so straight runs, elbows, tees and crossings flow
-    together.  Dead ends stop at the cell center.  Only a square with a
-    single water neighbor reaches the map border: one facing the border
-    continues straight off the map, while one running along the border
-    (a9) bends off it.  Corners such as a5 keep their two-way elbow.
+    together.  Dead ends stop at the cell center.  A two-by-two water
+    block against a border (d15–e16 on the default map) runs as parallel
+    lanes with no rung between them, and the edge lane flows off the map.
+    Otherwise only a square with a single water neighbor reaches a border:
+    one facing it continues straight off, while one running along it
+    (a9) bends off.  Corners such as a5 keep their two-way elbow.
   * Turn prompts for treasure selection, conflict order and monument
     placement now stay visible instead of being replaced by the generic
     "click on a leader, tile..." instruction.
