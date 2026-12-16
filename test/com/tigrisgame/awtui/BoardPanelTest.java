@@ -10,6 +10,7 @@
 package com.tigrisgame.awtui;
 
 import com.tigrisgame.rules.Board;
+import com.tigrisgame.rules.Space;
 import com.tigrisgame.rules.StandardGame;
 import com.tigrisgame.rules.TigrisReader;
 
@@ -17,6 +18,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class BoardPanelTest
 {
@@ -82,6 +85,25 @@ public class BoardPanelTest
       assertArrayEquals( new boolean [] { true, false, true, false },
 			 BoardPanel.getRiverConnections(
 			     board, board.getSpace( 5, 14 )) );
+   }
+
+   @Test
+   public void testContainsSpaceMatchesByPosition()
+   {
+      Board board = new StandardGame( 4 ).getBoard();
+      // getSpace() builds a new Space each call, so identity comparison
+      // would never match a region against its own spaces.
+      Space [] region = new Space [] { board.getSpace( 3, 3 ),
+				       board.getSpace( 4, 3 ) };
+      assertTrue( BoardPanel.containsSpace(
+		     region, board.getSpace( 3, 3 )) );
+      assertTrue( BoardPanel.containsSpace(
+		     region, board.getSpace( 4, 3 )) );
+      assertFalse( BoardPanel.containsSpace(
+		      region, board.getSpace( 3, 4 )) );
+      assertFalse( BoardPanel.containsSpace(
+		      region, board.getSpace( 2, 3 )) );
+      assertFalse( BoardPanel.containsSpace( region, null ) );
    }
 
    @Test

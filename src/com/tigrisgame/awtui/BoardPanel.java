@@ -11,7 +11,6 @@
 package com.tigrisgame.awtui;
 
 import com.tigrisgame.rules.*;
-import com.tigrisgame.util.ArrayUtils;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -154,6 +153,20 @@ public class BoardPanel extends Panel
 	    }
     }
 
+    /** Space instances are created on demand, so a region has to be
+     *  matched by board position instead of by object identity. */
+    static boolean containsSpace( Space [] spaces, Space sp )
+    {
+	if ( spaces == null || sp == null )
+	    return false;
+	for ( int ii=0; ii<spaces.length; ii++ )
+	    if ( spaces[ii] != null &&
+		 spaces[ii].getRow() == sp.getRow() &&
+		 spaces[ii].getCol() == sp.getCol() )
+		return true;
+	return false;
+    }
+
     public void drawHighlightRegion( Space [] spaces, Color c, Graphics g )
     {
 	//Graphics g = bufferGraphics;
@@ -167,7 +180,7 @@ public class BoardPanel extends Panel
 		
 		// draw the line above the space if northern
 		// neighbor is not amoung the spaces.
-		if ( ! ArrayUtils.contains( board.getNorthSpace(spaces[ii]), spaces ) )
+		if ( ! containsSpace( spaces, board.getNorthSpace(spaces[ii]) ) )
 		    {  
 			g.drawLine( boardOrigin.width + colWidth * col,
 				    boardOrigin.height + rowHeight * row,
@@ -182,7 +195,7 @@ public class BoardPanel extends Panel
 				    boardOrigin.width + colWidth * (col+1) -1,
 				    boardOrigin.height + rowHeight * row +2);
 		    }
-		if ( ! ArrayUtils.contains( board.getEastSpace(spaces[ii]), spaces ) )
+		if ( ! containsSpace( spaces, board.getEastSpace(spaces[ii]) ) )
 		    {
 			g.drawLine( boardOrigin.width + colWidth * (col+1) -1,
 				    boardOrigin.height + rowHeight * row,
@@ -199,7 +212,7 @@ public class BoardPanel extends Panel
 			
 			/// other 2 lines for thickness.
 		    }
-		if ( ! ArrayUtils.contains( board.getSouthSpace(spaces[ii]), spaces ) )
+		if ( ! containsSpace( spaces, board.getSouthSpace(spaces[ii]) ) )
 		    {
 			g.drawLine( boardOrigin.width + colWidth * col,
 				    boardOrigin.height + rowHeight * (row+1)-1,
@@ -215,7 +228,7 @@ public class BoardPanel extends Panel
 				    boardOrigin.height + rowHeight * (row+1)-3 );
 			/// other 2 lines for thickness.
 		    }
-		if ( ! ArrayUtils.contains( board.getWestSpace(spaces[ii]), spaces ) )
+		if ( ! containsSpace( spaces, board.getWestSpace(spaces[ii]) ) )
 		    {
 			g.drawLine( boardOrigin.width + colWidth * col,
 				    boardOrigin.height + rowHeight * row,
