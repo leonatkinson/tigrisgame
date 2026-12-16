@@ -686,7 +686,7 @@ family was created specifically to supersede it.
     the background and logs a suggested best move to the game log
     (`Hint: ...`), using the same AI type and search settings as the
     configured opponent.
-* **1.5 (in progress)**
+* **1.5 Visual Improvements, Random Maps, Win/Loss Tracking**
   * Replaced the geometric dynasty glyphs with monochrome public-domain
     lion, ox, eagle and dragon illustrations (`0 = lion`, `1 = ox`,
     `2 = eagle`, `3 = dragon`).  The artwork is bundled as transparent
