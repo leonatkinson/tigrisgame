@@ -88,8 +88,6 @@ public class GUIGameClient extends DefaultGameObserver
 // 				      SCROLLBARS_VERTICAL_ONLY);
     GameServer _gameServer;
 
-    boolean _undoPending;
-    boolean _undoResponse;
 
     // AI used for hint suggestions (configured like opponent AI).
     private String _hintAiName = "MultiMaxAI";
@@ -154,9 +152,6 @@ public class GUIGameClient extends DefaultGameObserver
 	_gamePanel.addActionListener( this );
 
 
-	UndoListener undoListener = new UndoListener();
-	_gamePanel.okayButton.addActionListener( undoListener );
-	_gamePanel.cancelButton.addActionListener( undoListener );
 
 	_gamePanel.hintButton.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -195,21 +190,13 @@ public class GUIGameClient extends DefaultGameObserver
 
 	Menu gameMenu = new Menu( "Game" );
 
-	MenuItem saveItem = new MenuItem("Save (Server View)");
-	MenuItem saveLocalItem = new MenuItem("Save (Local View)");	
+	MenuItem saveLocalItem = new MenuItem("Save Game");	
 	MenuItem exitItem = new MenuItem("Exit");	
-	MenuItem undoItem = new MenuItem("Undo Move");	
-	MenuItem undoNItem = new MenuItem("Undo 3 Moves");	
+	MenuItem undoItem = new MenuItem("Undo");	
 
-	saveItem.setEnabled( false );
-	saveItem.addActionListener( new ActionListener() {
-	    public void actionPerformed( ActionEvent ae ) {
-	       //_gameServer.saveGame( "SAVE_GAME" ); 
-	    }});
 	saveLocalItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
-		ResourceLoader.fileSaveObject( _gamePanel._game, 
-					       "LOCAL_SAVE_GAME" ); 
+		saveGame();
 	    }});
 	exitItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -220,16 +207,9 @@ public class GUIGameClient extends DefaultGameObserver
 		new Thread(){ public void run() {
 		    undoMoves( 1 );}}.start();
 	    }});
-	undoNItem.addActionListener( new ActionListener() {
-	    public void actionPerformed( ActionEvent ae ) {
-		new Thread(){ public void run() {
-		    undoMoves( 3 );}}.start();
-	    }});
 
-	gameMenu.add( saveItem );
 	gameMenu.add( saveLocalItem );
 	gameMenu.add( undoItem );
-	gameMenu.add( undoNItem );
 	gameMenu.add( new MenuItem("-" ));
 	gameMenu.add( exitItem );
 
@@ -294,13 +274,70 @@ public class GUIGameClient extends DefaultGameObserver
 	}
     }
 
+
+    private void saveGame()
+    {
+	com.tigrisgame.rules.TigrisGame game = _gamePanel._game;
+	if ( game == null ) {
+	    _gamePanel.setStatusField( "No game to save." );
+	    return;
+	}
+
+	String leader = "player";
+	try {
+	    leader = game.getPlayer( _humanDynasty ).getName();
+	} catch ( Exception e ) {
+	    // fall back to generic name
+	}
+	String dynasty = dynastyName( _humanDynasty );
+	String stamp = new java.text.SimpleDateFormat( "yyyyMMdd-HHmmss" )
+	    .format( new java.util.Date() );
+	String filename = sanitizeForFilename( leader ) + "-" +
+	    sanitizeForFilename( dynasty ) + "-" + stamp + ".save";
+
+	boolean ok = ResourceLoader.fileSaveObject( game, filename );
+	if ( ok ) {
+	    _gamePanel.logEvent( "Game saved to " + filename + "." );
+	    _gamePanel.logEvent( "To resume later: java -jar dist/lib/tigrisgame.jar " +
+				 filename );
+	    _gamePanel.setStatusField( "Saved game to " + filename );
+	} else {
+	    _gamePanel.setStatusField( "Failed to save game to " + filename );
+	}
+    }
+
+    private static String sanitizeForFilename( String value )
+    {
+	if ( value == null )
+	    return "unknown";
+	String s = value.trim().toLowerCase();
+	StringBuffer buf = new StringBuffer();
+	for ( int i = 0; i < s.length(); i++ ) {
+	    char c = s.charAt( i );
+	    if ( (c >= 'a' && c <= 'z') ||
+		 (c >= '0' && c <= '9') ||
+		 c == '-' || c == '_' ) {
+		buf.append( c );
+	    } else if ( c == ' ' || c == '.' || c == '\t' ) {
+		buf.append( '-' );
+	    }
+	    // skip other chars
+	}
+	String result = buf.toString();
+	while ( result.indexOf( "--" ) >= 0 )
+	    result = result.replace( "--", "-" );
+	while ( result.startsWith( "-" ) )
+	    result = result.substring( 1 );
+	while ( result.endsWith( "-" ) )
+	    result = result.substring( 0, result.length() - 1 );
+	if ( result.length() == 0 )
+	    return "unknown";
+	return result;
+    }
     public void undoMoves( int number )
     {
  	boolean oldMovesEnabled = _gamePanel.getMovesEnabled();
 	_gamePanel.setMovesEnabled( false );
-	_gamePanel.setStatusField( "Waiting for permission " +
-				   "from other players to undo " +
-				   number + " move(s).");
  	try {
  	    _gameServer.undoMoves( this, number );
  	} catch (ServerException se) {
@@ -441,28 +478,6 @@ public class GUIGameClient extends DefaultGameObserver
 	return true;
     }
 
-    public synchronized boolean requestUndoMoves( int number )
-    {
-	_undoResponse = false;
-	_undoPending = true;
-
-	_gamePanel.setMovesEnabled( false );
-	_gamePanel.setStatusField( "Your opponent would like to undo " +
-				   "the last " + number + " move(s)." );
-
-	try {
-	    wait();
-	} catch (InterruptedException ie) {
-	    if ( verbosity > 0 )
-		System.out.println("GUIGameClient interrupted " +
-				   "in requestUndoMove!!");
-	}
-
-	_undoPending = false;
-
-	return _undoResponse;
-    }
-
     public void yourMove()
     {
 	TigrisGame game = getGame();
@@ -527,26 +542,6 @@ public class GUIGameClient extends DefaultGameObserver
 	    catch( Exception ex) {
 		ex.printStackTrace();
 	    }
-	}
-    }
-
-    public synchronized void handleUndoResponse( boolean response )
-    {
-	if ( _undoPending ) {
-	    _undoResponse = response;
-	    _gamePanel.setStatusField("");
-	    notify();
-	}
-    }
-
-    class UndoListener implements ActionListener
-    { 
-	public void actionPerformed( ActionEvent ae )
-	{
-	    if ( ae.getSource() == _gamePanel.okayButton )
-		handleUndoResponse( true );
-	    else if ( ae.getSource() == _gamePanel.cancelButton ) 
-		handleUndoResponse( false );
 	}
     }
 

@@ -247,11 +247,6 @@ public void setGameServer( GameServer gameServer )
 
    
 
-   public boolean requestUndoMoves( int number )
-   {
-      return true;
-   }
-   
    Thread workerThread;
 private int threadCount = 1;
    public synchronized void yourMove()
@@ -340,7 +335,10 @@ private int threadCount = 1;
       
       try {
 	 Move move = miniMax( game );
-	 gameServer.makeMove( this, move );
+	 synchronized( this ) {
+	    if ( ! abortSearch )
+	       gameServer.makeMove( this, move );
+	 }
       } 
       catch (IllegalMoveException ime)
 	 { ime.printStackTrace(); }

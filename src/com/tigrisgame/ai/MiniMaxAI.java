@@ -186,11 +186,6 @@ public class MiniMaxAI
       return nextMove;
    }
 
-   public boolean requestUndoMoves( int number )
-   {
-      return true;
-   }
-   
    Thread workerThread;
    public synchronized void yourMove()
    {
