@@ -740,7 +740,7 @@ family was created specifically to supersede it.
     board layout with the same number of river cells as the default map;
     rivers grow by random walks from the board edge and avoid 2x2/parallel
     runs most of the time.  The map always keeps 10 starting temples: the
-    four `*` temples stay within three spaces of their corners and no two
-    temples are closer than two spaces apart, and temples are never placed
-    on (or next to) a river.
+    four `*` temples stay within three spaces of their corners, no two
+    temples are less than three spaces apart, temples never sit on the map
+    edge, and temples are never placed on (or next to) a river.
 

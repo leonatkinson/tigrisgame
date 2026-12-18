@@ -65,6 +65,9 @@ public class RandomMapGeneratorTest
 				 isRiverCell( sp ) );
 		    assertFalse( "temple adjacent to river at " + rr + "," + cc + ctx,
 				 hasAdjacentRiver( board, rr, cc ) );
+		    assertTrue( "temple on map edge at " + rr + "," + cc + ctx,
+				rr > 0 && rr < board.getNumRows() - 1 &&
+				cc > 0 && cc < board.getNumCols() - 1 );
 		}
 	    }
 	}
@@ -84,7 +87,7 @@ public class RandomMapGeneratorTest
 		assertTrue( "temples too close (" + dist + ") at " +
 			    temples.get( ii )[0] + "," + temples.get( ii )[1] +
 			    " and " + temples.get( jj )[0] + "," + temples.get( jj )[1] + ctx,
-			    dist >= 3 );
+			    dist >= 4 );
 	    }
 	}
     }
