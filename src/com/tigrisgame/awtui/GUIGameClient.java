@@ -98,6 +98,7 @@ public class GUIGameClient extends DefaultGameObserver
     private int _newGameRequestedDynasty = 0;
     private String _newGameHumanName = null;
     private boolean _newGameRandomMap = false;
+    private String _newGameAiName = "MultiMaxAI";
 
     // optional JSONL result log; null when result tracking is off.
     private GameResultTracker _resultTracker = null;
@@ -204,8 +205,7 @@ public class GUIGameClient extends DefaultGameObserver
 
 	newItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
-		new Thread(){ public void run() {
-		    newGameFromMenu(); }}.start();
+		showNewGameDialog();
 	    }});
 	saveLocalItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -294,6 +294,37 @@ public class GUIGameClient extends DefaultGameObserver
     }
 
 
+    private void showNewGameDialog()
+    {
+	NewGameDialog.NewGameSettings settings =
+	    NewGameDialog.showDialog( _frame,
+				      _newGameNumPlayers,
+				      _newGameRequestedDynasty,
+				      _newGameHumanName,
+				      _newGameRandomMap,
+				      _newGameAiName );
+	if ( settings == null )
+	    return;
+
+	_newGameNumPlayers = settings.numPlayers;
+	_newGameRequestedDynasty = settings.dynasty;
+	_newGameHumanName = settings.humanName;
+	_newGameRandomMap = settings.randomMap;
+	_newGameAiName = settings.aiName;
+	_hintAiName = settings.aiName;
+	// make dialog-selected AI options apply to newly created AIs too.
+	setAiProperty( "tigris.ai.actionDepth", settings.actionDepth );
+	setAiProperty( "tigris.ai.trueDepth", settings.trueDepth );
+	setAiProperty( "tigris.ai.prune", settings.prune );
+	setAiProperty( "tigris.ai.keepProb", settings.keepProb );
+	setAiProperty( "tigris.ai.thinkMillis", settings.thinkMillis );
+	if ( settings.delay >= 0 )
+	    moveDelaySeconds = settings.delay;
+
+	new Thread(){ public void run() {
+	    newGameFromMenu(); }}.start();
+    }
+
     private void newGameFromMenu()
     {
 	if ( ! ( _gameServer instanceof com.tigrisgame.rules.GameServerImpl ) ) {
@@ -330,7 +361,7 @@ public class GUIGameClient extends DefaultGameObserver
 		}
 
 		com.tigrisgame.rules.GameObserver ai =
-		    createAI( server, _hintAiName );
+		    createAI( server, _newGameAiName );
 		((com.tigrisgame.rules.DefaultGameObserver) ai).
 		    setName( playerNames[ dynasty ] );
 		server.assignPlayer( ai, dynasty );
@@ -834,6 +865,7 @@ public class GUIGameClient extends DefaultGameObserver
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
+	client._newGameAiName = aiName;
 	client._newGameNumPlayers = newGameNumPlayers;
 	client._newGameRequestedDynasty = requestedDynasty;
 	client._newGameHumanName = humanName;
@@ -1081,6 +1113,23 @@ public class GUIGameClient extends DefaultGameObserver
 	if ( keepProb >= 0 )
 	    ai.setKeepProb( keepProb );
 	return ai;
+    }
+
+    /** apply a dialog-selected AI tuning value; -1 means "unset". */
+    private static void setAiProperty( String name, int value )
+    {
+	if ( value >= 0 )
+	    System.setProperty( name, Integer.toString( value ) );
+	else
+	    System.clearProperty( name );
+    }
+
+    private static void setAiProperty( String name, double value )
+    {
+	if ( value >= 0 )
+	    System.setProperty( name, Double.toString( value ) );
+	else
+	    System.clearProperty( name );
     }
 
     private static int intProperty( String name, int dflt )
