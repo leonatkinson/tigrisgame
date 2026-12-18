@@ -231,6 +231,8 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
 ### Menus
 
 * *Game*
+  * **New Game** — start a fresh game using the same command-line
+    settings (player count, dynasty/name, random-map flag and AI type)
   * **Save Game** — choose where to save the game (the filename is
     prefilled with your leader, dynasty and a timestamp); the game log
     shows the saved path and how to resume it
@@ -752,8 +754,13 @@ family was created specifically to supersede it.
     on the server and AIs skip sending a move after an abort, preventing
     stale AI moves from racing with an undo.
   * Removed the disabled "Save (Server View)" menu stub.  **Save Game**
-    now names the file after the leader, dynasty and timestamp (for
-    example `gilgamesh-lion-20261218-171522.save`), logs the filename,
-    and reminds the player how to resume.  `play.sh` forwards arguments
-    so a saved game can be resumed with `./play.sh <savefile>`.
+    now opens a save dialog prefilled with a filename named after the
+    leader, dynasty and timestamp (for example
+    `gilgamesh-lion-20261218-171522.save`), logs the filename, and reminds
+    the player how to resume.  **Load Game...** opens a load dialog and
+    restores saved player names.  `play.sh` forwards arguments so a
+    saved game can be resumed with `./play.sh <savefile>`.
+  * Added a **New Game** menu item that starts a fresh game using the
+    same command-line settings (player count, requested dynasty/name,
+    random-map flag and AI type).
 

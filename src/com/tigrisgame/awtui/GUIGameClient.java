@@ -93,6 +93,12 @@ public class GUIGameClient extends DefaultGameObserver
     private String _hintAiName = "MultiMaxAI";
     private volatile boolean _hintThinking = false;
 
+    // settings used by the New Game menu item (set from command line).
+    private int _newGameNumPlayers = 4;
+    private int _newGameRequestedDynasty = 0;
+    private String _newGameHumanName = null;
+    private boolean _newGameRandomMap = false;
+
     // optional JSONL result log; null when result tracking is off.
     private GameResultTracker _resultTracker = null;
 
@@ -190,11 +196,17 @@ public class GUIGameClient extends DefaultGameObserver
 
 	Menu gameMenu = new Menu( "Game" );
 
+	MenuItem newItem = new MenuItem("New Game");	
 	MenuItem saveLocalItem = new MenuItem("Save Game");	
 	MenuItem loadItem = new MenuItem("Load Game...");	
 	MenuItem exitItem = new MenuItem("Exit");	
 	MenuItem undoItem = new MenuItem("Undo");	
 
+	newItem.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		new Thread(){ public void run() {
+		    newGameFromMenu(); }}.start();
+	    }});
 	saveLocalItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
 		saveGame();
@@ -213,6 +225,7 @@ public class GUIGameClient extends DefaultGameObserver
 		    undoMoves( 1 );}}.start();
 	    }});
 
+	gameMenu.add( newItem );
 	gameMenu.add( saveLocalItem );
 	gameMenu.add( loadItem );
 	gameMenu.add( undoItem );
@@ -280,6 +293,55 @@ public class GUIGameClient extends DefaultGameObserver
 	}
     }
 
+
+    private void newGameFromMenu()
+    {
+	if ( ! ( _gameServer instanceof com.tigrisgame.rules.GameServerImpl ) ) {
+	    _gamePanel.setStatusField( "Cannot start a new game: unsupported server." );
+	    return;
+	}
+	com.tigrisgame.rules.GameServerImpl server =
+	    (com.tigrisgame.rules.GameServerImpl) _gameServer;
+	try {
+	    try { server.abortGame(); } catch ( Exception e ) { /* ignore */ }
+
+	    int numPlayers = _newGameNumPlayers;
+	    if ( numPlayers < 2 || numPlayers > 4 )
+		numPlayers = 4;
+	    com.tigrisgame.rules.GameOptions options =
+		new com.tigrisgame.rules.GameOptions( numPlayers );
+	    options.randomMap = _newGameRandomMap;
+	    server.newGame( options );
+
+	    int humanDynasty = _newGameRequestedDynasty;
+	    if ( humanDynasty < 0 || humanDynasty >= numPlayers )
+		humanDynasty = 0;
+	    setHumanDynasty( humanDynasty );
+
+	    String [] playerNames =
+		PlayerNames.choose( numPlayers, humanDynasty,
+				    _newGameHumanName, new java.util.Random() );
+	    setName( playerNames[ humanDynasty ] );
+
+	    for ( int dynasty = 0; dynasty < numPlayers; dynasty ++ ) {
+		if ( dynasty == humanDynasty ) {
+		    server.assignPlayer( this, dynasty );
+		    continue;
+		}
+
+		com.tigrisgame.rules.GameObserver ai =
+		    createAI( server, _hintAiName );
+		((com.tigrisgame.rules.DefaultGameObserver) ai).
+		    setName( playerNames[ dynasty ] );
+		server.assignPlayer( ai, dynasty );
+	    }
+
+	    server.startGame();
+	} catch ( Exception e ) {
+	    e.printStackTrace();
+	    _gamePanel.setStatusField( "New game failed: " + e.getMessage() );
+	}
+    }
 
     private void saveGame()
     {
@@ -713,6 +775,12 @@ public class GUIGameClient extends DefaultGameObserver
 
 	int requestedDynasty = parseDynasty( dynastyArg );
 
+	// remember command-line settings so the New Game menu item can
+	// create the same kind of game.
+	int newGameNumPlayers = intProperty( "tigris.players", 4 );
+	if ( newGameNumPlayers < 2 || newGameNumPlayers > 4 )
+	    newGameNumPlayers = 4;
+
 	GameServerImpl server = new GameServerImpl();
 	if ( saveFile != null ) {
 	    if ( randomMap )
@@ -766,6 +834,10 @@ public class GUIGameClient extends DefaultGameObserver
 	Frame frame = new Frame();
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
+	client._newGameNumPlayers = newGameNumPlayers;
+	client._newGameRequestedDynasty = requestedDynasty;
+	client._newGameHumanName = humanName;
+	client._newGameRandomMap = randomMap;
 	client.setHumanDynasty( humanDynasty );
 
 	// give every seat a unique name from the pool; --name lets the
