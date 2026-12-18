@@ -191,12 +191,17 @@ public class GUIGameClient extends DefaultGameObserver
 	Menu gameMenu = new Menu( "Game" );
 
 	MenuItem saveLocalItem = new MenuItem("Save Game");	
+	MenuItem loadItem = new MenuItem("Load Game...");	
 	MenuItem exitItem = new MenuItem("Exit");	
 	MenuItem undoItem = new MenuItem("Undo");	
 
 	saveLocalItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
 		saveGame();
+	    }});
+	loadItem.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		loadGameFromDialog();
 	    }});
 	exitItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -209,6 +214,7 @@ public class GUIGameClient extends DefaultGameObserver
 	    }});
 
 	gameMenu.add( saveLocalItem );
+	gameMenu.add( loadItem );
 	gameMenu.add( undoItem );
 	gameMenu.add( new MenuItem("-" ));
 	gameMenu.add( exitItem );
@@ -295,14 +301,84 @@ public class GUIGameClient extends DefaultGameObserver
 	String filename = sanitizeForFilename( leader ) + "-" +
 	    sanitizeForFilename( dynasty ) + "-" + stamp + ".save";
 
-	boolean ok = ResourceLoader.fileSaveObject( game, filename );
+	FileDialog fd = new FileDialog( _frame, "Save Game", FileDialog.SAVE );
+	fd.setFile( filename );
+	fd.setVisible( true );
+	String dir = fd.getDirectory();
+	String chosen = fd.getFile();
+	if ( dir == null || chosen == null )
+	    return;
+	String path = dir + chosen;
+
+	boolean ok = ResourceLoader.fileSaveObject( game, path );
 	if ( ok ) {
-	    _gamePanel.logEvent( "Game saved to " + filename + "." );
+	    _gamePanel.logEvent( "Game saved to " + path + "." );
 	    _gamePanel.logEvent( "To resume later: java -jar dist/lib/tigrisgame.jar " +
-				 filename );
-	    _gamePanel.setStatusField( "Saved game to " + filename );
+				 path );
+	    _gamePanel.setStatusField( "Saved game to " + path );
 	} else {
-	    _gamePanel.setStatusField( "Failed to save game to " + filename );
+	    _gamePanel.setStatusField( "Failed to save game to " + path );
+	}
+    }
+
+    private void loadGameFromDialog()
+    {
+	FileDialog fd = new FileDialog( _frame, "Load Game", FileDialog.LOAD );
+	fd.setFile( "*.save" );
+	fd.setVisible( true );
+	String dir = fd.getDirectory();
+	String chosen = fd.getFile();
+	if ( dir == null || chosen == null )
+	    return;
+	final String path = dir + chosen;
+	new Thread(){ public void run() {
+	    loadGameFile( path ); }}.start();
+    }
+
+    private void loadGameFile( String path )
+    {
+	if ( ! ( _gameServer instanceof com.tigrisgame.rules.GameServerImpl ) ) {
+	    _gamePanel.setStatusField( "Cannot load game: unsupported server." );
+	    return;
+	}
+	com.tigrisgame.rules.GameServerImpl server =
+	    (com.tigrisgame.rules.GameServerImpl) _gameServer;
+	try {
+	    try { server.abortGame(); } catch ( Exception e ) { /* ignore */ }
+
+	    server.loadGame( path );
+
+	    int numPlayers = server.getMoveHistory().getGame().getNumPlayers();
+	    int humanDynasty = _humanDynasty;
+	    if ( humanDynasty >= numPlayers ) {
+		humanDynasty = 0;
+		setHumanDynasty( humanDynasty );
+	    }
+
+	    String currentName = getName();
+	    String [] playerNames =
+		PlayerNames.choose( numPlayers, humanDynasty, currentName,
+				    new java.util.Random() );
+	    setName( playerNames[ humanDynasty ] );
+
+	    for ( int dynasty = 0; dynasty < numPlayers; dynasty ++ ) {
+		if ( dynasty == humanDynasty ) {
+		    server.assignPlayer( this, dynasty );
+		    continue;
+		}
+
+		com.tigrisgame.rules.GameObserver ai =
+		    createAI( server, _hintAiName );
+		((com.tigrisgame.rules.DefaultGameObserver) ai).
+		    setName( playerNames[ dynasty ] );
+		server.assignPlayer( ai, dynasty );
+	    }
+
+	    _gamePanel.logEvent( "Loaded game from " + path + "." );
+	    server.startGame();
+	} catch ( Exception e ) {
+	    e.printStackTrace();
+	    _gamePanel.setStatusField( "Load failed: " + e.getMessage() );
 	}
     }
 
@@ -342,6 +418,10 @@ public class GUIGameClient extends DefaultGameObserver
  	    _gameServer.undoMoves( this, number );
  	} catch (ServerException se) {
  	    _gamePanel.setStatusField( se.getMessage() );
+ 	    _gamePanel.setMovesEnabled( oldMovesEnabled );
+ 	} catch (Exception e) {
+ 	    e.printStackTrace();
+ 	    _gamePanel.setStatusField( "Undo failed: " + e );
  	    _gamePanel.setMovesEnabled( oldMovesEnabled );
  	}
     }

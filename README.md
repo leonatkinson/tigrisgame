@@ -231,9 +231,10 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
 ### Menus
 
 * *Game*
-  * **Save Game** — save the game to a file named after your leader,
-    dynasty and a timestamp (the game log shows the filename and how
-    to resume it)
+  * **Save Game** — choose where to save the game (the filename is
+    prefilled with your leader, dynasty and a timestamp); the game log
+    shows the saved path and how to resume it
+  * **Load Game...** — open a saved game file
   * **Undo** — undo moves back to the point where it is your turn
   * **Exit**
 * *Options*

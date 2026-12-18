@@ -464,6 +464,8 @@ public class GameServerImpl implements GameSetupServer
 	do {
 	    _moveHistory.removeLastMove();
 	    _game = _moveHistory.getGame();
+	    if ( _game == null )
+		throw new ServerException("Undo failed: could not restore game state");
 	} while ( _game.getMoveDynasty() != playerIndex
 		  && _moveHistory.size() > 1 );
 
