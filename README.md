@@ -231,10 +231,10 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
 ### Menus
 
 * *Game*
-  * **Save (Local View)** — save the game you see to a file
-  * **Undo Move** / **Undo 3 Moves** — request an undo; any human
-    opponents must approve it (computer opponents approve
-    automatically)
+  * **Save Game** — save the game to a file named after your leader,
+    dynasty and a timestamp (the game log shows the filename and how
+    to resume it)
+  * **Undo** — undo moves back to the point where it is your turn
   * **Exit**
 * *Options*
   * **Show Grid** — draw the coordinate labels around the board
@@ -312,12 +312,9 @@ leaders orphaned by the monument placement are removed.
 
 ### Undoing moves
 
-Choose *Game → Undo Move* (or *Undo 3 Moves*). Every other player is
-asked to approve the undo; computer opponents approve automatically.
-When a human opponent is asked, the status field shows "Waiting for
-permission from other players" while they decide, and on their side
-the request appears as a prompt to accept with **OK** or reject with
-**Cancel**. Undo requests sent to you appear the same way.
+Choose *Game → Undo*. The game undoes at least one move and continues
+undoing until it is your turn again, so you can step back past
+computer moves without repeated undo requests.
 
 ### End of game
 
@@ -740,7 +737,22 @@ family was created specifically to supersede it.
     board layout with the same number of river cells as the default map;
     rivers grow by random walks from the board edge and avoid 2x2/parallel
     runs most of the time.  The map always keeps 10 starting temples: the
-    four `*` temples stay within three spaces of their corners, no two
-    temples are less than three spaces apart, temples never sit on the map
-    edge, and temples are never placed on (or next to) a river.
+    four `*` temples stay within three spaces of their corners and no two
+    temples are closer than two spaces apart, and temples are never placed
+    on (or next to) a river.
+* **1.6 Undo/Save and Random-Map Rules**
+  * Random maps now keep temples off the map edge and require at least
+    three spaces between any two temples (Chebyshev distance >= 4).
+    Temples are placed before rivers are grown so rivers cannot occupy
+    or border a temple space.
+  * Undo is now a single **Undo** menu item with no opponent-approval
+    prompt: it undoes at least one move and continues until it is the
+    human player's turn again.  `makeMove`/`undoMoves` are synchronized
+    on the server and AIs skip sending a move after an abort, preventing
+    stale AI moves from racing with an undo.
+  * Removed the disabled "Save (Server View)" menu stub.  **Save Game**
+    now names the file after the leader, dynasty and timestamp (for
+    example `gilgamesh-lion-20261218-171522.save`), logs the filename,
+    and reminds the player how to resume.  `play.sh` forwards arguments
+    so a saved game can be resumed with `./play.sh <savefile>`.
 

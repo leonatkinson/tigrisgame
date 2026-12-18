@@ -344,7 +344,7 @@ public class GameServerImpl implements GameSetupServer
 	_started = false;
     }
     
-    public void makeMove( GameObserver obs, Move move )
+    public synchronized void makeMove( GameObserver obs, Move move )
 	throws ServerException, IllegalMoveException
     {
 	if ( ! _started ) {
@@ -435,91 +435,40 @@ public class GameServerImpl implements GameSetupServer
 	_players[ _game.getMoveDynasty() ].yourMove();	
     }
 
-    public void undoMoves( GameObserver obs, int number )
+    public synchronized void undoMoves( GameObserver obs, int number )
 	throws ServerException
     {
 	if ( ! _started ) {
 	    throw new ServerException("No game in progress, " +
-				      "cannot make a move");
+				      "cannot undo a move");
 	}
 
-	boolean isPlayer = false;
+	int playerIndex = -1;
 	for ( int pp=0; pp < _players.length; pp++ ) {
 	    if ( _players[pp] == obs ) 
-		isPlayer = true;
+		playerIndex = pp;
 	}
-	if ( ! isPlayer ) {
+	if ( playerIndex < 0 ) {
 	    throw new ServerException("Only a player may ask to undoMove");
 	}
 
-	// check illegal of irrelavent move numbers.
-	if ( number < 0 ) {
-	    throw new ServerException("Cannot undo a negative" +
-				      " number of moves");
-	} 
-	else if ( number == 0 ) {
-	    return;
-	}
-	else if ( number > _moveHistory.size()-1 ) {
-	    throw new ServerException("Cannot undo " + number + " moves," +
-				      " only " + (_moveHistory.size()-1) + 
-				      " can be undone" );
-	} 
-
-	message( "undoMoves " + number);
-	
-	Vector requestThreads = new Vector();
-	RequestUndoThread thread;
-	for ( int pp=0; pp < _players.length; pp++ ) {
-	    if ( _players[pp] != obs ) {
-		thread = new RequestUndoThread( _players[pp], number );
-		thread.start();
-		requestThreads.addElement( thread );
-	    }
+	// Undo at least one move, then keep undoing until it is this
+	// player's turn (or there are no more moves to undo).  This is
+	// done atomically before restarting so the AI cannot race ahead.
+	if ( _moveHistory.size() <= 1 ) {
+	    throw new ServerException("No moves to undo");
 	}
 
-	for ( Enumeration ee = requestThreads.elements(); 
-	      ee.hasMoreElements(); ) { 
-	    thread = (RequestUndoThread) ee.nextElement();
-	    try {
-		thread.join();
-	    } catch ( InterruptedException ie ) {
-		System.out.println( thread + " interrupted, assuming FALSE" ); 
-	    }
+	message( "undoMoves" );
 
-	    if ( ! thread.answer )
-		throw new ServerException( "Undo request denied by " +
-					   thread.obs.getName() );
-	}
-
-// 	System.out.println("undoing " + number + " moves ");
-
-	for ( int ii=0; ii< number; ii++ ) 
+	do {
 	    _moveHistory.removeLastMove();
-
-	// restore our copy of the game with the new latest from history.
-	_game = _moveHistory.getGame();
+	    _game = _moveHistory.getGame();
+	} while ( _game.getMoveDynasty() != playerIndex
+		  && _moveHistory.size() > 1 );
 
 	// restart the game.
 	reallyStartGame();
-    }
-
-    class RequestUndoThread extends Thread
-    {
-	GameObserver obs;
-	boolean answer = false;
-	int number = 1;
-
-	RequestUndoThread( GameObserver obs, int number )
-	{ 
-	    this.obs = obs; 
-	    this.number = number;
-	}
-
-	public void run() 
-	{
-	    answer = obs.requestUndoMoves( number );
-	}
     }
 
     public MoveHistory getMoveHistory()

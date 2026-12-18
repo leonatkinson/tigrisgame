@@ -30,8 +30,6 @@ public class TextGameClient extends DefaultGameObserver
     boolean yourMove = false;
     boolean killInput = false;
     boolean swapPending = false;
-    boolean undoPending = false;
-    boolean undoResponse = false;
 
     int firstPromptMode = GAME_MODE;
     boolean firstPrompt = true;
@@ -170,32 +168,6 @@ public class TextGameClient extends DefaultGameObserver
 	}
     }
 
-    // only one thread can ask to undo at a time.
-    public synchronized boolean requestUndoMoves( int number )
-    {
-	undoResponse = false;
-	undoPending = true;
-
-	synchronized ( _out ) {
-	    _out.println("Your opponent has requested to undo the last " + 
-			 number + " move(s)");
-	    _out.println("type undo to accept or any other command to reject.");
-	    prompt();
-	} 
-
-	try {
-	    wait();
-	} catch (InterruptedException ie) {
-	    if ( verbosity > 0 )
-		System.out.println("TextGameClient interrupted " +
-				   "in requestUndoMove!!");
-	}
-
-	System.out.println("TextGameClient requestUndoMove() = " 
-			   + undoResponse );
-
-	return undoResponse;
-    }
 
     public void yourMove()
     {
@@ -466,8 +438,7 @@ public class TextGameClient extends DefaultGameObserver
 	return str.toLowerCase();
     }
 
-    // checks for undo command, synched on "this" for coherence with
-    // request undo method.
+    // checks for undo command.
     synchronized void readUndo() throws FormatException
     {
 	String line = getRemainingString();
@@ -486,36 +457,15 @@ public class TextGameClient extends DefaultGameObserver
 		}
 	    }
 	    
-	    // if WE are asking.
-	    if ( undoPending == false ) {
-		_out.println("Requesting other players for permission" +
-			     " to undo last move ..." );
-		try {
-		    _gameServer.undoMoves( this, number );
-		    _out.println("Undo permission granted!");
-		} catch ( ServerException se ) {
-		    _out.println("" + se.getMessage() );
-		}
-	    }
-		
-	    // if THEY are asking, this command grants permission.
-	    else {
-		undoResponse = true;
-		notify();
+	    try {
+		_gameServer.undoMoves( this, number );
+	    } catch ( ServerException se ) {
+		_out.println("" + se.getMessage() );
 	    }
 
 	    // consume the whole string.
 	    _readIndex = _readLine.length();
 	} 
-
-	else {
-	    // if they didn't say "undo", the request was denied.
-	    if ( undoPending ) {
-		undoResponse = false;
-		undoPending = false;
-		notify();
-	    }
-	}
     }
 
     // checks for special commands and returns true if

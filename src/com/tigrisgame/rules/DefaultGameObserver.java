@@ -145,12 +145,6 @@ public class DefaultGameObserver implements GameObserver,
       player.setClock( clock );
    }
    
-   public boolean requestUndoMoves( int number )
-   {
-      message( "requestUndoMoves" );
-      return false;
-   }
-   
    public void yourMove()
    { 
       message( "yourMove" + ", state=" + _game.getState() );

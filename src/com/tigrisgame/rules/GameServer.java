@@ -23,12 +23,11 @@ public interface GameServer
     public void makeMove( GameObserver obs, Move move )
 	throws IllegalMoveException, ServerException;
 
-    // undoMove support will attempt to undo the last move made.
-    // first, a request will be send to all the players in the game
-    // if they accept or reject this.
-    // if all observers accept, the game will be restarted by 
-    // calling gameStart( g ), showScreen( ... ), and yourMove().
-    // if any observers reject, an exception will be thrown.
+    // Undo moves so the game returns to a state where it is obs's turn.
+    // Undoes at least one move, then continues until the requesting
+    // player is the one to move (or no more moves can be undone).
+    // The game is then restarted by calling gameStart(), showScreen(),
+    // and yourMove() as appropriate.
     public void undoMoves( GameObserver obs, int number )
 	throws ServerException;
 

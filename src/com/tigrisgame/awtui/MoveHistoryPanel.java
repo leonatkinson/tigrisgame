@@ -65,7 +65,6 @@ public class MoveHistoryPanel extends Panel implements GameObserver
 	moveHistory.gameEnd( dyns );
     }
 
-    public boolean requestUndoMoves( int number ) { return false; }
     public void yourMove() {}
     public String getName() { return "MoveHistoryPanel"; }
 

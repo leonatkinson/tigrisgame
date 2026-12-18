@@ -34,7 +34,6 @@ public interface GameObserver
     // perhaps yourMove could give a time left to make move ??
     // gameEnd is passed the dynasties sorted by finish order (winner at 0)
     void yourMove();
-    boolean requestUndoMoves( int number );
     void gameEnd( int [] dyns );
     String getName();
 }

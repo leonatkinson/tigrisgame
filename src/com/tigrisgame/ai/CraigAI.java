@@ -253,10 +253,6 @@ public class CraigAI extends DefaultGameObserver implements Runnable
 	thinkingThread.start();
     }
 
-    public boolean requestUndoMoves( int number )
-    {
-	return true;
-    }
 
     public void run()
     {
@@ -266,7 +262,7 @@ public class CraigAI extends DefaultGameObserver implements Runnable
 	Move responsePd = chooseMove();
 		
 	try {
-	    if ( responsePd != null ) {
+	    if ( responsePd != null && ! abortSearch ) {
 		gameServer.makeMove( this, responsePd );
 		if ( verbosity > 0 ) {
 		    ColorTextGame ctg = new ColorTextGame( getGame() );
