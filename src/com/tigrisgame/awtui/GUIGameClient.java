@@ -355,10 +355,16 @@ public class GUIGameClient extends DefaultGameObserver
 		setHumanDynasty( humanDynasty );
 	    }
 
-	    String currentName = getName();
-	    String [] playerNames =
-		PlayerNames.choose( numPlayers, humanDynasty, currentName,
-				    new java.util.Random() );
+	    // restore player names from the saved game when present.
+	    String [] playerNames = new String[ numPlayers ];
+	    for ( int i = 0; i < numPlayers; i++ ) {
+		String n = null;
+		try { n = server.getMoveHistory().getGame().getPlayer( i ).getName(); }
+		catch ( Exception ex ) { /* ignore */ }
+		if ( n == null || n.trim().length() == 0 )
+		    n = "Player " + (i + 1);
+		playerNames[ i ] = n;
+	    }
 	    setName( playerNames[ humanDynasty ] );
 
 	    for ( int dynasty = 0; dynasty < numPlayers; dynasty ++ ) {
