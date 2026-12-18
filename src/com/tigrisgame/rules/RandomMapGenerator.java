@@ -30,16 +30,16 @@ public final class RandomMapGenerator
 	int cols = board.getNumCols();
 	int targetRivers = countDefaultRiverCells();
 
-	boolean [][] river = new boolean[ rows ][ cols ];
-	for ( int attempt=0; attempt<50; attempt++ ) {
-	    clear( river, rows, cols );
-	    placeRivers( river, rows, cols, targetRivers, rand );
-	    if ( allCornerZonesHaveTempleSpace( river, rows, cols ) )
-		break;
-	}
-
+	// Temples are placed first: they need free space that is not on,
+	// and not next to, water, so the rivers are grown around them.
 	TempleSpot [] temples = defaultTempleSpots();
-	placeTemples( river, rows, cols, temples, rand );
+	for ( int attempt=0; attempt<100; attempt++ )
+	    if ( placeTemples( rows, cols, temples, rand ) )
+		break;
+
+	boolean [][] reserved = templeReserve( temples, rows, cols );
+	boolean [][] river = new boolean[ rows ][ cols ];
+	placeRivers( river, reserved, rows, cols, targetRivers, rand );
 
 	applyToBoard( board, river, rows, cols, temples );
     }
@@ -107,15 +107,16 @@ public final class RandomMapGenerator
 	return 3;
     }
 
-    private static void placeRivers( boolean [][] river, int rows, int cols,
+    private static void placeRivers( boolean [][] river, boolean [][] reserved,
+				     int rows, int cols,
 				     int targetRivers, Random rand )
     {
 	int placed = 0;
 	int attempts = 0;
 	while ( placed < targetRivers && attempts < targetRivers * 200 ) {
 	    attempts++;
-	    int [] start = randomEdgeCell( rows, cols, rand );
-	    if ( river[start[0]][start[1]] )
+	    int [] start = randomEdgeCell( reserved, rows, cols, rand );
+	    if ( start == null || river[start[0]][start[1]] )
 		continue;
 	    if ( isParallelRisk( river, rows, cols, start[0], start[1],
 				 -1, -1, -1 ) && rand.nextInt( 100 ) < 75 )
@@ -133,7 +134,7 @@ public final class RandomMapGenerator
 	    int walkSteps = 0;
 	    while ( placed < targetRivers && walkSteps < rows * cols ) {
 		walkSteps++;
-		int [] move = pickRiverMove( river, rows, cols,
+		int [] move = pickRiverMove( river, reserved, rows, cols,
 					     row, col, prevRow, prevCol,
 					     primaryDir, rand );
 		if ( move == null )
@@ -164,7 +165,7 @@ public final class RandomMapGenerator
 	    safety++;
 	    int rr = rand.nextInt( rows );
 	    int cc = rand.nextInt( cols );
-	    if ( river[rr][cc] )
+	    if ( river[rr][cc] || reserved[rr][cc] )
 		continue;
 	    if ( creates2x2( river, rows, cols, rr, cc ) && safety < rows * cols * 10 )
 		continue;
@@ -173,48 +174,53 @@ public final class RandomMapGenerator
 	}
     }
 
-    private static void clear( boolean [][] cells, int rows, int cols )
+    /** Cells a river may not enter: the temples and their 4-neighbors. */
+    private static boolean [][] templeReserve( TempleSpot [] temples,
+					       int rows, int cols )
     {
-	for ( int rr=0; rr<rows; rr++ )
-	    for ( int cc=0; cc<cols; cc++ )
-		cells[rr][cc] = false;
-    }
-
-    private static boolean allCornerZonesHaveTempleSpace( boolean [][] river,
-							  int rows, int cols )
-    {
-	for ( int corner=0; corner<4; corner++ )
-	    if ( ! hasCornerTempleSpace( river, rows, cols, corner ) )
-		return false;
-	return true;
-    }
-
-    private static boolean hasCornerTempleSpace( boolean [][] river, int rows, int cols,
-						 int corner )
-    {
-	int rMin = (corner == 0 || corner == 1) ? 0 : rows - 4;
-	int rMax = (corner == 0 || corner == 1) ? 3 : rows - 1;
-	int cMin = (corner == 0 || corner == 2) ? 0 : cols - 4;
-	int cMax = (corner == 0 || corner == 2) ? 3 : cols - 1;
-	for ( int rr=rMin; rr<=rMax; rr++ )
-	    for ( int cc=cMin; cc<=cMax; cc++ )
-		if ( ! isOnOrAdjacentToRiver( river, rows, cols, rr, cc ) )
-		    return true;
-	return false;
-    }
-
-    private static int [] randomEdgeCell( int rows, int cols, Random rand )
-    {
-	int side = rand.nextInt( 4 );
-	switch ( side ) {
-	case 0: return new int [] { 0, rand.nextInt( cols ) };
-	case 1: return new int [] { rows - 1, rand.nextInt( cols ) };
-	case 2: return new int [] { rand.nextInt( rows ), 0 };
-	default: return new int [] { rand.nextInt( rows ), cols - 1 };
+	boolean [][] reserved = new boolean[ rows ][ cols ];
+	for ( int ii=0; ii<temples.length; ii++ ) {
+	    TempleSpot spot = temples[ii];
+	    reserved[spot.row][spot.col] = true;
+	    for ( int dir=0; dir<DIRS.length; dir++ ) {
+		int rr = spot.row + DIRS[dir][0];
+		int cc = spot.col + DIRS[dir][1];
+		if ( rr >= 0 && rr < rows && cc >= 0 && cc < cols )
+		    reserved[rr][cc] = true;
+	    }
 	}
+	return reserved;
     }
 
-    private static int [] pickRiverMove( boolean [][] river, int rows, int cols,
+    /** Temples are never placed on the outer edge of the map. */
+    private static boolean isInterior( int row, int col, int rows, int cols )
+    {
+	return row > 0 && row < rows - 1 && col > 0 && col < cols - 1;
+    }
+
+    private static int [] randomEdgeCell( boolean [][] reserved,
+					  int rows, int cols, Random rand )
+    {
+	ArrayList cells = new ArrayList();
+	for ( int cc=0; cc<cols; cc++ ) {
+	    if ( ! reserved[0][cc] )
+		cells.add( new int [] { 0, cc } );
+	    if ( ! reserved[rows-1][cc] )
+		cells.add( new int [] { rows-1, cc } );
+	}
+	for ( int rr=1; rr<rows-1; rr++ ) {
+	    if ( ! reserved[rr][0] )
+		cells.add( new int [] { rr, 0 } );
+	    if ( ! reserved[rr][cols-1] )
+		cells.add( new int [] { rr, cols-1 } );
+	}
+	if ( cells.isEmpty() )
+	    return null;
+	return (int []) cells.get( rand.nextInt( cells.size() ) );
+    }
+
+    private static int [] pickRiverMove( boolean [][] river, boolean [][] reserved,
+					 int rows, int cols,
 					 int row, int col,
 					 int prevRow, int prevCol,
 					 int primaryDir, Random rand )
@@ -232,7 +238,7 @@ public final class RandomMapGenerator
 	    }
 	    if ( nr == prevRow && nc == prevCol )
 		continue;
-	    if ( river[nr][nc] )
+	    if ( river[nr][nc] || reserved[nr][nc] )
 		continue;
 	    int weight = 1;
 	    if ( primaryDir != -1 && dir == primaryDir )
@@ -262,7 +268,7 @@ public final class RandomMapGenerator
 	    int [] pick = (int []) choices.get( ii );
 	    if ( pick[0] >= 0 && pick[0] < rows &&
 		 pick[1] >= 0 && pick[1] < cols &&
-		 ! river[pick[0]][pick[1]] )
+		 ! river[pick[0]][pick[1]] && ! reserved[pick[0]][pick[1]] )
 		return pick;
 	}
 	return (int []) choices.get( rand.nextInt( choices.size() ) );
@@ -350,143 +356,64 @@ public final class RandomMapGenerator
 	return river[row][col];
     }
 
-    private static void placeTemples( boolean [][] river, int rows, int cols,
-				      TempleSpot [] temples, Random rand )
+    private static boolean placeTemples( int rows, int cols,
+					 TempleSpot [] temples, Random rand )
     {
-	boolean [][] valid = new boolean[ rows ][ cols ];
-	for ( int rr=0; rr<rows; rr++ )
-	    for ( int cc=0; cc<cols; cc++ )
-		valid[rr][cc] = ! isOnOrAdjacentToRiver( river, rows, cols, rr, cc );
-
-	// Randomized construction with restarts: corner (*) temples first so the
-	// corners are never taken by a regular temple.
-	for ( int attempt=0; attempt<500; attempt++ ) {
-	    if ( tryPlaceTemples( valid, rows, cols, temples, rand ) )
-		return;
+	// Greedy placement with restarts; on the empty board this succeeds
+	// almost immediately.  Separation is Chebyshev distance >= 4.
+	for ( int attempt=0; attempt<100; attempt++ ) {
+	    boolean [][] used = new boolean[ rows ][ cols ];
+	    if ( placeTemplesGreedy( rows, cols, temples, used, rand ) )
+		return true;
 	}
-
-	// Deterministic fallback: same construction without randomness, and if
-	// that still fails keep the original positions that are already valid.
-	for ( int attempt=0; attempt<200; attempt++ ) {
-	    if ( tryPlaceTemplesDeterministic( valid, rows, cols, temples ) )
-		return;
-	}
-	restoreBestTemples( valid, rows, cols, temples );
+	return false;
     }
 
-    private static boolean tryPlaceTemples( boolean [][] valid, int rows, int cols,
-					    TempleSpot [] temples, Random rand )
+    private static boolean placeTemplesGreedy( int rows, int cols,
+					       TempleSpot [] temples,
+					       boolean [][] used, Random rand )
     {
-	boolean [][] blocked = new boolean[ rows ][ cols ];
-	int [] order = templeOrder( temples );
-	for ( int oi=0; oi<order.length; oi++ ) {
-	    TempleSpot spot = temples[ order[oi] ];
-	    ArrayList candidates = new ArrayList();
-	    for ( int rr=0; rr<rows; rr++ ) {
-		for ( int cc=0; cc<cols; cc++ ) {
-		    if ( ! valid[rr][cc] || blocked[rr][cc] )
-			continue;
-		    if ( spot.corner >= 0 &&
-			 ! isWithinCorner( rr, cc, spot.corner, rows, cols ) )
-			continue;
-		    candidates.add( new int [] { rr, cc } );
+	// corner (*) temples first so a regular temple cannot take a corner.
+	for ( int pass=0; pass<2; pass++ ) {
+	    for ( int ii=0; ii<temples.length; ii++ ) {
+		TempleSpot spot = temples[ii];
+		if ( (pass == 0) != (spot.corner >= 0) )
+		    continue;
+		ArrayList candidates = new ArrayList();
+		for ( int rr=0; rr<rows; rr++ ) {
+		    for ( int cc=0; cc<cols; cc++ ) {
+			if ( used[rr][cc] || ! isInterior( rr, cc, rows, cols ) )
+			    continue;
+			if ( spot.corner >= 0 &&
+			     ! isWithinCorner( rr, cc, spot.corner, rows, cols ) )
+			    continue;
+			candidates.add( new int [] { rr, cc } );
+		    }
 		}
+		if ( candidates.isEmpty() )
+		    return false;
+		int [] pick = (int []) candidates.get( rand.nextInt( candidates.size() ) );
+		spot.row = pick[0];
+		spot.col = pick[1];
+		markAround( used, rows, cols, pick[0], pick[1] );
 	    }
-	    if ( candidates.isEmpty() )
-		return false;
-	    int [] pick = (int []) candidates.get( rand.nextInt( candidates.size() ) );
-	    spot.row = pick[0];
-	    spot.col = pick[1];
-	    blockAround( blocked, rows, cols, pick[0], pick[1] );
 	}
 	return true;
     }
 
-    private static boolean tryPlaceTemplesDeterministic( boolean [][] valid, int rows, int cols,
-							 TempleSpot [] temples )
+    private static void markAround( boolean [][] used, int rows, int cols,
+				    int row, int col )
     {
-	boolean [][] blocked = new boolean[ rows ][ cols ];
-	int [] order = templeOrder( temples );
-	for ( int oi=0; oi<order.length; oi++ ) {
-	    TempleSpot spot = temples[ order[oi] ];
-	    boolean placed = false;
-	    for ( int rr=0; rr<rows && ! placed; rr++ ) {
-		for ( int cc=0; cc<cols && ! placed; cc++ ) {
-		    if ( ! valid[rr][cc] || blocked[rr][cc] )
-			continue;
-		    if ( spot.corner >= 0 &&
-			 ! isWithinCorner( rr, cc, spot.corner, rows, cols ) )
-			continue;
-		    spot.row = rr;
-		    spot.col = cc;
-		    blockAround( blocked, rows, cols, rr, cc );
-		    placed = true;
-		}
-	    }
-	    if ( ! placed )
-		return false;
-	}
-	return true;
-    }
-
-    private static int [] templeOrder( TempleSpot [] temples )
-    {
-	// corner temples first; stable within each group.
-	int [] order = new int[ temples.length ];
-	int next = 0;
-	for ( int ii=0; ii<temples.length; ii++ )
-	    if ( temples[ii].corner >= 0 )
-		order[ next++ ] = ii;
-	for ( int ii=0; ii<temples.length; ii++ )
-	    if ( temples[ii].corner < 0 )
-		order[ next++ ] = ii;
-	return order;
-    }
-
-    private static void blockAround( boolean [][] blocked, int rows, int cols,
-				     int row, int col )
-    {
-	// temples must be at least 3 apart (Chebyshev), so keep a 2-cell radius clear.
-	for ( int rr=row-2; rr<=row+2; rr++ ) {
+	// temples must be more than two spaces apart (Chebyshev distance
+	// at least 4), so keep a 3-cell radius clear.
+	for ( int rr=row-3; rr<=row+3; rr++ ) {
 	    if ( rr < 0 || rr >= rows )
 		continue;
-	    for ( int cc=col-2; cc<=col+2; cc++ ) {
+	    for ( int cc=col-3; cc<=col+3; cc++ ) {
 		if ( cc < 0 || cc >= cols )
 		    continue;
-		blocked[rr][cc] = true;
+		used[rr][cc] = true;
 	    }
-	}
-    }
-
-    private static void restoreBestTemples( boolean [][] valid, int rows, int cols,
-					    TempleSpot [] temples )
-    {
-	// Last resort: keep valid positions, move every invalid temple to the
-	// first free cell that is at least not on/next to a river.
-	boolean [][] occupied = new boolean[ rows ][ cols ];
-	for ( int ii=0; ii<temples.length; ii++ )
-	    occupied[temples[ii].row][temples[ii].col] = true;
-	for ( int ii=0; ii<temples.length; ii++ ) {
-	    TempleSpot spot = temples[ii];
-	    if ( valid[spot.row][spot.col] )
-		continue;
-	    occupied[spot.row][spot.col] = false;
-	    boolean placed = false;
-	    for ( int rr=0; rr<rows && ! placed; rr++ ) {
-		for ( int cc=0; cc<cols && ! placed; cc++ ) {
-		    if ( ! valid[rr][cc] || occupied[rr][cc] )
-			continue;
-		    if ( spot.corner >= 0 &&
-			 ! isWithinCorner( rr, cc, spot.corner, rows, cols ) )
-			continue;
-		    spot.row = rr;
-		    spot.col = cc;
-		    occupied[rr][cc] = true;
-		    placed = true;
-		}
-	    }
-	    if ( ! placed )
-		occupied[spot.row][spot.col] = true;
 	}
     }
 
@@ -504,21 +431,6 @@ public final class RandomMapGenerator
 	else
 	    colOk = col >= cols - 4;
 	return rowOk && colOk;
-    }
-
-    private static boolean isOnOrAdjacentToRiver( boolean [][] river,
-						  int rows, int cols,
-						  int row, int col )
-    {
-	if ( isRiver( river, rows, cols, row, col ) )
-	    return true;
-	for ( int dir=0; dir<DIRS.length; dir++ ) {
-	    int nr = row + DIRS[dir][0];
-	    int nc = col + DIRS[dir][1];
-	    if ( isRiver( river, rows, cols, nr, nc ) )
-		return true;
-	}
-	return false;
     }
 
     private static void applyToBoard( Board2 board, boolean [][] river,
