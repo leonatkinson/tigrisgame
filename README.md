@@ -231,8 +231,9 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
 ### Menus
 
 * *Game*
-  * **New Game** — start a fresh game using the same command-line
-    settings (player count, dynasty/name, random-map flag and AI type)
+  * **New Game** — open a modal form prefilled from the command-line
+    settings; change players, leader name, dynasty, random map, AI and
+    AI tuning options, then choose Start
   * **Save Game** — choose where to save the game (the filename is
     prefilled with your leader, dynasty and a timestamp); the game log
     shows the saved path and how to resume it
@@ -760,7 +761,11 @@ family was created specifically to supersede it.
     the player how to resume.  **Load Game...** opens a load dialog and
     restores saved player names.  `play.sh` forwards arguments so a
     saved game can be resumed with `./play.sh <savefile>`.
-  * Added a **New Game** menu item that starts a fresh game using the
-    same command-line settings (player count, requested dynasty/name,
-    random-map flag and AI type).
+  * Added a **New Game** menu item with a modal form prefilled from the
+    command-line settings (player count, leader name, dynasty, random
+    map, AI class and AI tuning options). The form honors the UI scale
+    factor, shows the documented defaults when no command-line value is
+    set, and provides a hoverable `?` for each option with the README
+    help text. Start / Reset / Cancel buttons were provided and
+    MiniMaxAI is not offered for 3+ player games.
 
