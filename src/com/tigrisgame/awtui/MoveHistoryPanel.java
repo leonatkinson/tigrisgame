@@ -16,27 +16,29 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.Enumeration;
 import java.util.Vector;
+import javax.swing.*;
 
-public class MoveHistoryPanel extends Panel implements GameObserver
+public class MoveHistoryPanel extends JPanel implements GameObserver
 {
     MoveHistory moveHistory = new MoveHistory();
     Vector actionListeners = new Vector();
 
-    List moveList = new List( 50 );
-    Button moveHistoryButtons [] = new Button [] 
-	{ new Button("<<"), new Button("<"), 
-	  new Button(">"), new Button(">>") };
+    DefaultListModel<String> moveListModel = new DefaultListModel<String>();
+    JList<String> moveList = new JList<String>( moveListModel );
+    JButton moveHistoryButtons [] = new JButton [] 
+	{ new JButton("<<"), new JButton("<"), 
+	  new JButton(">"), new JButton(">>") };
 
     MoveHistoryPanel()
     {
-	Panel buttonPanel = new Panel();
+	JPanel buttonPanel = new JPanel();
 	buttonPanel.setLayout( new GridLayout( 1, 0 ));
 	for ( int ii=0; ii<moveHistoryButtons.length; ii++ ) {
 	    buttonPanel.add( moveHistoryButtons[ii] );
 	}
 
 	setLayout( new BorderLayout() );
-	add(  BorderLayout.NORTH, moveList );
+	add(  BorderLayout.CENTER, new JScrollPane( moveList ) );
 	add(  BorderLayout.SOUTH, buttonPanel );
     }
 
@@ -44,13 +46,13 @@ public class MoveHistoryPanel extends Panel implements GameObserver
     public void gameStart( TigrisGame g )
     {
 	moveHistory.gameStart( g );
-	moveList.removeAll();
+	moveListModel.clear();
     }
 
     public void moveMade( Move move )
     {
 	moveHistory.moveMade( move );
-	moveList.add( "" + move );
+	moveListModel.addElement( "" + move );
     }
 
     public void showScreen( int dynasty, TileHolder tiles )
@@ -104,12 +106,10 @@ public class MoveHistoryPanel extends Panel implements GameObserver
 	    panel.moveMade( Move.newSwapTiles( 0, new TileBag()));
 	}
 
-	Frame frame = new Frame( "Move History" );
+	JFrame frame = new JFrame( "Move History" );
 	frame.add( panel );
 	frame.pack();
-	frame.addWindowListener( new WindowAdapter() 
-	    { public void windowClosing( WindowEvent e ) 
-		{ System.exit(0); }});
+	frame.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 	frame.setVisible( true );
     }
 }

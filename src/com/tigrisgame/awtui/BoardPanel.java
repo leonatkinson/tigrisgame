@@ -15,12 +15,14 @@ import com.tigrisgame.rules.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
+import javax.swing.JPanel;
 
-public class BoardPanel extends Panel
+public class BoardPanel extends JPanel
 {
     // game dimenions -- constant for a particular board.
     // should be final if one BoardPanel can only draw one game,
@@ -53,9 +55,12 @@ public class BoardPanel extends Panel
     
     public BoardPanel()
     {
-	enableEvents( AWTEvent.MOUSE_EVENT_MASK );
-
 	setFont( gridFont );
+	addMouseListener( new MouseAdapter() {
+	    public void mousePressed( MouseEvent me ) {
+		handleMousePressed( me );
+	    }
+	});
 
 	// note: getSize() returns null until constructor done
 	// this could effect the first rendering.
@@ -247,49 +252,29 @@ public class BoardPanel extends Panel
 	    }
     }
     
-    // simply draws the buffered image,
-    // if no image draws a gray square
-    // implementations for "paint" seem inconsistant.
-    // win95 appletviewer called paint as a window was resizing and growing,
-    // and update when it was done.
-    // linux appletviewer calls only paint and only when it is done!
-    public void paint(Graphics g) 
+    // Draw the board into an offscreen buffer and paint it.  In Swing
+    // repaint() triggers paintComponent() (not the old AWT update()), so the
+    // buffer must be refreshed here.
+    public void paintComponent(Graphics g) 
     {
-	// not buffered image to draw, find out if we can get one.
-	if ( bufferImage != null )
-	    {
+	super.paintComponent(g);
+	if ( board != null ) {
+	    updateBufferSize( getWidth(), getHeight() );
+	    if ( bufferImage != null ) {
+		drawBoard();
 		g.drawImage(bufferImage,0,0,this);
+		return;
 	    }
-	else if ( board != null )
-	    {
-		// we have a board to paint!
-		// let's go about making the bufferedImage not null.
-		updateBufferSize( getSize().width, getSize().height );
-	    }
-	else
-	    {
-		// no hope. no buffer and no game.
-		g.setColor( Color.gray );
-		g.fillRect( 0,0,getSize().width, getSize().height );
-	    }
+	}
+	// no board / no buffer.
+	g.setColor( Color.gray );
+	g.fillRect( 0,0,getWidth(), getHeight() );
     }
     
-    // creates and resizes the buffered image if necessary. 
-    // then calls drawBoard (the board needs redrawing after
-    // a game event or a resize, these are the only times update
-    // or repaint are called so it's okay to do this
-    // every time ). then calls paint (as simmilar to AWT). 
+    // Legacy AWT-style entry point; keep it working for any callers.
     public void update(Graphics g) 
     { 
-	// DEBUG
-	// getHeight and getWidth aren't invented in jdk1.1
-	updateBufferSize(getSize().width, getSize().height );
-	
-	// always draw the board to the buffer
-	drawBoard();
-	
-	// then paint it to the screen.
-	paint(g);
+	repaint();
     }
 
     public void setBounds( int x, int y, int w, int h )
@@ -560,6 +545,7 @@ public class BoardPanel extends Panel
 	if ( bufferGraphics == null )
 	    return;
 
+	bufferGraphics.setFont( getFont() );
     	bufferGraphics.setColor( Color.black );
 	TigrisGraphics tg = new TigrisGraphics( bufferGraphics );
 
@@ -753,11 +739,10 @@ public class BoardPanel extends Panel
 	actionListeners.removeElement( al );
     }
 
-    public void processMouseEvent(MouseEvent me)
+    private void handleMousePressed(MouseEvent me)
     {
 	// or MouseEvent.MOUSE_CLICKED if you prefer.
-	if ( me.getID() == MouseEvent.MOUSE_PRESSED &&
-	     bufferDim != null )
+	if ( bufferDim != null )
 	    {
 		int col = (me.getX() - boardOrigin.width) / colWidth;
 		int row = (me.getY() - boardOrigin.height) / rowHeight;

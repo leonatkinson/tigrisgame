@@ -49,25 +49,29 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.Enumeration;
 import java.util.Vector;
+import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
-public class GamePanel extends Panel implements ActionListener, ItemListener
+public class GamePanel extends JPanel implements ActionListener, ItemListener
 {
     // Panels
     public BoardPanel boardPanel = new BoardPanel();
     private PlayerScreen playerScreen = new PlayerScreen();
-    private Panel rightPanel = new Panel();
-    private Panel bottomPanel = new Panel();
+    private JPanel rightPanel = new JPanel();
+    private JPanel bottomPanel = new JPanel();
     private ConflictPanel conflictPanel = new ConflictPanel();
-    private TextArea selectionTextArea = 
-	new TextArea( "text", 5, 20, TextArea.SCROLLBARS_NONE);
+    private JTextArea selectionTextArea = 
+	new JTextArea( "text", 5, 20 );
     private SelectionPanel actionSelectionPanel = new SelectionPanel();
-    private Panel selectionPanel = new Panel();
+    private JPanel selectionPanel = new JPanel();
     private CardLayout selectionCards = new CardLayout();
 
     // ?? maybe.
-    private Panel playerLabelPanel = new Panel();
+    private JPanel playerLabelPanel = new JPanel();
     private PlayerLabel [] playerLabels = new PlayerLabel[4];
-    private java.awt.List playerList = new java.awt.List( 7 );
+    private DefaultListModel<String> playerListModel = new DefaultListModel<String>();
+    private JList<String> playerList = new JList<String>( playerListModel );
 //     private TextArea statusField = 
 // 	new TextArea("-=- Status Field -=-", 2, 50, TextArea.SCROLLBARS_NONE);
     private Font fixedWidthFont =
@@ -85,12 +89,12 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     private int _humanDynasty = -1;
 
     // ***** TO MOVE TO CONTROL PANEL
-    private TextArea selectionField = 
-	new TextArea("-=- Selection Field -=-", 2, 50, TextArea.SCROLLBARS_NONE);
-    private Button tileBagButton = new Button("Tile Bag: ??");
-    protected Button hintButton = new Button("Hint");
-    protected Button okayButton = new Button("OK");
-    protected Button cancelButton = new Button("Cancel");
+    private JTextArea selectionField = 
+	new JTextArea("-=- Selection Field -=-", 2, 50 );
+    private JButton tileBagButton = new JButton("Tile Bag: ??");
+    protected JButton hintButton = new JButton("Hint");
+    protected JButton okayButton = new JButton("OK");
+    protected JButton cancelButton = new JButton("Cancel");
 
     protected boolean highlightLastAction = true;
 
@@ -129,7 +133,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 // 	statusField.setEditable( false );
 
 	// Layout and add Components and Panels.
-	Panel buttonPanel = new Panel();
+	JPanel buttonPanel = new JPanel();
 	buttonPanel.setLayout( new GridLayout( 0,2 ) );
 //  	Panel leftButtons = new Panel();
 //  	Panel rightButtons = new Panel();
@@ -154,7 +158,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 // 	selectionPanel.add( selectionTextArea, "text" );
 	selectionPanel.add( actionSelectionPanel, "action" );
 
-  	Panel rightMiddlePanel = new Panel();
+  	JPanel rightMiddlePanel = new JPanel();
   	rightMiddlePanel.setLayout( new BorderLayout());
 	//rightMiddlePanel.add( playerList, "North" );
 	rightMiddlePanel.add( selectionPanel, "Center" );
@@ -185,8 +189,8 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
   	bottomPanel.add( playerScreen, "Center");
 //  	bottomPanel.add( p1, "South" );
 
-  	Panel centerPanel = new Panel( new BorderLayout() );
-//  	Panel centerPanel = new Panel( new IterativeLayout());
+  	JPanel centerPanel = new JPanel( new BorderLayout() );
+//  	JPanel centerPanel = new JPanel( new IterativeLayout());
   	centerPanel.add( boardPanel, "Center" );
   	//centerPanel.add( playerScreen, "South" );
   	//centerPanel.add( selectionPanel, "East" );
@@ -216,7 +220,14 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	okayButton.addActionListener( this );
 	cancelButton.addActionListener( this );
 
-	playerList.addItemListener( this );
+	playerList.addListSelectionListener( new ListSelectionListener() {
+	    public void valueChanged( ListSelectionEvent e ) {
+		if ( e.getValueIsAdjusting() ) return;
+		int index = playerList.getSelectedIndex();
+		if ( index >= 3 && _game != null )
+		    setPlayerView( _game.getPlayer(index - 3) );
+	    }
+	});
 // 	gridCheckbox.addItemListener( this );
 // 	lastActionCheckbox.addItemListener( this );
 // 	kingdomCheckbox.addItemListener( this );
@@ -698,14 +709,14 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
     {
 	String spacePad = "                         "; // 25 spaces
 
-	playerList.removeAll();
+	playerListModel.clear();
 	// note: 20 spaces wide.
-	playerList.add( "Player List:            " );
+	playerListModel.addElement( "Player List:            " );
 	if ( _game.getState() != TigrisGame.GAME_OVER )
-	    playerList.add( "Name              Turn  " );
+	    playerListModel.addElement( "Name              Turn  " );
 	else
-	    playerList.add( "Name              Score " );
-	playerList.add( "------------------------" );
+	    playerListModel.addElement( "Name              Score " );
+	playerListModel.addElement( "------------------------" );
 
 	for ( int ii=0; ii< _game.getNumPlayers(); ii++) {
 
@@ -751,7 +762,7 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 			}
 		}
 	    // list.
-	    playerList.add( playerText );
+	    playerListModel.addElement( playerText );
 	}
     }
 
@@ -1441,16 +1452,13 @@ public class GamePanel extends Panel implements ActionListener, ItemListener
 	    game = new StandardGame( new GameOptions() );
 	}
 
-	Frame frame = new Frame("GamePanel");
+	JFrame frame = new JFrame("GamePanel");
 	GamePanel gp = new GamePanel();
 	gp.setGameView( game );
 	frame.add( gp );
 	frame.validate();
 	frame.setSize( 625,550 );
-	frame.addWindowListener( new WindowAdapter()
-	    { public void windowClosing( WindowEvent e ) 
-		{ System.exit(1);}
-	    });
+	frame.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 	frame.setVisible( true );
     }
 }

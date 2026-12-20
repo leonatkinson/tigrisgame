@@ -29,24 +29,27 @@ import com.tigrisgame.rules.Sphere;
 import com.tigrisgame.rules.Tile;
 
 import java.awt.*;
+import javax.swing.*;
 
-class ConflictPanel extends Panel
+class ConflictPanel extends JPanel
 {
     TileTable tiles = new TileTable();
     boolean verbose = false;
-    Label firstLabel = new Label( "firstLabel" );
-    Label secondLabel = new Label( "secondLabel" );
-    TextArea bottomText = new TextArea( "textArea", 1, 1, TextArea.SCROLLBARS_NONE );
+    JLabel firstLabel = new JLabel( "firstLabel" );
+    JLabel secondLabel = new JLabel( "secondLabel" );
+    JTextArea bottomText = new JTextArea( "textArea", 1, 1 );
     Font labelFont;
     
     ConflictPanel()
     {
-	Panel labelPanel = new Panel( new GridLayout( 2, 0 ));
+	JPanel labelPanel = new JPanel( new GridLayout( 2, 0 ));
 	labelPanel.add( firstLabel );
 	labelPanel.add( secondLabel );
 
 	bottomText.setEditable( false );
-	Panel panel = new Panel( new BorderLayout() );
+	bottomText.setLineWrap( true );
+	bottomText.setWrapStyleWord( true );
+	JPanel panel = new JPanel( new BorderLayout() );
 	panel.add( BorderLayout.NORTH, tiles );
 	panel.add( BorderLayout.CENTER, bottomText );
 
@@ -120,12 +123,13 @@ class ConflictPanel extends Panel
     public void repaint()
     {
 	super.repaint();
-	tiles.repaint();
+	if ( tiles != null )
+	    tiles.repaint();
     }
 
     public static void main( String args[] )
     {
-	final Frame f = new Frame("Conflict Panel");
+	final JFrame f = new JFrame("Conflict Panel");
 	ConflictPanel conf = new ConflictPanel();
 	if ( args.length > 1 )
 	    conf.setAttacker( new Player(1,"Bob"), 
@@ -143,13 +147,11 @@ class ConflictPanel extends Panel
 	f.setLayout( new BorderLayout() );
 	f.add( BorderLayout.CENTER, conf );
 	f.setSize( 300,300 );
-	/*f.addWindowListener( new WindowAdapter()
-	    { public void windowClosing( WindowEvent e ) 
-		{ f.dispose(); }});*/
+	f.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 	f.setVisible( true );
     }
 
-    class TileTable extends Panel
+    class TileTable extends JPanel
     {
 	// used in TigrisGraphics.drawTile
 	Tile tileColor;
@@ -212,13 +214,9 @@ class ConflictPanel extends Panel
 	}
 	
 
-	public void update( Graphics g )
+	public void paintComponent( Graphics g )
 	{
-	    paint( g );
-	}
-	
-	public void paint( Graphics g )
-	{
+	    super.paintComponent(g);
 	    Dimension size = this.getSize();
 	    TigrisGraphics tg = new TigrisGraphics( g );
 

@@ -14,17 +14,20 @@ import com.tigrisgame.rules.*;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
-import java.awt.Label;
-import java.awt.Panel;
-import java.awt.TextArea;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
-public class SelectionPanel extends Panel
+public class SelectionPanel extends JPanel
 {
-    private Label _topText = new Label();
+    private JLabel _topText = new JLabel();
     // running game log; everything (moves and instructions) is
     // appended to the bottom, and the view auto-scrolls to follow.
-    private TextArea _bottomText = new TextArea
-	( "", 1, 1, TextArea.SCROLLBARS_VERTICAL_ONLY );
+    private JTextArea _bottomText = new JTextArea( "", 1, 1 );
+    private JScrollPane _bottomScroll = new JScrollPane( _bottomText,
+	JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+	JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
     // instructions are re-set on every screen update; only log them
     // when the prompt text actually changes, so repeated resets
     // (even interleaved with move entries) do not spam the log.
@@ -41,15 +44,17 @@ public class SelectionPanel extends Panel
     public SelectionPanel()
     {
 	super( new BorderLayout() );
-	Panel northPanel = new Panel( new BorderLayout() );
+	JPanel northPanel = new JPanel( new BorderLayout() );
 	Font uiFont = UIScale.createFont( "Dialog", Font.PLAIN, 12 );
 	_topText.setFont( uiFont );
 	_bottomText.setFont( uiFont );
 	_bottomText.setEditable( false );
+	_bottomText.setLineWrap( true );
+	_bottomText.setWrapStyleWord( true );
 	northPanel.add( BorderLayout.NORTH, _topText );
 	northPanel.add( BorderLayout.CENTER, _selectedIcon );
 	add( BorderLayout.NORTH, northPanel );
-	add( BorderLayout.CENTER, _bottomText );
+	add( BorderLayout.CENTER, _bottomScroll );
     }
 
     public void setSelectedObject( Object obj )

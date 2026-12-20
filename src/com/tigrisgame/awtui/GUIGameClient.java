@@ -19,6 +19,7 @@ import com.tigrisgame.util.PlayerScoreSorter;
 import com.tigrisgame.util.ResourceLoader;
 
 import java.awt.*;
+import javax.swing.*;
 import java.awt.event.*;
 import java.io.IOException;
 import java.util.Random;
@@ -27,8 +28,8 @@ import java.util.Vector;
 public class GUIGameClient extends DefaultGameObserver 
     implements GameObserver, ActionListener
 {
-    Frame _frame;
-    MenuBar _menuBar = new MenuBar();
+    JFrame _frame;
+    JMenuBar _menuBar = new JMenuBar();
 
     /** logs victory-point awards into the game log as they happen,
      * so points earned by any seat (tiles, conflicts, monuments) show
@@ -169,11 +170,11 @@ public class GUIGameClient extends DefaultGameObserver
 	    }});
 
 	// create a new frame.
-	_frame = new Frame("Tigris & Euphrates");
+	_frame = new JFrame("Tigris & Euphrates");
 
 	_frame.add( _gamePanel );
 	fillMenuBar();
-	_frame.setMenuBar( _menuBar );
+	_frame.setJMenuBar( _menuBar );
 	_frame.setSize( UIScale.scale( 625 ), UIScale.scale( 550 ) );
 	GUIUtils.centerWindowOnScreen( _frame );
     }
@@ -198,13 +199,13 @@ public class GUIGameClient extends DefaultGameObserver
 	// scale the menu bar height and text with the rest of the UI.
 	Font menuFont = UIScale.createFont( "Dialog", Font.PLAIN, 12 );
 
-	Menu gameMenu = new Menu( "Game" );
+	JMenu gameMenu = new JMenu( "Game" );
 
-	MenuItem newItem = new MenuItem("New Game");	
-	MenuItem saveLocalItem = new MenuItem("Save Game");	
-	MenuItem loadItem = new MenuItem("Load Game...");	
-	MenuItem exitItem = new MenuItem("Exit");	
-	MenuItem undoItem = new MenuItem("Undo");	
+	JMenuItem newItem = new JMenuItem("New Game");	
+	JMenuItem saveLocalItem = new JMenuItem("Save Game");	
+	JMenuItem loadItem = new JMenuItem("Load Game...");	
+	JMenuItem exitItem = new JMenuItem("Exit");	
+	JMenuItem undoItem = new JMenuItem("Undo");	
 
 	newItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -232,37 +233,37 @@ public class GUIGameClient extends DefaultGameObserver
 	gameMenu.add( saveLocalItem );
 	gameMenu.add( loadItem );
 	gameMenu.add( undoItem );
-	gameMenu.add( new MenuItem("-" ));
+	gameMenu.addSeparator();
 	gameMenu.add( exitItem );
 
 	_menuBar.add( gameMenu );
 
-	Menu optionsMenu = new Menu( "Options" );
+	JMenu optionsMenu = new JMenu( "Options" );
 
-	CheckboxMenuItem gridItem =  
-	    new CheckboxMenuItem("Show Grid",
+	JCheckBoxMenuItem gridItem =  
+	    new JCheckBoxMenuItem("Show Grid",
 				 _gamePanel.boardPanel.drawGrid );
-	CheckboxMenuItem kingdomItem = 
-	    new CheckboxMenuItem("Show Kingdoms",
+	JCheckBoxMenuItem kingdomItem = 
+	    new JCheckBoxMenuItem("Show Kingdoms",
 				 _gamePanel.boardPanel.highlightKingdoms );
-	CheckboxMenuItem lastActionItem = 
-	    new CheckboxMenuItem("Show Last Action", 
+	JCheckBoxMenuItem lastActionItem = 
+	    new JCheckBoxMenuItem("Show Last Action", 
 				 _gamePanel.highlightLastAction );
 
 	gridItem.addItemListener( new ItemListener() {
 	    public void itemStateChanged(ItemEvent ae) {
-		CheckboxMenuItem source = (CheckboxMenuItem) ae.getSource();
+		JCheckBoxMenuItem source = (JCheckBoxMenuItem) ae.getSource();
 		_gamePanel.boardPanel.
 		    setDrawGrid( source.getState() );
 	    }});
 	kingdomItem.addItemListener( new ItemListener() {
 	    public void itemStateChanged(ItemEvent ae) {
-		CheckboxMenuItem source = (CheckboxMenuItem) ae.getSource();
+		JCheckBoxMenuItem source = (JCheckBoxMenuItem) ae.getSource();
  		_gamePanel.boardPanel.setOutlineKingdoms( source.getState() );
 	    }});
 	lastActionItem.addItemListener( new ItemListener() {
 	    public void itemStateChanged(ItemEvent ae) {
-		CheckboxMenuItem source = (CheckboxMenuItem) ae.getSource();
+		JCheckBoxMenuItem source = (JCheckBoxMenuItem) ae.getSource();
  		_gamePanel.setHighlightLastAction( source.getState());
 	    }});
 
@@ -272,10 +273,10 @@ public class GUIGameClient extends DefaultGameObserver
 
 	_menuBar.add( optionsMenu );
 
-	Menu helpMenu = new Menu( "Help" );
-	MenuItem rulesItem = new MenuItem( "Rules" );
-	MenuItem featuresItem = new MenuItem( "Features" );
-	MenuItem strategyItem = new MenuItem( "Strategy" );
+	JMenu helpMenu = new JMenu( "Help" );
+	JMenuItem rulesItem = new JMenuItem( "Rules" );
+	JMenuItem featuresItem = new JMenuItem( "Features" );
+	JMenuItem strategyItem = new JMenuItem( "Strategy" );
 
 	rulesItem.addActionListener( new ActionListener() {
 	    public void actionPerformed( ActionEvent ae ) {
@@ -304,18 +305,20 @@ public class GUIGameClient extends DefaultGameObserver
     /** apply a font recursively to a menu bar or menu. */
     private static void setMenuFont( Object menuObject, Font font )
     {
-	if ( menuObject instanceof MenuComponent )
-	    ((MenuComponent) menuObject).setFont( font );
-
-	if ( menuObject instanceof MenuBar ) {
-	    MenuBar menuBar = (MenuBar) menuObject;
-	    for ( int ii=0; ii<menuBar.countMenus(); ii++ )
+	if ( menuObject instanceof JComponent )
+	    ((JComponent) menuObject).setFont( font );
+	if ( menuObject instanceof JMenuBar ) {
+	    JMenuBar menuBar = (JMenuBar) menuObject;
+	    for ( int ii=0; ii<menuBar.getMenuCount(); ii++ )
 		setMenuFont( menuBar.getMenu( ii ), font );
 	}
-	else if ( menuObject instanceof Menu ) {
-	    Menu menu = (Menu) menuObject;
-	    for ( int ii=0; ii<menu.countItems(); ii++ )
+	else if ( menuObject instanceof JMenu ) {
+	    JMenu menu = (JMenu) menuObject;
+	    for ( int ii=0; ii<menu.getItemCount(); ii++ )
 		setMenuFont( menu.getItem( ii ), font );
+	}
+	else if ( menuObject instanceof JMenuItem ) {
+	    ((JMenuItem) menuObject).setFont( font );
 	}
     }
 
@@ -420,14 +423,12 @@ public class GUIGameClient extends DefaultGameObserver
 	String filename = sanitizeForFilename( leader ) + "-" +
 	    sanitizeForFilename( dynasty ) + "-" + stamp + ".save";
 
-	FileDialog fd = new FileDialog( _frame, "Save Game", FileDialog.SAVE );
-	fd.setFile( filename );
-	fd.setVisible( true );
-	String dir = fd.getDirectory();
-	String chosen = fd.getFile();
-	if ( dir == null || chosen == null )
+	JFileChooser fc = new JFileChooser();
+	fc.setDialogTitle( "Save Game" );
+	fc.setSelectedFile( new java.io.File( filename ) );
+	if ( fc.showSaveDialog( _frame ) != JFileChooser.APPROVE_OPTION )
 	    return;
-	String path = dir + chosen;
+	String path = fc.getSelectedFile().getPath();
 
 	boolean ok = ResourceLoader.fileSaveObject( game, path );
 	if ( ok ) {
@@ -442,14 +443,11 @@ public class GUIGameClient extends DefaultGameObserver
 
     private void loadGameFromDialog()
     {
-	FileDialog fd = new FileDialog( _frame, "Load Game", FileDialog.LOAD );
-	fd.setFile( "*.save" );
-	fd.setVisible( true );
-	String dir = fd.getDirectory();
-	String chosen = fd.getFile();
-	if ( dir == null || chosen == null )
+	JFileChooser fc = new JFileChooser();
+	fc.setDialogTitle( "Load Game" );
+	if ( fc.showOpenDialog( _frame ) != JFileChooser.APPROVE_OPTION )
 	    return;
-	final String path = dir + chosen;
+	final String path = fc.getSelectedFile().getPath();
 	new Thread(){ public void run() {
 	    loadGameFile( path ); }}.start();
     }
@@ -888,7 +886,7 @@ public class GUIGameClient extends DefaultGameObserver
 			       "Consider -Dtigris.ai=MultiMaxAI, which " +
 			       "handles any number of players.");
 
-	Frame frame = new Frame();
+	JFrame frame = new JFrame("Tigris & Euphrates");
 	GUIGameClient client = new GUIGameClient( server );
 	client._hintAiName = aiName;
 	client._newGameAiName = aiName;
@@ -917,7 +915,7 @@ public class GUIGameClient extends DefaultGameObserver
 	// (the client constructor builds the menus on its own
 	//  internal frame, which is never displayed when run
 	//  from main.)
-	frame.setMenuBar( client._menuBar );
+	frame.setJMenuBar( client._menuBar );
 
 	// seat the human in the requested dynasty; every other seat is
 	// an AI with its own randomly chosen name.
@@ -935,10 +933,7 @@ public class GUIGameClient extends DefaultGameObserver
 	    server.assignPlayer( ai, dynasty );
 	}
 	
-	frame.addWindowListener( new WindowAdapter()
-	    { public void windowClosing( WindowEvent e ) 
-		{ System.exit(1);}
-	    });
+	frame.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 	// size the window to the components' preferred sizes, then trim
 	// any leftover slack so the board opens with no extra space
 	// around the map.

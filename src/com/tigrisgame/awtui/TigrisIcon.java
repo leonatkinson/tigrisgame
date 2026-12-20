@@ -15,11 +15,11 @@ import com.tigrisgame.rules.Leader;
 import com.tigrisgame.rules.Tile;
 import com.tigrisgame.rules.TileBag;
 
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import javax.swing.JComponent;
 
-public class TigrisIcon extends Component
+public class TigrisIcon extends JComponent
 {
     private Object object;
     private int tileWidth = UIScale.scale( 20 ),
@@ -54,13 +54,9 @@ public class TigrisIcon extends Component
 	return getMinimumSize();
     }
 
-    public void update( Graphics g )
+    public void paintComponent( Graphics g )
     {
-	paint( g );
-    }
-
-    public void paint( Graphics g )
-    {
+	super.paintComponent( g );
 	TigrisGraphics tg = new TigrisGraphics( g );
 
 	int x = (getSize().width - tileWidth - padding * 2)/2;

@@ -21,11 +21,13 @@ import com.tigrisgame.rules.Sphere;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Enumeration;
 import java.util.Vector;
+import javax.swing.JComponent;
 
-public class PlayerLabel extends Label
+public class PlayerLabel extends JComponent
 {
     private Font labelFont =
 	UIScale.createFont( "Monospaced", Font.PLAIN, 16 );
@@ -37,14 +39,27 @@ public class PlayerLabel extends Label
     Player player = null;
     Sphere sphere = new Sphere();
     Vector actionListeners = new Vector();
+    private String text = "";
 
     public PlayerLabel()
     {
-	//setFont( labelFont );
-	//setForeground( Color.white );
-	//setBackground( Color.black );
+	setOpaque( true );
+	addMouseListener( new MouseAdapter() {
+	    public void mousePressed( MouseEvent me ) {
+		handleMousePressed( me );
+	    }
+	});
+    }
 
-	enableEvents( AWTEvent.MOUSE_EVENT_MASK );
+    public void setText( String value )
+    {
+	text = (value == null) ? "" : value;
+	repaint();
+    }
+
+    public String getText()
+    {
+	return text;
     }
 
     public void setPlayer( Player player )
@@ -77,24 +92,21 @@ public class PlayerLabel extends Label
 	actionListeners.removeElement( al );
     }
 
-    public void processMouseEvent(MouseEvent me)
+    private void handleMousePressed( MouseEvent me )
     {
-	if ( me.getID() == MouseEvent.MOUSE_PRESSED ) {
+	Object source = (player != null) ? player : new Object();
 
-	    Object source = (player != null) ? player : new Object();
-
-	    ActionEvent ae = new ActionEvent( source,
-					      ActionEvent.ACTION_PERFORMED,
-					      "Tigris Command",
-					      me.getModifiers() );
-	    
-	    Enumeration ee = actionListeners.elements();
-	    while ( ee.hasMoreElements() )
-		{
-		    ActionListener al = (ActionListener) ee.nextElement();
-		    al.actionPerformed( ae );
-		}
-	}
+	ActionEvent ae = new ActionEvent( source,
+					  ActionEvent.ACTION_PERFORMED,
+					  "Tigris Command",
+					  me.getModifiers() );
+	
+	Enumeration ee = actionListeners.elements();
+	while ( ee.hasMoreElements() )
+	    {
+		ActionListener al = (ActionListener) ee.nextElement();
+		al.actionPerformed( ae );
+	    }
     }
 
     public void setTileSize( int width, int height )
@@ -126,9 +138,11 @@ public class PlayerLabel extends Label
 
     public Dimension getMinimumSize()
     {
-	Dimension labelMin = super.getMinimumSize();
-	return new Dimension( labelMin.width + tileWidth,
-			      Math.max( labelMin.height, tileHeight ));
+	FontMetrics fm = getFontMetrics( labelFont );
+	int textW = (fm == null) ? 0 : fm.stringWidth( text );
+	int textH = (fm == null) ? tileHeight : fm.getHeight();
+	return new Dimension( textW + tileWidth + 8,
+			      Math.max( textH + 4, tileHeight ));
     }
     
     public Dimension getPreferredSize() 
@@ -136,9 +150,14 @@ public class PlayerLabel extends Label
 	return getMinimumSize();
     }
     
-    public void paint( Graphics g )
+    public void paintComponent( Graphics g )
     {
-	super.paint( g );
+	super.paintComponent( g );
+	g.setFont( labelFont );
+	g.setColor( getForeground() );
+	FontMetrics fm = g.getFontMetrics();
+	int textY = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+	g.drawString( text, 4, textY );
 
 	// draw the leader as a square centered on the upper right.
 	// use drawLeaderIcon with a roster color rather than the sphere's
@@ -150,7 +169,6 @@ public class PlayerLabel extends Label
 	    bgColor = TigrisGraphics.rosterDecisionColor;
 	else if ( sphere.equals( Sphere.GREEN ) )
 	    bgColor = TigrisGraphics.rosterActiveColor;
-	int sideSize = Math.min( getSize().width, getSize().height );
 	if ( player != null )
 	    TigrisGraphics.drawLeaderIcon( getSize().width-tileWidth, 
 					   (getSize().height - tileHeight)/2,
@@ -164,12 +182,5 @@ public class PlayerLabel extends Label
 					   new Leader( sphere, Player.INVALID ),
 					   bgColor,
 					   g );
-    }
-    
-    public void update( Graphics g )
-    {	
-	// this should call paint.
-	super.update( g );
-	//paint( g );
     }
 }

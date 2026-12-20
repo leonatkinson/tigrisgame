@@ -9,40 +9,14 @@
 
 package com.tigrisgame.awtui;
 
-import java.awt.BorderLayout;
-import java.awt.Button;
-import java.awt.Checkbox;
-import java.awt.Choice;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dialog;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.Label;
-import java.awt.Panel;
-import java.awt.Point;
-import java.awt.SystemColor;
-import java.awt.TextArea;
-import java.awt.TextField;
-import java.awt.Toolkit;
-import java.awt.Window;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Modal dialog used by the New Game menu item. */
-final class NewGameDialog extends Dialog
+final class NewGameDialog extends JDialog
     implements ActionListener
 {
     static final class NewGameSettings
@@ -111,19 +85,19 @@ final class NewGameDialog extends Dialog
     private static final String HELP_THINK_MILLIS =
 	"(CraigAI only) wall-clock think time per move (default 30000)";
 
-    private final Choice playersChoice = new Choice();
-    private final TextField nameField = new TextField( 20 );
-    private final Choice dynastyChoice = new Choice();
-    private final Checkbox randomMapBox = new Checkbox( "Random map" );
-    private final Choice aiChoice = new Choice();
-    private final TextField delayField = new TextField( 8 );
-    private final TextField actionDepthField = new TextField( 8 );
-    private final TextField trueDepthField = new TextField( 8 );
-    private final TextField pruneField = new TextField( 8 );
-    private final TextField keepProbField = new TextField( 8 );
-    private final TextField thinkMillisField = new TextField( 8 );
+    private final JComboBox<String> playersChoice = new JComboBox<String>();
+    private final JTextField nameField = new JTextField( 20 );
+    private final JComboBox<String> dynastyChoice = new JComboBox<String>();
+    private final JCheckBox randomMapBox = new JCheckBox( "Random map" );
+    private final JComboBox<String> aiChoice = new JComboBox<String>();
+    private final JTextField delayField = new JTextField( 8 );
+    private final JTextField actionDepthField = new JTextField( 8 );
+    private final JTextField trueDepthField = new JTextField( 8 );
+    private final JTextField pruneField = new JTextField( 8 );
+    private final JTextField keepProbField = new JTextField( 8 );
+    private final JTextField thinkMillisField = new JTextField( 8 );
 
-    private final Label message = new Label( " " );
+    private final JLabel message = new JLabel( " " );
     private final List<HelpLabel> helpLabels = new ArrayList<HelpLabel>();
 
     private boolean started = false;
@@ -141,7 +115,7 @@ final class NewGameDialog extends Dialog
     private final int initialDynasty;
     private final String initialAiName;
 
-    private NewGameDialog( Frame parent, int numPlayers, int dynasty,
+    private NewGameDialog( JFrame parent, int numPlayers, int dynasty,
 			   String humanName, boolean randomMap, String aiName )
     {
 	super( parent, "New Game", true );
@@ -176,10 +150,10 @@ final class NewGameDialog extends Dialog
 	setLayout( new BorderLayout() );
 	add( buildForm(), BorderLayout.CENTER );
 
-	Panel buttons = new Panel();
-	Button startButton = new Button( "Start" );
-	Button resetButton = new Button( "Reset" );
-	Button cancelButton = new Button( "Cancel" );
+	JPanel buttons = new JPanel();
+	JButton startButton = new JButton( "Start" );
+	JButton resetButton = new JButton( "Reset" );
+	JButton cancelButton = new JButton( "Cancel" );
 	startButton.setFont( FORM_FONT );
 	resetButton.setFont( FORM_FONT );
 	cancelButton.setFont( FORM_FONT );
@@ -200,7 +174,7 @@ final class NewGameDialog extends Dialog
 	setLocationRelativeTo( parent );
     }
 
-    static NewGameSettings showDialog( Frame parent, int numPlayers,
+    static NewGameSettings showDialog( JFrame parent, int numPlayers,
 				       int dynasty, String humanName,
 				       boolean randomMap, String aiName )
     {
@@ -217,9 +191,9 @@ final class NewGameDialog extends Dialog
 	super.dispose();
     }
 
-    private Panel buildForm()
+    private JPanel buildForm()
     {
-	Panel panel = new Panel( new GridBagLayout() );
+	JPanel panel = new JPanel( new GridBagLayout() );
 	GridBagConstraints c = new GridBagConstraints();
 	c.insets = new Insets( UIScale.scale( 3 ), UIScale.scale( 5 ),
 			       UIScale.scale( 3 ), UIScale.scale( 5 ) );
@@ -251,10 +225,10 @@ final class NewGameDialog extends Dialog
 	return panel;
     }
 
-    private void addRow( Panel panel, GridBagConstraints c, int row,
+    private void addRow( JPanel panel, GridBagConstraints c, int row,
 			 String label, Component comp, String help )
     {
-	Label textLabel = new Label( label );
+	JLabel textLabel = new JLabel( label );
 	textLabel.setFont( FORM_FONT );
 	comp.setFont( FORM_FONT );
 	HelpLabel helpLabel = new HelpLabel( help );
@@ -271,9 +245,9 @@ final class NewGameDialog extends Dialog
     }
 
     /** A scaled "?" label whose hover window shows README help text. */
-    private final class HelpLabel extends Label
+    private final class HelpLabel extends JLabel
     {
-	private final Window tipWindow;
+	private final JWindow tipWindow;
 
 	HelpLabel( String help )
 	{
@@ -281,16 +255,17 @@ final class NewGameDialog extends Dialog
 	    setFont( HELP_FONT );
 	    setForeground( Color.blue );
 
-	    tipWindow = new Window( NewGameDialog.this );
+	    tipWindow = new JWindow( NewGameDialog.this );
 	    tipWindow.setFocusableWindowState( false );
 	    tipWindow.setLayout( new BorderLayout() );
 	    String wrapped = wrap( help, 50 );
 	    int rows = Math.max( 2, wrapped.split( "\n", -1 ).length );
-	    TextArea text = new TextArea( wrapped, rows, 50,
-					  TextArea.SCROLLBARS_NONE );
+	    JTextArea text = new JTextArea( wrapped, rows, 50 );
 	    text.setEditable( false );
 	    text.setFont( TIP_FONT );
-	    text.setBackground( SystemColor.info );
+	    text.setBackground( new Color(255,255,225) );
+	    text.setLineWrap( true );
+	    text.setWrapStyleWord( true );
 	    tipWindow.add( text, BorderLayout.CENTER );
 	    tipWindow.pack();
 
@@ -371,11 +346,11 @@ final class NewGameDialog extends Dialog
 
     private void resetToInitialValues()
     {
-	playersChoice.select( Integer.toString( initialPlayers ) );
+	playersChoice.setSelectedItem( Integer.toString( initialPlayers ) );
 	nameField.setText( initialName );
-	dynastyChoice.select( initialDynasty );
-	randomMapBox.setState( initialRandomMap );
-	aiChoice.select( validAiName( initialAiName, initialPlayers ) );
+	dynastyChoice.setSelectedIndex( initialDynasty );
+	randomMapBox.setSelected( initialRandomMap );
+	aiChoice.setSelectedItem( validAiName( initialAiName, initialPlayers ) );
 	delayField.setText( initialDelay );
 	actionDepthField.setText( initialActionDepth );
 	trueDepthField.setText( initialTrueDepth );
@@ -389,28 +364,28 @@ final class NewGameDialog extends Dialog
     /** MiniMaxAI is only valid for 2-player games. */
     private void updateAiChoices()
     {
-	int numPlayers = Integer.parseInt( playersChoice.getSelectedItem() );
-	String selected = aiChoice.getSelectedItem();
+	int numPlayers = Integer.parseInt( (String) playersChoice.getSelectedItem() );
+	String selected = (String) aiChoice.getSelectedItem();
 	if ( selected == null )
 	    selected = "MultiMaxAI";
 
 	if ( numPlayers > 2 ) {
 	    for ( int ii=0; ii<aiChoice.getItemCount(); ii++ )
-		if ( aiChoice.getItem( ii ).equals( "MiniMaxAI" ) ) {
-		    aiChoice.remove( ii );
+		if ( "MiniMaxAI".equals( aiChoice.getItemAt( ii ) ) ) {
+		    aiChoice.removeItemAt( ii );
 		    break;
 		}
 	    if ( selected.equals( "MiniMaxAI" ) ) {
-		aiChoice.select( "MultiMaxAI" );
+		aiChoice.setSelectedItem( "MultiMaxAI" );
 		message.setText( "MiniMaxAI requires exactly 2 players." );
 	    }
 	} else {
 	    boolean found = false;
 	    for ( int ii=0; ii<aiChoice.getItemCount(); ii++ )
-		if ( aiChoice.getItem( ii ).equals( "MiniMaxAI" ) )
+		if ( "MiniMaxAI".equals( aiChoice.getItemAt( ii ) ) )
 		    found = true;
 	    if ( ! found )
-		aiChoice.add( "MiniMaxAI" );
+		aiChoice.addItem( "MiniMaxAI" );
 	}
     }
 
@@ -431,13 +406,13 @@ final class NewGameDialog extends Dialog
 	updateAiChoices();
 	NewGameSettings s = new NewGameSettings();
 	try {
-	    s.numPlayers = Integer.parseInt( playersChoice.getSelectedItem() );
+	    s.numPlayers = Integer.parseInt( (String) playersChoice.getSelectedItem() );
 	    s.dynasty = dynastyChoice.getSelectedIndex();
 	    s.humanName = nameField.getText().trim();
 	    if ( s.humanName.length() == 0 )
 		s.humanName = null;
-	    s.randomMap = randomMapBox.getState();
-	    s.aiName = aiChoice.getSelectedItem();
+	    s.randomMap = randomMapBox.isSelected();
+	    s.aiName = (String) aiChoice.getSelectedItem();
 	    s.delay = parseDouble( delayField.getText(), 3.0 );
 	    s.actionDepth = parseInt( actionDepthField.getText(), 2 );
 	    s.trueDepth = parseInt( trueDepthField.getText(), 20 );

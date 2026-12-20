@@ -22,8 +22,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.Enumeration;
 import java.util.Vector;
+import javax.swing.JPanel;
+import javax.swing.JFrame;
 
-public class PlayerScreen extends Panel
+public class PlayerScreen extends JPanel
 {
     // geometries for drawing
     private final int
@@ -87,7 +89,9 @@ public class PlayerScreen extends Panel
     {
 	setTileSize( UIScale.scale( 42 ), UIScale.scale( 42 ) );
 	player = p;
-	enableEvents( AWTEvent.MOUSE_EVENT_MASK );
+	addMouseListener( new MouseAdapter() {
+	    public void mousePressed( MouseEvent e ) { handleMousePressed( e ); }
+	});
     }
 
     // reset the player and repaint
@@ -193,12 +197,18 @@ public class PlayerScreen extends Panel
 
     // this method rarely gets called because the component is a fixed
     // size and is simply moved around as the bigger window is resized.
-    public void paint( Graphics g )
+    public void paintComponent( Graphics g )
     {
-	update( g );
+	super.paintComponent(g);
+	updateScreen( g );
     }
 
     public void update( Graphics g )
+    {
+	repaint();
+    }
+
+    private void updateScreen( Graphics g )
     {
 	TigrisGraphics tg = new TigrisGraphics( g );
 	Player drawPlayer = player != null ? player: new Player( Player.INVALID );
@@ -534,7 +544,7 @@ public class PlayerScreen extends Panel
     }
 
     
-    public void processMouseEvent(MouseEvent me)
+    private void handleMousePressed(MouseEvent me)
     {
 	//or MouseEvent.MOUSE_CLICKED if you prefer
 	if ( me.getID() == MouseEvent.MOUSE_PRESSED )
@@ -645,22 +655,18 @@ public class PlayerScreen extends Panel
 	for ( int ii=0; ii<9; ii++)
 	    player.addTreasure();
 
-	Frame frame = new Frame("PlayerScreen");
+	JFrame frame = new JFrame("PlayerScreen");
 	PlayerScreen ps = new PlayerScreen( player );
 	player.addVictoryPoints( Sphere.BLACK, 24 );
 	player.addVictoryPoints( Sphere.BLUE, 34 );
 	ps.setTileSize( 50, 50 );
-	frame.validate();
 	frame.setLayout( new BorderLayout() );
 	frame.add( BorderLayout.SOUTH, ps );
 	frame.add( BorderLayout.WEST, new PlayerScreen() );
 	frame.add( BorderLayout.CENTER, new PlayerScreen() );
-	//frame.add( BorderLayout.SOUTH, new Button("hi") );
+	//frame.add( BorderLayout.SOUTH, new JButton("hi") );
 	frame.setSize( 625,550 );
-	frame.addWindowListener( new WindowAdapter()
-	    { public void windowClosing( WindowEvent e ) 
-		{ System.exit(1);}
-	    });
+	frame.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 	frame.setVisible( true );
 
 	System.out.println("size = " + ps.getSize() );

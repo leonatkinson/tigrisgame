@@ -813,12 +813,14 @@ public class TigrisGraphics
 
     public static void main( String args [] )
     {
-	Frame f = new Frame();
-	f.add( new Panel() {
-	    public void paint( Graphics g ) {
-		drawJoinMarker(0,0,getSize().width, getSize().height, g);
+	javax.swing.JFrame f = new javax.swing.JFrame();
+	f.add( new javax.swing.JPanel() {
+	    protected void paintComponent( Graphics g ) {
+		super.paintComponent(g);
+		drawJoinMarker(0,0,getWidth(), getHeight(), g);
 	    }});
 	f.setSize( 200, 200 );
+	f.setDefaultCloseOperation( javax.swing.JFrame.EXIT_ON_CLOSE );
 	f.setVisible( true );
     }
 }
