@@ -233,10 +233,6 @@ public class PlayerScreen extends JPanel
 	g.fill3DRect( leaderRegion[0],leaderRegion[1],leaderRegion[2],leaderRegion[3], true);
 	g.setColor( TigrisGraphics.monBgColor );
 	g.fill3DRect( vpRegion[0], vpRegion[1], vpRegion[2], vpRegion[3],true);
-	// add a small easter egg at the end.
-	g.drawString( "wawa rules", 
-		      tileRegion[2] + leaderRegion[2] + vpRegion[2] + tilePad,
-		      getSize().height - tilePad );
 	//g.fill3DRect( vpRegion[0],vpRegion[1],vpRegion[2],vpRegion[3],true);
 
 	// DRAW TILES

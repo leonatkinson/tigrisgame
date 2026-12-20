@@ -44,6 +44,8 @@ public class PlayerLabel extends JComponent
     public PlayerLabel()
     {
 	setOpaque( true );
+	setBackground( TigrisGraphics.landColor );
+	setForeground( Color.black );
 	addMouseListener( new MouseAdapter() {
 	    public void mousePressed( MouseEvent me ) {
 		handleMousePressed( me );
@@ -153,6 +155,8 @@ public class PlayerLabel extends JComponent
     public void paintComponent( Graphics g )
     {
 	super.paintComponent( g );
+	g.setColor( getBackground() );
+	g.fillRect( 0, 0, getWidth(), getHeight() );
 	g.setFont( labelFont );
 	g.setColor( getForeground() );
 	FontMetrics fm = g.getFontMetrics();

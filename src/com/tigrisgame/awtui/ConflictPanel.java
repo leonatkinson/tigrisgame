@@ -43,13 +43,22 @@ class ConflictPanel extends JPanel
     ConflictPanel()
     {
 	JPanel labelPanel = new JPanel( new GridLayout( 2, 0 ));
+	labelPanel.setBackground( TigrisGraphics.landColor );
+	firstLabel.setOpaque( true );
+	firstLabel.setBackground( TigrisGraphics.landColor );
+	secondLabel.setOpaque( true );
+	secondLabel.setBackground( TigrisGraphics.landColor );
 	labelPanel.add( firstLabel );
 	labelPanel.add( secondLabel );
 
 	bottomText.setEditable( false );
 	bottomText.setLineWrap( true );
 	bottomText.setWrapStyleWord( true );
+	bottomText.setBackground( TigrisGraphics.landColor );
+	bottomText.setForeground( TigrisGraphics.blackTileColor );
 	JPanel panel = new JPanel( new BorderLayout() );
+	panel.setBackground( TigrisGraphics.landColor );
+	tiles.setBackground( TigrisGraphics.landColor );
 	panel.add( BorderLayout.NORTH, tiles );
 	panel.add( BorderLayout.CENTER, bottomText );
 

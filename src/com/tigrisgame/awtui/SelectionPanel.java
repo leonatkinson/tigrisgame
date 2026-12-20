@@ -51,6 +51,11 @@ public class SelectionPanel extends JPanel
 	_bottomText.setEditable( false );
 	_bottomText.setLineWrap( true );
 	_bottomText.setWrapStyleWord( true );
+	_topText.setOpaque( true );
+	_topText.setBackground( TigrisGraphics.landColor );
+	_topText.setForeground( TigrisGraphics.blackTileColor );
+	northPanel.setBackground( TigrisGraphics.landColor );
+	setBackground( TigrisGraphics.landColor );
 	northPanel.add( BorderLayout.NORTH, _topText );
 	northPanel.add( BorderLayout.CENTER, _selectedIcon );
 	add( BorderLayout.NORTH, northPanel );

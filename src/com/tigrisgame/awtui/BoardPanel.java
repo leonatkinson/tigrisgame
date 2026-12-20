@@ -56,6 +56,7 @@ public class BoardPanel extends JPanel
     public BoardPanel()
     {
 	setFont( gridFont );
+	setBackground( TigrisGraphics.landColor );
 	addMouseListener( new MouseAdapter() {
 	    public void mousePressed( MouseEvent me ) {
 		handleMousePressed( me );
@@ -267,7 +268,7 @@ public class BoardPanel extends JPanel
 	    }
 	}
 	// no board / no buffer.
-	g.setColor( Color.gray );
+	g.setColor( TigrisGraphics.landColor );
 	g.fillRect( 0,0,getWidth(), getHeight() );
     }
     
@@ -549,9 +550,11 @@ public class BoardPanel extends JPanel
     	bufferGraphics.setColor( Color.black );
 	TigrisGraphics tg = new TigrisGraphics( bufferGraphics );
 
+	// fill the whole buffer (including grid-label margins) with dirt color
 	bufferGraphics.setColor( TigrisGraphics.landColor );
+	bufferGraphics.fillRect( 0, 0, bufferDim.width, bufferDim.height );
 
-	// fill up everything with dirt color
+	// fill board area too (keeps intent clear; same color)
 	bufferGraphics.fillRect( boardOrigin.width,
 				 boardOrigin.height,
 				 colWidth*COLS,

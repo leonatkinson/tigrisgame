@@ -135,6 +135,7 @@ public class GamePanel extends JPanel implements ActionListener, ItemListener
 	// Layout and add Components and Panels.
 	JPanel buttonPanel = new JPanel();
 	buttonPanel.setLayout( new GridLayout( 0,2 ) );
+	buttonPanel.setBackground( TigrisGraphics.landColor );
 //  	Panel leftButtons = new Panel();
 //  	Panel rightButtons = new Panel();
 //  	leftButtons.setLayout( new GridLayout( 1,2 ));
@@ -154,19 +155,23 @@ public class GamePanel extends JPanel implements ActionListener, ItemListener
 	selectionTextArea.setBackground( TigrisGraphics.landColor );
 	selectionTextArea.setForeground( TigrisGraphics.blackTileColor );
 	selectionPanel.setLayout( selectionCards );
+	selectionPanel.setBackground( TigrisGraphics.landColor );
 	selectionPanel.add( conflictPanel, "conflict" );
 // 	selectionPanel.add( selectionTextArea, "text" );
 	selectionPanel.add( actionSelectionPanel, "action" );
 
   	JPanel rightMiddlePanel = new JPanel();
   	rightMiddlePanel.setLayout( new BorderLayout());
+	rightMiddlePanel.setBackground( TigrisGraphics.landColor );
 	//rightMiddlePanel.add( playerList, "North" );
 	rightMiddlePanel.add( selectionPanel, "Center" );
 
 	rightPanel.setLayout( new BorderLayout() );
+	rightPanel.setBackground( TigrisGraphics.landColor );
 	//rightPanel.setLayout( new IterativeLayout() );
 
 	playerLabelPanel.setLayout( new GridLayout( 0, 1 ));
+	playerLabelPanel.setBackground( TigrisGraphics.landColor );
 	ActionListener playerListener = new PlayerListener();
 	for ( int ii=0; ii<4; ii++) {
 	    playerLabels[ii] = new PlayerLabel();
@@ -186,10 +191,12 @@ public class GamePanel extends JPanel implements ActionListener, ItemListener
 //  	p1.add( selectionField );
 
   	bottomPanel.setLayout( new BorderLayout() );
+	bottomPanel.setBackground( TigrisGraphics.landColor );
   	bottomPanel.add( playerScreen, "Center");
 //  	bottomPanel.add( p1, "South" );
 
   	JPanel centerPanel = new JPanel( new BorderLayout() );
+	centerPanel.setBackground( TigrisGraphics.landColor );
 //  	JPanel centerPanel = new JPanel( new IterativeLayout());
   	centerPanel.add( boardPanel, "Center" );
   	//centerPanel.add( playerScreen, "South" );
