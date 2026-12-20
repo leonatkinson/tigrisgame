@@ -768,4 +768,16 @@ family was created specifically to supersede it.
     set, and provides a hoverable `?` for each option with the README
     help text. Start / Reset / Cancel buttons were provided and
     MiniMaxAI is not offered for 3+ player games.
+  * Added a **Help** menu with **Rules**, **Features** and **Strategy**.
+    Each opens a scrollable styled help dialog (only one open at a time).
+    Rules are derived from the game's source behavior (component
+    inventory, setup, object, playing, leaders, tiles, catastrophes,
+    tile exchange, treasure and end of game).  Features describes the
+    app options, how to make plays, hint behavior, and standard vs.
+    random maps.  Strategy explains how the built-in AIs decide moves and
+    gives basic play advice.  Help text is kept in source so it is
+    bundled in the jar with no runtime file dependency.
+  * Converted the desktop GUI from AWT to Swing (frames/dialogs/menus,
+    file choosers, panels and controls), keeping the existing game board
+    rendering and workflow while using Swing components for the UI.
 
