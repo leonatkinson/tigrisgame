@@ -103,6 +103,9 @@ public class GUIGameClient extends DefaultGameObserver
     // optional JSONL result log; null when result tracking is off.
     private GameResultTracker _resultTracker = null;
 
+    // only one help dialog should be open at a time.
+    private javax.swing.JDialog _helpDialog = null;
+
     // which seat the human occupies.  0 (Lion) by default; main
     // changes it from --dynasty / -Dtigris.dynasty.
     private int _humanDynasty = 0;
@@ -268,6 +271,29 @@ public class GUIGameClient extends DefaultGameObserver
 	optionsMenu.add( lastActionItem );
 
 	_menuBar.add( optionsMenu );
+
+	Menu helpMenu = new Menu( "Help" );
+	MenuItem rulesItem = new MenuItem( "Rules" );
+	MenuItem featuresItem = new MenuItem( "Features" );
+	MenuItem strategyItem = new MenuItem( "Strategy" );
+
+	rulesItem.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		showHelpDialog( "Rules", rulesText() );
+	    }});
+	featuresItem.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		showHelpDialog( "Features", featuresText() );
+	    }});
+	strategyItem.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		showHelpDialog( "Strategy", strategyText() );
+	    }});
+
+	helpMenu.add( rulesItem );
+	helpMenu.add( featuresItem );
+	helpMenu.add( strategyItem );
+	_menuBar.add( helpMenu );
 
 	// apply the scaled font to the menu bar and every item.
 	// (some AWT platforms look at the Menu's font, others at
@@ -1045,6 +1071,80 @@ public class GUIGameClient extends DefaultGameObserver
 	    }
 
 	return strbuf.toString();
+    }
+
+
+    private void showHelpDialog( String title, String htmlBody )
+    {
+	if ( _helpDialog != null ) {
+	    _helpDialog.dispose();
+	    _helpDialog = null;
+	}
+
+	final javax.swing.JDialog dialog = new javax.swing.JDialog( _frame, title, false );
+	dialog.setLayout( new BorderLayout() );
+
+	int bodyPt = Math.max( 12, UIScale.scale( 12 ) );
+	int h1Pt = Math.max( 16, UIScale.scale( 16 ) );
+	int h2Pt = Math.max( 13, UIScale.scale( 13 ) );
+	String html = "<html><head><style>"
+	    + "body { font-family: Dialog, SansSerif, sans-serif; font-size: " + bodyPt + "pt; margin: 10px; }"
+	    + "h1 { font-size: " + h1Pt + "pt; margin-top: 0; }"
+	    + "h2 { font-size: " + h2Pt + "pt; margin-top: 14px; margin-bottom: 4px; }"
+	    + "p { margin-top: 4px; margin-bottom: 8px; }"
+	    + "ul { margin-top: 4px; margin-bottom: 8px; }"
+	    + "li { margin-bottom: 4px; }"
+	    + "code { font-family: Monospaced; }"
+	    + "</style></head><body>" + htmlBody + "</body></html>";
+
+	javax.swing.JEditorPane pane = new javax.swing.JEditorPane( "text/html", html );
+	pane.setEditable( false );
+	pane.setCaretPosition( 0 );
+	pane.putClientProperty( javax.swing.JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE );
+	pane.setFont( UIScale.createFont( "Dialog", Font.PLAIN, 12 ) );
+
+	javax.swing.JScrollPane scroll = new javax.swing.JScrollPane( pane );
+	scroll.setPreferredSize( new Dimension( UIScale.scale( 760 ), UIScale.scale( 560 ) ) );
+	dialog.add( scroll, BorderLayout.CENTER );
+
+	javax.swing.JButton close = new javax.swing.JButton( "Close" );
+	close.setFont( UIScale.createFont( "Dialog", Font.PLAIN, 12 ) );
+	close.addActionListener( new ActionListener() {
+	    public void actionPerformed( ActionEvent ae ) {
+		dialog.dispose();
+		if ( _helpDialog == dialog )
+		    _helpDialog = null;
+	    }});
+	javax.swing.JPanel south = new javax.swing.JPanel();
+	south.add( close );
+	dialog.add( south, BorderLayout.SOUTH );
+
+	dialog.addWindowListener( new WindowAdapter() {
+	    public void windowClosing( WindowEvent e ) {
+		dialog.dispose();
+		if ( _helpDialog == dialog )
+		    _helpDialog = null;
+	    }
+	});
+	dialog.pack();
+	dialog.setLocationRelativeTo( _frame );
+	_helpDialog = dialog;
+	dialog.setVisible( true );
+    }
+
+    private static String rulesText()
+    {
+	return HelpContent.RULES;
+    }
+
+    private static String featuresText()
+    {
+	return HelpContent.FEATURES;
+    }
+
+    private static String strategyText()
+    {
+	return HelpContent.STRATEGY;
     }
 
     // **********************
