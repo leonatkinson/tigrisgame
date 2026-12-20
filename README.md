@@ -32,6 +32,8 @@ ant jar         # build dist/lib/tigrisgame.jar (includes compile)
 
 ### Graphical client (recommended)
 
+![Game Interface](./screenshots/game-start.png)
+
 ```bash
 java -jar dist/lib/tigrisgame.jar              # default: 4 players, you vs. 3 computer opponents
 java -jar dist/lib/tigrisgame.jar <savefile>   # resume a saved game
@@ -90,6 +92,11 @@ evaluation weights (treasure bonus, monument score, support score,
 etc. — see `ai/MiniMaxAI.setEvalWeights()`) are also tunable per class
 if you want to experiment with its "personality", but they are not
 exposed via properties (the in-class defaults were numerically tuned).
+
+### GUI Game Settings
+
+![Game Settings](./screenshots/game-settings.png)
+
 
 ### Player names and dynasty
 
@@ -228,7 +235,6 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
     delay with `-Dtigris.delay` (default 3 seconds after each
     opponent move).
 
-### Menus
 
 * *Game*
   * **New Game** — open a modal form prefilled from the command-line
@@ -244,6 +250,7 @@ java -Dtigris.scale=2.5 -jar dist/lib/tigrisgame.jar mygame.tigris
   * **Show Grid** — draw the coordinate labels around the board
   * **Show Kingdoms** — number and outline all kingdoms on the board
   * **Show Last Action** — highlight the space of the last move played
+* *Help*
 
 ### Making moves
 
@@ -744,7 +751,7 @@ family was created specifically to supersede it.
     four `*` temples stay within three spaces of their corners and no two
     temples are closer than two spaces apart, and temples are never placed
     on (or next to) a river.
-* **1.6 Undo/Save and Random-Map Rules**
+* **1.6 Undo, Save, Load, New Game, Help**
   * Random maps now keep temples off the map edge and require at least
     three spaces between any two temples (Chebyshev distance >= 4).
     Temples are placed before rivers are grown so rivers cannot occupy
